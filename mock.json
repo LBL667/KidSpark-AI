@@ -1,0 +1,439 @@
+{
+  "meta": {
+    "appName": "KidSpark AI",
+    "defaultGrade": "三年级",
+    "validGrades": [
+      "一年级",
+      "二年级",
+      "三年级"
+    ],
+    "tabs": [
+      "知天下",
+      "诗意园",
+      "小数岛",
+      "Wonder ABC",
+      "我的"
+    ],
+    "tabMeta": {
+      "知天下": {
+        "title": "知天下 · 一起看看世界",
+        "theme": "#075bdf"
+      },
+      "诗意园": {
+        "title": "诗意园 · 读诗、创作、闯关",
+        "theme": "#e9f0ff"
+      },
+      "小数岛": {
+        "title": "小数岛 · 用图片，问数学",
+        "theme": "#b9dcff"
+      },
+      "Wonder ABC": {
+        "title": "Wonder ABC · 快乐学英语",
+        "theme": "#a9d9ff"
+      },
+      "我的": {
+        "title": "个人中心",
+        "theme": "#dce5ff"
+      }
+    }
+  },
+  "news": {
+    "categories": [
+      "推荐",
+      "航天",
+      "自然",
+      "科技",
+      "体育"
+    ],
+    "carouselVisibleCategories": [
+      "推荐",
+      "航天",
+      "科技"
+    ],
+    "autoPlayIntervalMs": 2000,
+    "dialogActionLabel": "我知道啦！",
+    "carouselSlides": [
+      {
+        "id": "slide-rocket",
+        "type": "story",
+        "storyId": "rocket",
+        "title": "我国新一代火箭成功发射！",
+        "imageKey": "rocket",
+        "alt": "我国新一代火箭成功发射！火箭从云海中升空。"
+      },
+      {
+        "id": "slide-coming-1",
+        "type": "placeholder",
+        "text": "敬请期待"
+      },
+      {
+        "id": "slide-coming-2",
+        "type": "placeholder",
+        "text": "敬请期待"
+      }
+    ],
+    "articles": [
+      {
+        "id": "panda",
+        "storyId": "panda",
+        "title": "大熊猫有了新家——\n更多森林被保护",
+        "summaryIcon": "🌿",
+        "summaryIconType": "emoji",
+        "summary": "一句话结论：大熊猫的家，\n更安全了！",
+        "tags": [
+          "自然"
+        ],
+        "imageKey": "panda",
+        "alt": "竹林里的大熊猫"
+      },
+      {
+        "id": "station",
+        "storyId": "station",
+        "title": "中国空间站又有新发现",
+        "summaryIcon": "⭐",
+        "summaryIconType": "emoji",
+        "summary": "三大亮点：①新实验；\n②更稳定；③造福地球",
+        "tags": [
+          "航天",
+          "科技"
+        ],
+        "imageKey": "station",
+        "alt": "地球上空的中国空间站"
+      },
+      {
+        "id": "polar",
+        "storyId": "polar",
+        "title": "北极冰川在变暖\n科学家在行动",
+        "summaryIcon": "ice",
+        "summaryIconType": "asset",
+        "summary": "一句话结论：保护地球，\n从我做起！",
+        "tags": [
+          "自然",
+          "科技"
+        ],
+        "imageKey": "polar",
+        "alt": "冰川上的北极熊"
+      }
+    ],
+    "stories": {
+      "rocket": {
+        "eyebrow": "知天下 · 小小世界观察员",
+        "imageKey": "rocket",
+        "title": "我国新一代火箭成功发射！",
+        "text": "火箭就像一辆驶向太空的“大巴”，把卫星和科学设备送到更远的地方。小朋友，想一想：如果你能送一件东西去太空，你会选择什么呢？",
+        "note": "Demo 示例内容，仅用于展示阅读体验。"
+      },
+      "panda": {
+        "eyebrow": "知天下 · 小小世界观察员",
+        "imageKey": "panda",
+        "title": "大熊猫有了新家——更多森林被保护",
+        "text": "森林里有竹子、有水，还有大熊猫喜欢的安静角落。保护森林，就是为动物们守护家园。我们也可以从节约纸张、爱护身边的一草一木开始。",
+        "note": "Demo 示例内容，仅用于展示阅读体验。"
+      },
+      "station": {
+        "eyebrow": "知天下 · 小小世界观察员",
+        "imageKey": "station",
+        "title": "中国空间站又有新发现",
+        "text": "空间站是太空里的实验室。航天员在那里观察植物、研究材料，探索和地面不一样的世界。这些探索，也在帮助我们更好地了解地球上的生活。",
+        "note": "Demo 示例内容，仅用于展示阅读体验。"
+      },
+      "polar": {
+        "eyebrow": "知天下 · 小小世界观察员",
+        "imageKey": "polar",
+        "title": "北极冰川在变暖，科学家在行动",
+        "text": "冰雪是北极熊生活的家园。科学家通过观察冰川、记录气温，了解地球的变化。随手关灯、节约用水、减少浪费，都是我们爱护地球的小行动。",
+        "note": "Demo 示例内容，仅用于展示阅读体验。"
+      },
+      "relation": {
+        "eyebrow": "知天下 · 小小世界观察员",
+        "imageKey": "polar",
+        "title": "这与你有什么关系？",
+        "text": "爱护地球，可以从今天的小事开始：离开房间时关灯，洗手后关紧水龙头，出门记得带水杯，也不要随手丢垃圾。选一件小事，和爸爸妈妈一起做到吧！",
+        "note": "Demo 示例内容，仅用于展示阅读体验。"
+      }
+    },
+    "relationBanner": {
+      "storyId": "relation",
+      "title": "这与你有什么关系？",
+      "subtitle": "保护环境，也让我们的家园更美好！",
+      "imageKey": "bulb"
+    },
+    "emptyStates": {
+      "体育": {
+        "icon": "⚽",
+        "title": "体育新闻正在准备中",
+        "description": "先去其他分类，看看世界的新鲜事吧！"
+      }
+    },
+    "generateFeedback": {
+      "loadingText": "正在整理新闻…",
+      "successToast": "今日示例新闻已准备好啦！",
+      "simulatedDelayMs": 1100
+    }
+  },
+  "poetry": {
+    "currentPoem": {
+      "id": "jingyesi",
+      "title": "静夜思",
+      "author": "李白",
+      "grade": "三年级",
+      "lines": [
+        "床前明月光，",
+        "疑是地上霜。",
+        "举头望明月，",
+        "低头思故乡。"
+      ],
+      "shortSummary": "这首诗写的是李白在晚上看到月亮，想起了家乡。",
+      "cardImages": {
+        "poem": "诗意园Demo/3.png",
+        "explanation": "诗意园Demo/4.png",
+        "creation": "诗意园Demo/5.png"
+      },
+      "explanation": {
+        "eyebrow": "一起读懂古诗",
+        "heading": "静夜思 · 李白",
+        "text": "夜晚，李白看到洒在床前的月光，恍惚间以为地上铺了一层白霜。他抬头望着明月，低下头，想起了远方的家乡。",
+        "questionPrompt": "小朋友，你也有想念的人或地方吗？",
+        "listenButtonText": "听一听讲解 ▶"
+      },
+      "tts": {
+        "lang": "zh-CN",
+        "rate": 0.85,
+        "text": "静夜思，李白。床前明月光，疑是地上霜。举头望明月，低头思故乡。这首诗写的是，李白在晚上看到月亮，想起了家乡。",
+        "playingToast": "正在播放讲解",
+        "unsupportedToast": "当前浏览器暂不支持语音播放"
+      }
+    },
+    "creation": {
+      "eyebrow": "诗画创作",
+      "heading": "把你的想法写成诗 ✨",
+      "prompt": "说说你看到的风景，或是此刻的心情吧。",
+      "placeholder": "例如：我在春天的花园里看见了蝴蝶",
+      "maxLength": 80,
+      "hint": "演示版会用简单的诗句模板，记录你的灵感。",
+      "emptyIdeaToast": "先写下你的想法吧",
+      "templateLines": [
+        "我的小诗",
+        "{{idea}}，",
+        "轻轻藏进春风里。",
+        "愿把心中美好事，",
+        "写成诗句送给你。"
+      ]
+    },
+    "quizzes": [
+      {
+        "quizId": "quiz-jingyesi-01",
+        "poemId": "jingyesi",
+        "eyebrow": "出题官 · 第一关",
+        "heading": "来挑战一下吧！",
+        "question": "《静夜思》中，诗人抬头看到了什么？",
+        "options": [
+          {
+            "id": "A",
+            "label": "A. 天上的太阳",
+            "isCorrect": false
+          },
+          {
+            "id": "B",
+            "label": "B. 天上的明月",
+            "isCorrect": true
+          },
+          {
+            "id": "C",
+            "label": "C. 远方的山",
+            "isCorrect": false
+          }
+        ],
+        "feedback": {
+          "correct": "答对啦！“举头望明月”，李白看到了明月。",
+          "wrong": "再想一想，诗里说“举头望……”"
+        }
+      }
+    ]
+  },
+  "math": {
+    "currentProblem": {
+      "id": "math-apples-01",
+      "problemImage": "小数岛Demo/apples.png",
+      "questionImage": "小数岛Demo/question.png",
+      "questionText": "一共有多少个苹果？",
+      "hintImage": "小数岛Demo/hint.png",
+      "hintText": "我来想一想：你可以先数一数，或者把苹果分成两组，试试这样？图中分成三个苹果和两个苹果。",
+      "botAvatar": "小数岛Demo/robot.png",
+      "expectedAnswer": "5",
+      "answerRegex": "^(5|五|五个|5个)(个)?苹果?[。！!]?$|^(5|五)$",
+      "acceptedAnswers": [
+        "5",
+        "五",
+        "五个",
+        "5个",
+        "5苹果",
+        "五个苹果",
+        "5个苹果"
+      ],
+      "alternativeIdea": "也可以从左到右一个一个数：1、2、3、4、5。三个加两个，一共是 5 个苹果！"
+    },
+    "composer": {
+      "placeholder": "发送消息...",
+      "maxLength": 300,
+      "acceptMime": "image/*",
+      "notice": "演示版提供示例提示，暂未接入 AI 图片识别。"
+    },
+    "replies": {
+      "botTitle": "我来想一想：",
+      "correctReply": "答对啦！3 个苹果和 2 个苹果合起来，一共是 5 个苹果。",
+      "fallbackReply": "收到啦！这是前端演示，暂时不能识别新题目。你可以试试上面的苹果题，或者点击“换个思路”。",
+      "imageDefaultUserText": "我想问这张图片里的题目",
+      "toasts": {
+        "emptyInput": "先输入消息或选择图片吧",
+        "imageSelected": "图片已选择，点击发送",
+        "retry": "再数一数，试着输入你的答案吧",
+        "newSession": "新对话已开始，可以输入题目或选择图片"
+      }
+    }
+  },
+  "wonderAbc": {
+    "tts": {
+      "lang": "en-US",
+      "rate": 0.8,
+      "unsupportedToast": "当前浏览器暂不支持语音播放",
+      "errorToast": "语音播放暂不可用"
+    },
+    "words": [
+      {
+        "id": "word-apple",
+        "word": "apple",
+        "phonetic": "/ˈæpəl/",
+        "emoji": "🍎",
+        "tip": "Apple 是“苹果”的意思，它是一种美味的水果！",
+        "hasCustomCardImage": true,
+        "customCardImage": "Wonder_ABC_UI_assets/word_card.png",
+        "customTipImage": "Wonder_ABC_UI_assets/tip_card.png"
+      },
+      {
+        "id": "word-banana",
+        "word": "banana",
+        "phonetic": "/bəˈnænə/",
+        "emoji": "🍌",
+        "tip": "Banana 是“香蕉”的意思，弯弯的香蕉像月牙！",
+        "hasCustomCardImage": false
+      },
+      {
+        "id": "word-cat",
+        "word": "cat",
+        "phonetic": "/kæt/",
+        "emoji": "🐱",
+        "tip": "Cat 是“猫”的意思，小猫喜欢喵喵叫。",
+        "hasCustomCardImage": false
+      },
+      {
+        "id": "word-dog",
+        "word": "dog",
+        "phonetic": "/dɔːɡ/",
+        "emoji": "🐶",
+        "tip": "Dog 是“狗”的意思，小狗是人类的好朋友。",
+        "hasCustomCardImage": false
+      },
+      {
+        "id": "word-sun",
+        "word": "sun",
+        "phonetic": "/sʌn/",
+        "emoji": "☀️",
+        "tip": "Sun 是“太阳”的意思，太阳带给我们温暖和光明。",
+        "hasCustomCardImage": false
+      }
+    ]
+  },
+  "personalCenter": {
+    "profile": {
+      "userId": "demo-user-001",
+      "nickname": "阳光小宝",
+      "subtitle": "陪伴成长的每一天",
+      "avatar": "Personal_Center_UI_Assets/01_头像.png",
+      "level": 3,
+      "levelLabel": "Lv.3",
+      "grade": "三年级"
+    },
+    "gradeSetting": {
+      "title": "年级设置",
+      "options": [
+        "一年级",
+        "二年级",
+        "三年级"
+      ],
+      "storageKey": "personal-center-grade",
+      "hint": "切换年级，获取更适合的内容",
+      "selectToastTemplate": "已选择{{grade}}（演示设置）"
+    },
+    "growthStats": [
+      {
+        "key": "points",
+        "label": "学习积分",
+        "value": 56,
+        "icon": "Personal_Center_UI_Assets/05_学习积分星星.png"
+      },
+      {
+        "key": "completedTasks",
+        "label": "完成任务",
+        "value": 12,
+        "icon": "Personal_Center_UI_Assets/06_完成任务奖杯.png"
+      },
+      {
+        "key": "poemsCreated",
+        "label": "诗集作品",
+        "value": 8,
+        "icon": "Personal_Center_UI_Assets/07_诗集作品蓝书.png"
+      },
+      {
+        "key": "medals",
+        "label": "荣誉勋章",
+        "value": 5,
+        "icon": "Personal_Center_UI_Assets/08_荣誉皇冠.png"
+      }
+    ],
+    "menuFeatures": [
+      {
+        "id": "settings",
+        "label": "设置",
+        "icon": "Personal_Center_UI_Assets/03_设置.png",
+        "status": "planned",
+        "plannedToast": "设置功能正在制作中"
+      },
+      {
+        "id": "my-poems",
+        "label": "我的诗集",
+        "icon": "Personal_Center_UI_Assets/11_我的诗集.png",
+        "status": "planned",
+        "plannedToast": "我的诗集功能正在制作中"
+      },
+      {
+        "id": "my-favorites",
+        "label": "我的收藏",
+        "icon": "Personal_Center_UI_Assets/05_学习积分星星.png",
+        "status": "planned",
+        "plannedToast": "我的收藏功能正在制作中"
+      },
+      {
+        "id": "learning-report",
+        "label": "学习报告",
+        "icon": "Personal_Center_UI_Assets/12_学习报告.png",
+        "status": "planned",
+        "plannedToast": "学习报告功能正在制作中"
+      },
+      {
+        "id": "parental-control",
+        "label": "家长控制",
+        "icon": "Personal_Center_UI_Assets/13_家长控制.png",
+        "status": "planned",
+        "plannedToast": "家长控制功能正在制作中"
+      },
+      {
+        "id": "about-us",
+        "label": "关于我们",
+        "icon": "Personal_Center_UI_Assets/14_关于我们.png",
+        "status": "planned",
+        "plannedToast": "关于我们功能正在制作中"
+      }
+    ]
+  }
+}

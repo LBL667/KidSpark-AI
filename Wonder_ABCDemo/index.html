@@ -21,10 +21,15 @@ html{background:#e9f1ff}body{font-family:"PingFang SC","Microsoft YaHei",sans-se
 </div><div class="toast" id="toast" role="status"></div>
 <script src="../共享组件/navigation.js"></script>
 <script>
+// TODO(API): [GET /api/v1/abc/words] 根据当前年级从后端拉取适龄英语单词卡列表
 const words=[{word:'apple',phonetic:'/ˈæpəl/',emoji:'🍎',tip:'Apple 是“苹果”的意思，它是一种美味的水果！'},{word:'banana',phonetic:'/bəˈnænə/',emoji:'🍌',tip:'Banana 是“香蕉”的意思，弯弯的香蕉像月牙！'},{word:'cat',phonetic:'/kæt/',emoji:'🐱',tip:'Cat 是“猫”的意思，小猫喜欢喵喵叫。'},{word:'dog',phonetic:'/dɔːɡ/',emoji:'🐶',tip:'Dog 是“狗”的意思，小狗是人类的好朋友。'},{word:'sun',phonetic:'/sʌn/',emoji:'☀️',tip:'Sun 是“太阳”的意思，太阳带给我们温暖和光明。'}];let index=0,timer;
 function toast(message){const el=document.querySelector('#toast');el.textContent=message;el.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('show'),2200)}
+// TODO(API): [GET /api/v1/abc/words/{wordId}/audio] 获取单词标准发音音频（无音频时降级语音合成）
 function speak(){if(!('speechSynthesis' in window)){toast('当前浏览器暂不支持语音播放');return}speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(words[index].word);utterance.lang='en-US';utterance.rate=.8;utterance.onerror=()=>toast('语音播放暂不可用');speechSynthesis.speak(utterance)}
 function render(){const w=words[index],apple=index===0;document.querySelector('#apple-card').style.display=apple?'block':'none';document.querySelector('#dynamic-card').style.display=apple?'none':'flex';document.querySelector('#apple-tip').style.display=apple?'block':'none';document.querySelector('#dynamic-tip').style.display=apple?'none':'block';document.querySelector('#word').textContent=w.word;document.querySelector('#illustration').textContent=w.emoji;document.querySelector('#phonetic').textContent=w.phonetic;document.querySelector('#tip-text').textContent=w.tip;document.querySelector('#pronounce').setAttribute('aria-label','播放 '+w.word+' 的发音，'+w.phonetic)}
-document.querySelector('#apple-audio').addEventListener('click',speak);document.querySelector('#pronounce').addEventListener('click',speak);document.querySelector('#next').addEventListener('click',()=>{if('speechSynthesis' in window)speechSynthesis.cancel();index=(index+1)%words.length;render()});
+document.querySelector('#apple-audio').addEventListener('click',speak);
+document.querySelector('#pronounce').addEventListener('click',speak);
+// TODO(API): [POST /api/v1/abc/progress] 点击下一个单词时上报学习进度
+document.querySelector('#next').addEventListener('click',()=>{if('speechSynthesis' in window)speechSynthesis.cancel();index=(index+1)%words.length;render()});
 document.addEventListener('click',e=>{const nav=e.target.closest('[data-nav]')?.dataset.nav;if(nav==='知天下')location.href='../知天下Demo.html';else if(nav==='诗意园')location.href='../诗意园Demo/index.html';else if(nav==='小数岛')location.href='../小数岛Demo/index.html';else if(nav==='Wonder ABC')window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});else if(nav==='我的')location.href='../我的Demo/index.html';else if(nav)toast(nav+'正在制作中')});
 </script></body></html>

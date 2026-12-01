@@ -43,9 +43,18 @@ KidSpark-AI/
 ├── Wonder_ABC_UI_assets/        # 英语页面 UI 素材
 ├── ui_assets/                   # 其他 UI 素材
 ├── 前端image/、知天下UI/、诗意园UI/、小数岛UI/  # 参考图
+├── API_DOC.md                   # 前后端交接 API 文档（18 组 /api/v1/* 接口）
+├── mock.json                    # 前端静态基准数据与演示配置
 ├── AGENTS.md                    # 项目界面规范
+├── .gitignore                   # Git 忽略规则
 └── LICENSE                      # MIT 许可证
 ```
+
+## 后端对接与交接资料
+
+- **接口契约文档**：[API_DOC.md](API_DOC.md)（按“页面功能 / 请求方式 / 入参 / 出参 / 边界校验”五要素整理 18 组 `/api/v1/*` 接口）
+- **全量静态基准数据**：[mock.json](mock.json)（覆盖五个栏目动态数据、文案与演示配置）
+- **前端埋点定位**：在仓库内全局搜索 `TODO(API)` 即可直接定位 6 个 HTML 文件（`知天下Demo.html`、`知天下Demo/index.template.html`、`诗意园Demo/index.html`、`小数岛Demo/index.html`、`Wonder_ABCDemo/index.html`、`我的Demo/index.html`）中所有待替换后端请求的 JS 位置。
 
 ## 当前状态
 

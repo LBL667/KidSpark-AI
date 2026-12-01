@@ -91,6 +91,7 @@
     // 素材内嵌在文件中，直接双击 HTML 即可离线运行。
     const ASSETS = __EMBEDDED_ASSETS__;
     document.querySelectorAll('[data-asset]').forEach(image => { image.src = ASSETS[image.dataset.asset]; image.draggable = false; });
+    // TODO(API): [GET /api/v1/news/feed] 页面初始化从后端拉取轮播、新闻卡片与关联引导数据
     const stories = {
       rocket:{image:'rocket',title:'我国新一代火箭成功发射！',text:'火箭就像一辆驶向太空的“大巴”，把卫星和科学设备送到更远的地方。小朋友，想一想：如果你能送一件东西去太空，你会选择什么呢？'},
       panda:{image:'panda',title:'大熊猫有了新家——更多森林被保护',text:'森林里有竹子、有水，还有大熊猫喜欢的安静角落。保护森林，就是为动物们守护家园。我们也可以从节约纸张、爱护身边的一草一木开始。'},
@@ -124,6 +125,7 @@
     new ResizeObserver(()=>goToSlide(slideIndex,false)).observe(track);
     scheduleCarousel();
     const tabs=[...document.querySelectorAll('[data-category]')];
+    // TODO(API): [GET /api/v1/news/feed?category=&grade=] 按新闻分类与当前年级从后端拉取筛选后的资讯流
     function selectCategory(tab){
       const category=tab.dataset.category;
       tabs.forEach(item=>{const selected=item===tab;item.setAttribute('aria-selected',String(selected));item.tabIndex=selected?0:-1;});
@@ -137,6 +139,7 @@
     tabs.forEach((tab,index)=>{tab.addEventListener('click',()=>selectCategory(tab));tab.addEventListener('keydown',event=>{let next;if(event.key==='ArrowRight')next=(index+1)%tabs.length;else if(event.key==='ArrowLeft')next=(index+tabs.length-1)%tabs.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=tabs.length-1;else return;event.preventDefault();tabs[next].focus();selectCategory(tabs[next]);});});
     document.querySelectorAll('[data-nav]').forEach(button=>button.addEventListener('click',()=>{if(button.dataset.nav==='知天下'){selectCategory(tabs[0]);window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}else if(button.dataset.nav==='诗意园'){location.href='../诗意园Demo/index.html';}else if(button.dataset.nav==='小数岛'){location.href='../小数岛Demo/index.html';}else if(button.dataset.nav==='Wonder ABC'){location.href='../Wonder_ABCDemo/index.html';}else showToast('正在制作中');}));
     const dialog=document.getElementById('story-dialog');
+    // TODO(API): [GET /api/v1/news/stories/{storyId}] 根据 storyId 拉取完整新闻故事详情并记录阅读
     function openStory(key){const story=stories[key];document.getElementById('dialog-title').textContent=story.title;document.getElementById('dialog-text').textContent=story.text;const image=document.getElementById('dialog-image');image.src=ASSETS[story.image];image.alt=story.title;dialog.showModal();clearTimeout(autoTimer);}
     document.querySelectorAll('[data-story]').forEach(card=>card.addEventListener('click',()=>openStory(card.dataset.story)));
     document.getElementById('relation').addEventListener('click',()=>openStory('relation'));
@@ -144,6 +147,7 @@
     dialog.addEventListener('click',event=>{if(event.target===dialog){const bounds=dialog.getBoundingClientRect();if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)dialog.close();}});
     dialog.addEventListener('close',scheduleCarousel);
     const generate=document.getElementById('generate');
+    // TODO(API): [POST /api/v1/news/generate] 请求后端生成今日适龄儿童新闻并刷新推荐列表
     generate.addEventListener('click',()=>{generate.disabled=true;generate.classList.add('loading');generate.setAttribute('aria-busy','true');setTimeout(()=>{selectCategory(tabs[0]);generate.disabled=false;generate.classList.remove('loading');generate.removeAttribute('aria-busy');showToast('今日示例新闻已准备好啦！');},1100);});
   </script>
 </body>

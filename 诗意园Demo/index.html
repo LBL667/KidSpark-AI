@@ -24,9 +24,27 @@
 const dialog=document.querySelector('#dialog'), content=document.querySelector('#dialog-content');let timer;
 function show(html){content.innerHTML=html;dialog.showModal()}
 function toast(s){const el=document.querySelector('#toast');el.textContent=s;el.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('show'),2200)}
+// TODO(API): [GET /api/v1/poetry/current] 按当前年级拉取古诗正文、AI 讲解与关卡题目
 function explain(){show('<p class="eyebrow">一起读懂古诗</p><h2>静夜思 · 李白</h2><p>夜晚，李白看到洒在床前的月光，恍惚间以为地上铺了一层白霜。他抬头望着明月，低下头，想起了远方的家乡。</p><p class="hint">小朋友，你也有想念的人或地方吗？</p><button class="primary" data-dialog-action="listen">听一听讲解 ▶</button>')}
+// TODO(API): [POST /api/v1/poetry/tts] 请求后端语音合成音频，失败时降级浏览器 speechSynthesis
 function listen(){if(!('speechSynthesis' in window)){toast('当前浏览器暂不支持语音播放');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('静夜思，李白。床前明月光，疑是地上霜。举头望明月，低头思故乡。这首诗写的是，李白在晚上看到月亮，想起了家乡。');u.lang='zh-CN';u.rate=.85;speechSynthesis.speak(u);toast('正在播放讲解')}
 function create(){show('<p class="eyebrow">诗画创作</p><h2>把你的想法写成诗 ✨</h2><p>说说你看到的风景，或是此刻的心情吧。</p><textarea id="idea" maxlength="80" placeholder="例如：我在春天的花园里看见了蝴蝶"></textarea><p class="hint">演示版会用简单的诗句模板，记录你的灵感。</p><button class="primary" data-dialog-action="write">生成我的小诗</button><div id="poem" aria-live="polite"></div>')}
+// TODO(API): [GET /api/v1/poetry/current] 从后端读取当前古诗关联的闯关题目与选项
 function quiz(){show('<p class="eyebrow">出题官 · 第一关</p><h2>来挑战一下吧！</h2><p>《静夜思》中，诗人抬头看到了什么？</p><button class="option" data-answer="wrong">A. 天上的太阳</button><button class="option" data-answer="right">B. 天上的明月</button><button class="option" data-answer="wrong">C. 远方的山</button><p id="feedback" aria-live="polite"></p>')}
-document.addEventListener('click',e=>{const action=e.target.closest('[data-action]')?.dataset.action;if(action==='explain')explain();if(action==='listen')listen();if(action==='create')create();if(action==='quiz')quiz();const sub=e.target.closest('[data-dialog-action]')?.dataset.dialogAction;if(sub==='listen')listen();if(sub==='write'){const idea=document.querySelector('#idea').value.trim();if(!idea){toast('先写下你的想法吧');return}const result=document.querySelector('#poem');result.className='result';result.textContent='我的小诗\n'+idea+'，\n轻轻藏进春风里。\n愿把心中美好事，\n写成诗句送给你。'}const answer=e.target.closest('[data-answer]')?.dataset.answer;if(answer)document.querySelector('#feedback').textContent=answer==='right'?'答对啦！“举头望明月”，李白看到了明月。':'再想一想，诗里说“举头望……”';const nav=e.target.closest('[data-nav]')?.dataset.nav;if(nav==='知天下')location.href='../知天下Demo.html';else if(nav==='小数岛')location.href='../小数岛Demo/index.html';else if(nav==='Wonder ABC')location.href='../Wonder_ABCDemo/index.html';else if(nav==='诗意园')window.scrollTo({top:0,behavior:'smooth'});else if(nav==='我的')location.href='../我的Demo/index.html';else if(nav)toast(nav+'正在制作中')});document.querySelector('.close').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+document.addEventListener('click',e=>{
+  const action=e.target.closest('[data-action]')?.dataset.action;
+  if(action==='explain')explain();
+  if(action==='listen')listen();
+  if(action==='create')create();
+  if(action==='quiz')quiz();
+  const sub=e.target.closest('[data-dialog-action]')?.dataset.dialogAction;
+  if(sub==='listen')listen();
+  // TODO(API): [POST /api/v1/poetry/create] 提交儿童灵感生成 AI 小诗并保存至我的诗集
+  if(sub==='write'){const idea=document.querySelector('#idea').value.trim();if(!idea){toast('先写下你的想法吧');return}const result=document.querySelector('#poem');result.className='result';result.textContent='我的小诗\n'+idea+'，\n轻轻藏进春风里。\n愿把心中美好事，\n写成诗句送给你。'}
+  const answer=e.target.closest('[data-answer]')?.dataset.answer;
+  // TODO(API): [POST /api/v1/poetry/quiz/submit] 提交答题选项由后端判题并返回解析与积分奖励
+  if(answer)document.querySelector('#feedback').textContent=answer==='right'?'答对啦！“举头望明月”，李白看到了明月。':'再想一想，诗里说“举头望……”';
+  const nav=e.target.closest('[data-nav]')?.dataset.nav;
+  if(nav==='知天下')location.href='../知天下Demo.html';else if(nav==='小数岛')location.href='../小数岛Demo/index.html';else if(nav==='Wonder ABC')location.href='../Wonder_ABCDemo/index.html';else if(nav==='诗意园')window.scrollTo({top:0,behavior:'smooth'});else if(nav==='我的')location.href='../我的Demo/index.html';else if(nav)toast(nav+'正在制作中')
+});document.querySelector('.close').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
 </script></body></html>
