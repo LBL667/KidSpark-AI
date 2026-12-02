@@ -1,69 +1,64 @@
 # KidSpark AI
 
-KidSpark AI 是一个面向儿童学习场景的移动端前端演示项目，包含知识探索、古诗、数学、英语和个人中心五个栏目。项目目前使用原生 HTML、CSS 和 JavaScript 实现，重点展示页面与基础交互。
-
-## 页面入口
-
-| 栏目 | 演示内容 | 入口 |
-| --- | --- | --- |
-| 知天下 | 知识内容分类、轮播和故事展示 | [打开页面](知天下Demo.html) |
-| 诗意园 | 古诗讲解、语音朗读、模板诗歌创作和问答 | [打开页面](诗意园Demo/index.html) |
-| 小数岛 | 数学对话界面、图片选择和示例提示 | [打开页面](小数岛Demo/index.html) |
-| Wonder ABC | 单词卡片、发音和单词切换 | [打开页面](Wonder_ABCDemo/index.html) |
-| 我的 | 个人资料、成长数据和年级选择 | [打开页面](我的Demo/index.html) |
-
-页面底部的导航可以在五个栏目之间切换。界面适配移动端，在宽屏下以最大 480px 的容器居中展示。
-
-## 本地运行
-
-项目不需要安装依赖或执行构建。克隆仓库后，可以直接用浏览器打开 `知天下Demo.html`，再通过底部导航浏览其他页面。
-
-也可以在项目根目录启动本地静态服务器，例如使用 Python：
-
-```bash
-git clone https://github.com/LBL667/KidSpark-AI.git
-cd KidSpark-AI
-python -m http.server 8000
-```
-
-然后在浏览器访问 `http://localhost:8000/知天下Demo.html`。建议使用支持现代 CSS 和 JavaScript 的浏览器；语音播放依赖浏览器的语音合成能力。
+面向儿童学习场景的移动端前端演示项目，包含 **知天下、诗意园、小数岛、Wonder ABC、我的** 五个栏目。采用原生 HTML / CSS / JavaScript，无需构建工具。
 
 ## 目录结构
 
 ```text
 KidSpark-AI/
-├── 知天下Demo.html              # 知天下页面入口
-├── 知天下Demo/                  # 知天下素材和模板
-├── 诗意园Demo/                  # 古诗学习页面及素材
-├── 小数岛Demo/                  # 数学页面及素材
-├── Wonder_ABCDemo/              # 英语学习页面
-├── 我的Demo/                    # 个人中心页面
-├── 共享组件/                    # 页面容器和底部导航
-├── Personal_Center_UI_Assets/   # 个人中心 UI 素材
-├── Wonder_ABC_UI_assets/        # 英语页面 UI 素材
-├── ui_assets/                   # 其他 UI 素材
-├── 前端image/、知天下UI/、诗意园UI/、小数岛UI/  # 参考图
-├── API_DOC.md                   # 前后端交接 API 文档（18 组 /api/v1/* 接口）
-├── mock.json                    # 前端静态基准数据与演示配置
-├── AGENTS.md                    # 项目界面规范
-├── .gitignore                   # Git 忽略规则
-└── LICENSE                      # MIT 许可证
+├── frontend/                 # 前端（统一入口，分模块管理）
+│   ├── index.html            # SPA 外壳：五视图统一入口 + 丝滑切换
+│   ├── shared/               # 共享资源
+│   │   ├── app-shell.css     # 页面画布（移动端满屏 / 宽屏 480 居中）
+│   │   ├── navigation.css    # 底部导航与过渡样式
+│   │   ├── navigation.js     # 底部导航 + 视图切换（内嵌模式用 postMessage）
+│   │   └── api.js            # ★统一后端接口层（默认 mock，预留全部 /api/v1/* 接口）
+│   ├── modules/              # 业务模块
+│   │   ├── news/             # 知天下（页面素材内嵌，离线可用）
+│   │   ├── poetry/           # 诗意园
+│   │   ├── math/             # 小数岛
+│   │   ├── abc/              # Wonder ABC
+│   │   └── profile/          # 我的（个人中心）
+│   └── assets/               # 公共素材
+│       ├── Wonder_ABC_UI_assets/
+│       ├── Personal_Center_UI_Assets/
+│       └── reference/        # 设计参考图（ui_assets、前端image、各 *UI）
+├── backend/                  # 后端预留（接口文档 + mock 数据）
+│   ├── API_DOC.md
+│   ├── mock.json
+│   └── README.md
+├── AGENTS.md                 # 界面规范
+├── LICENSE
+└── README.md
 ```
 
-## 后端对接与交接资料
+## 本地运行
 
-- **接口契约文档**：[API_DOC.md](API_DOC.md)（按“页面功能 / 请求方式 / 入参 / 出参 / 边界校验”五要素整理 18 组 `/api/v1/*` 接口）
-- **全量静态基准数据**：[mock.json](mock.json)（覆盖五个栏目动态数据、文案与演示配置）
-- **前端埋点定位**：在仓库内全局搜索 `TODO(API)` 即可直接定位 6 个 HTML 文件（`知天下Demo.html`、`知天下Demo/index.template.html`、`诗意园Demo/index.html`、`小数岛Demo/index.html`、`Wonder_ABCDemo/index.html`、`我的Demo/index.html`）中所有待替换后端请求的 JS 位置。
+前后端均为零依赖（Python 标准库），在项目根目录分别启动：
 
-## 当前状态
+```bash
+# 启动后端（Mock，:8001）
+python backend/server.py --port 8001
 
-本项目是前端演示，并未接入后端或真实 AI 服务。诗歌生成使用固定模板，数学对话与成长数据为演示内容；个人中心中尚未实现的功能会给出提示。选择的年级保存在当前浏览器的本地存储中，不会同步到其他设备，也尚未驱动其他页面内容变化。
+# 启动前端（静态服务，:8000）
+cd frontend
+python -m http.server 8000
+```
 
-## 开发约定
+- 前端入口：<http://localhost:8000/>（底部导航可在五个栏目间丝滑切换）
+- 后端接口：<http://127.0.0.1:8001/api/v1>（健康检查 `/api/v1/health`）
+- 前端接口层 `frontend/shared/api.js` 已指向后端（`API_BASE=http://127.0.0.1:8001/api/v1`，`USE_MOCK=false`）。
 
-新增或修改页面时，请遵循 [AGENTS.md](AGENTS.md) 中的界面规范。页面统一引用 `共享组件/app-shell.css`，使用 `.app` 作为容器；底部导航复用 `共享组件/navigation.css` 和 `共享组件/navigation.js`，并通过 `data-shared-nav` 标记当前栏目。
+## 界面切换说明
 
-## 许可证
+- 五个模块通过 `frontend/index.html` 的 SPA 外壳以**同源 iframe** 承载，切换时**交叉淡入淡出**，无整页刷新。
+- 支持 URL hash 路由：`#news` / `#poetry` / `#math` / `#abc` / `#profile`，并支持浏览器前进 / 后退。
+- 各模块也可单独访问（如 `/modules/poetry/index.html`），此时降级为多页淡入淡出跳转。
 
-本项目采用 [MIT License](LICENSE)。
+## 后端对接
+
+所有 `/api/v1/*` 接口统一在 `frontend/shared/api.js` 预留（与 `backend/API_DOC.md` 一一对应）。默认 mock 模式可直接运行；后端就绪后，修改 `api.js` 中的 `API_BASE` 与 `USE_MOCK` 即可切换。详见 [`backend/README.md`](backend/README.md)。
+
+## 许可
+
+[MIT License](LICENSE)

@@ -1,3 +1,0 @@
-Mode: built-in image_gen.
-Use case: precise-object-edit.
-Remove only the three circular white/gray pagination dots at the bottom-right of the rocket banner. Seamlessly restore the underlying background. Preserve the rocket, tower, landscape, clouds, frame, composition, and Chinese title text. No new symbols or dots.
