@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#075bdf">
+  <meta name="description" content="知天下 · 一起看看，世界在发生什么！儿童新闻阅读页面交互演示。">
+  <title>知天下 · 一起看看世界</title>
+  <style>
+    :root{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;color:#080f43;background:#e3edfc;font-synthesis:none;color-scheme:light}
+    *{box-sizing:border-box}body{margin:0;min-width:280px}button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:3px solid #ffbf24;outline-offset:4px}button:disabled{cursor:wait}button,img{user-select:none;-webkit-user-select:none}button{touch-action:manipulation}img{display:block;max-width:100%}button{border:0}button:active{transform:scale(.98)}[hidden]{display:none!important}
+    .app{position:relative;width:100%;max-width:480px;margin:auto;overflow:clip;background:#edf5ff;container-type:inline-size;box-shadow:0 16px 65px #173d7725}
+    .sky{height:39.6cqw;position:relative;isolation:isolate;overflow:clip;background:radial-gradient(ellipse at 76% 100%,#8de0ff 0,transparent 43%),radial-gradient(ellipse at 17% 90%,#39b4ff 0,transparent 54%),linear-gradient(155deg,#0050c9 4%,#0872ed 55%,#39b6ff);color:white}
+    .brand{position:absolute;z-index:2;top:5.1cqw;left:6.3cqw;display:flex;align-items:center;gap:3.9cqw}.earth{width:12.4cqw;height:12.4cqw;border-radius:50%;object-fit:cover;filter:drop-shadow(0 .7cqw .6cqw #0052a555)}h1{font-size:9.2cqw;line-height:1.1;letter-spacing:.8cqw;margin:0;font-weight:900;text-shadow:0 .7cqw .2cqw #003c9160,0 .25cqw 0 white}.tagline{position:absolute;z-index:3;left:9.1cqw;top:16.6cqw;margin:0;font-size:4.05cqw;letter-spacing:.12cqw;font-weight:550;white-space:nowrap;text-shadow:0 .45cqw .6cqw #0751b9}.robot{position:absolute;width:34.5cqw;right:1.2cqw;top:3.1cqw;z-index:1;filter:drop-shadow(0 1cqw 1.2cqw #147ad533)}
+    .generate{position:absolute;z-index:5;top:24.6cqw;left:24.6cqw;width:51cqw;background:none;padding:0;filter:drop-shadow(0 .65cqw .6cqw #0866ce66);transition:filter .2s,transform .2s}.generate:hover{filter:drop-shadow(0 .8cqw 1cqw #004baaaa) brightness(1.04)}.generate img{width:100%}.generate.loading img{visibility:hidden}.generate-label{display:none;position:absolute;inset:.9cqw 1.1cqw 1.9cqw;border-radius:7cqw;border:.35cqw solid #f8feff;background:linear-gradient(#edfaff,#bde5ff);box-shadow:inset 0 .5cqw 1cqw #fff,0 .4cqw .7cqw #1265c966;align-items:center;justify-content:center;font-size:3.6cqw;font-weight:800;color:#083c92}.loading .generate-label{display:flex}.spinner{width:4cqw;height:4cqw;margin-right:1.5cqw;border:.6cqw solid #aacfff;border-top-color:#006eff;border-radius:50%;animation:spin .75s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+    .spark{position:absolute;font-size:3.1cqw;color:#fff8ac;text-shadow:0 0 2cqw #fff;z-index:2}.s1{top:3cqw;left:4cqw}.s2{top:23cqw;left:18cqw}.s3{top:3.5cqw;left:59cqw;font-size:2cqw}.s4{top:5cqw;right:4.5cqw;font-size:2.1cqw}.cloud{position:absolute;pointer-events:none;z-index:0;filter:brightness(1.12) drop-shadow(0 0 1cqw #b4eeff)}.cloud-a{width:41cqw;left:-13cqw;bottom:-1cqw;opacity:.85}.cloud-b{width:53cqw;right:-11cqw;bottom:-3cqw}.cloud-c{width:15cqw;right:23cqw;top:3cqw;opacity:.2}.cloud-d{width:20cqw;right:-10cqw;top:1cqw;opacity:.75}.small-earth{position:absolute;width:19cqw;height:19cqw;left:-1.5cqw;bottom:-3cqw;border-radius:50%;opacity:.75;transform:rotate(-18deg);z-index:-1}
+    main{position:relative;z-index:2;margin-top:-.9cqw;padding:2.8cqw 2.6cqw 2.8cqw;border-radius:6cqw 6cqw 0 0;border-top:.3cqw solid white;background:linear-gradient(140deg,#e6f0ff,#f3f8ff 60%,#eaf4ff);min-height:130cqw;box-shadow:inset 0 1cqw 2cqw #ffffffa0}
+    .categories{display:flex;gap:2.2cqw;padding:0 2cqw;margin-bottom:2.5cqw}.category{flex:1;min-width:0;padding:1.3cqw 0 1.5cqw;border-radius:6cqw;font-size:4cqw;line-height:1.3;font-weight:650;white-space:nowrap;background:linear-gradient(#f7faff,#e6eeff);box-shadow:inset 0 .35cqw .3cqw #fff,inset 0 -.4cqw 1cqw #cbdcfa80;transition:background .2s,color .2s,box-shadow .2s}.category[aria-selected="true"]{color:#fff;background:linear-gradient(#249aff,#0071ff);text-shadow:0 .2cqw .2cqw #0065d4;box-shadow:inset 0 .3cqw .5cqw #77caff,inset 0 -.45cqw .65cqw #0058ed,0 .6cqw 1.2cqw #b5d3ff}
+    .hero{position:relative;width:100%;padding:0;border-radius:4cqw;background:#2187e4;overflow:hidden;display:block;box-shadow:0 .5cqw 1cqw #bdd6f160}.hero img{width:100%;aspect-ratio:2.697;object-fit:cover}.hero:focus-visible{outline-offset:-4px}
+    .carousel{position:relative}.carousel-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:4cqw;overscroll-behavior-x:contain;touch-action:pan-x pan-y;cursor:grab}.carousel-track::-webkit-scrollbar{display:none}.carousel-track.dragging{cursor:grabbing;scroll-snap-type:none}.carousel-track:focus-visible{outline:3px solid #ffbf24;outline-offset:3px}.carousel-slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}.coming-soon{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:2.697;border-radius:4cqw;background:#fff;color:#000;font-size:6cqw;font-weight:700;letter-spacing:.8cqw}.carousel-controls{position:relative;display:flex;justify-content:center;align-items:center;min-height:6.5cqw}.carousel-pages{display:flex;gap:.8cqw}.carousel-page{display:grid;place-items:center;background:none;padding:1cqw .5cqw;min-width:9cqw;min-height:6.5cqw}.carousel-page span{display:block;width:6cqw;height:.7cqw;border-radius:1cqw;background:#c7d7ee;transition:background .2s,width .2s}.carousel-page[aria-current="true"] span{width:8cqw;background:#087dff}.carousel+ .news-list{margin-top:.3cqw}
+    .news-list{display:grid;gap:2.3cqw;margin-top:2.5cqw}.news-card{display:flex;align-items:center;gap:3.3cqw;width:100%;text-align:left;min-height:23.5cqw;padding:1.8cqw 2cqw;border-radius:4cqw;border:.2cqw solid #fff;background:linear-gradient(115deg,#fff,#fcfdff);box-shadow:0 .65cqw 1.2cqw #b7ceef66;transition:box-shadow .2s,transform .2s}.news-card:hover{box-shadow:0 1cqw 2.1cqw #a9c9efaa}.thumb{width:33%;height:20.5cqw;flex-shrink:0;object-fit:cover;border-radius:2.9cqw}.news-copy{flex:1;min-width:0;align-self:center}.news-copy h2{font-size:4.2cqw;line-height:1.3;letter-spacing:.05cqw;margin:0 0 .8cqw;font-weight:800}.summary{display:flex;align-items:flex-start;gap:1.2cqw;color:#585963;font-size:3.5cqw;line-height:1.42;margin:0}.summary-icon img{width:4.5cqw;height:4.5cqw;object-fit:contain}.summary-icon{font-size:3.8cqw;line-height:1.25;flex-shrink:0}.chevron{width:1.9cqw;height:1.9cqw;border-top:.45cqw solid currentColor;border-right:.45cqw solid currentColor;transform:rotate(45deg);flex-shrink:0;margin-right:1.6cqw;color:#83828d}.sports-empty{text-align:center;padding:8cqw 4cqw;background:#ffffffb0;border:1px solid #fff;border-radius:4cqw;color:#66738a;font-size:3.7cqw;line-height:1.8}.sports-empty strong{display:block;font-size:5cqw;color:#10215c}.sports-empty span{font-size:9cqw;display:block}
+    .relation{margin-top:3.2cqw;width:100%;padding:1.1cqw 3.4cqw 1.1cqw 2.6cqw;display:flex;gap:2cqw;align-items:center;text-align:left;border-radius:3.8cqw;background:linear-gradient(125deg,#fff1ac,#fff9d5 60%,#fff0ad);border:.25cqw solid #fff4c3;box-shadow:inset 0 .35cqw .8cqw #fff9e3;color:#62370d;min-height:13.4cqw}.bulb{width:11.6cqw;height:10.6cqw;object-fit:contain}.relation-copy{flex:1;min-width:0}.relation h2{font-size:4cqw;line-height:1.2;margin:0 0 .8cqw;font-weight:800;letter-spacing:.2cqw}.relation p{font-size:3.45cqw;line-height:1.3;margin:0;white-space:nowrap}.relation .chevron{color:#71440d;margin-right:1cqw}
+    .bottom-nav{position:sticky;bottom:0;z-index:10;display:flex;align-items:flex-start;justify-content:space-around;padding:1.7cqw 1.7cqw max(2.8cqw,env(safe-area-inset-bottom));border-radius:6cqw 6cqw 0 0;border:.25cqw solid #fff;background:linear-gradient(120deg,#ffffffed,#f8fbfff5);box-shadow:0 -.6cqw 1.3cqw #c5ddf47a;backdrop-filter:blur(18px)}.nav-item{position:relative;width:20%;display:flex;flex-direction:column;align-items:center;gap:.8cqw;background:none;padding:.1cqw .1cqw .6cqw;isolation:isolate;white-space:nowrap;color:#484855;font-weight:550;font-size:3.1cqw;line-height:1.35}.nav-item img{height:5.4cqw;width:7cqw;object-fit:contain}.nav-item:nth-child(4) img{width:8cqw}.nav-item.active{color:#005cf5;font-weight:800}.nav-item.active:before{content:"";position:absolute;inset:4.7cqw .8cqw -.4cqw;border-radius:50%;z-index:-1;background:linear-gradient(#eff9ff,#c7e7ff)}
+    .toast{position:fixed;bottom:max(130px,18vh);left:50%;transform:translate(-50%,14px);padding:8px 16px;max-width:90vw;border-radius:14px;background:#142d5ed9;color:#fff;font-size:12.5px;font-weight:600;line-height:1.5;box-shadow:0 3px 10px #0b1d4640;z-index:100;pointer-events:none;opacity:0;transition:opacity .2s,transform .2s;white-space:nowrap}.toast.visible{opacity:1;transform:translate(-50%,0)}
+    dialog{width:min(90vw,420px);max-height:85dvh;padding:0;border:1px solid #fff;border-radius:26px;background:#f6faff;color:#102052;box-shadow:0 20px 80px #00144666;overflow:auto}dialog::backdrop{background:#05265980;backdrop-filter:blur(5px)}.dialog-top{position:relative}.dialog-image{width:100%;max-height:225px;object-fit:cover}.dialog-close{position:absolute;right:12px;top:12px;border-radius:50%;width:36px;height:36px;background:#fffffff0;font-size:26px;line-height:1;box-shadow:0 2px 8px #19335c22}.dialog-body{padding:24px}.dialog-eyebrow{font-size:13px;color:#2476ce;font-weight:700;letter-spacing:2px;margin:0 0 9px}.dialog-title{font-size:24px;line-height:1.45;margin:0 0 14px}.dialog-text{font-size:17px;line-height:1.9;color:#52617b;margin:0 0 18px}.dialog-note{font-size:12px;color:#8190a6;margin:0 0 18px}.dialog-action{padding:12px 22px;background:linear-gradient(#279eff,#006eff);color:#fff;border-radius:24px;width:100%;font-size:16px;font-weight:700}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(min-width:600px){body{padding:24px 0 32px}.app{border-radius:32px;border:1px solid #fff}.sky{border-radius:31px 31px 0 0}.bottom-nav{border-radius:6cqw 6cqw 31px 31px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  
+    .category-hint{background:linear-gradient(150deg,#ffb648,#ff8412);box-shadow:inset 0 .35cqw .5cqw #ffe2ae,inset 0 -.4cqw .6cqw #ef6c00,0 .5cqw 1.4cqw #ffc78a;color:#fff;text-shadow:0 .2cqw .2cqw #c25a05;font-weight:900;font-size:4.5cqw;padding:1.6cqw 3.6cqw 1.8cqw;pointer-events:none;cursor:default;margin-right:3.2cqw;flex:0 0 auto}
+  </style>
+<link rel="stylesheet" href="../共享组件/app-shell.css">
+<link rel="stylesheet" href="../共享组件/navigation.css">
+</head>
+<body>
+  <div class="app">
+    <header class="sky">
+      <span class="spark s1" aria-hidden="true">✦</span><span class="spark s2" aria-hidden="true">✦</span><span class="spark s3" aria-hidden="true">✦</span><span class="spark s4" aria-hidden="true">✦</span>
+      <div class="brand"><img class="earth" data-asset="globe" alt=""><h1>知天下</h1></div>
+      <p class="tagline">一起看看，世界在发生什么！</p>
+      <img class="robot" data-asset="robot" alt="向你挥手的新闻小机器人">
+      <img class="small-earth" data-asset="globe" alt=""><img class="cloud cloud-a" data-asset="cloud" alt=""><img class="cloud cloud-b" data-asset="cloud" alt=""><img class="cloud cloud-c" data-asset="cloud" alt=""><img class="cloud cloud-d" data-asset="cloud" alt="">
+      <button class="generate" id="generate" aria-label="生成今日新闻"><img data-asset="generate" alt="生成今日新闻"><span class="generate-label"><span class="spinner"></span>正在整理新闻…</span></button>
+    </header>
+    <main>
+      <div class="categories" role="tablist" aria-label="兴趣标签（用于生成今日新闻的提示词模板）">
+        <span class="category category-hint">兴趣标签</span>
+        <button class="category" role="tab" id="tab-space" aria-selected="true" data-category="航天">航天</button>
+        <button class="category" role="tab" id="tab-nature" aria-selected="false" data-category="自然">自然</button>
+        <button class="category" role="tab" id="tab-tech" aria-selected="false" data-category="科技">科技</button>
+        <button class="category" role="tab" id="tab-sports" aria-selected="false" data-category="体育">体育</button>
+      </div>
+      <section id="news-panel" role="tabpanel" aria-labelledby="tab-recommend">
+        <div class="carousel" id="hero" role="region" aria-roledescription="轮播" aria-label="焦点新闻">
+          <div class="carousel-track" id="carousel-track" tabindex="0" aria-label="新闻轮播，可左右滑动或使用方向键切换">
+            <div class="carousel-slide" role="group" aria-roledescription="幻灯片" aria-label="第 1 张，共 3 张">
+              <button class="hero" data-story="rocket" aria-label="阅读：我国新一代火箭成功发射！"><img data-asset="rocket" alt="我国新一代火箭成功发射！火箭从云海中升空。"></button>
+            </div>
+            <div class="carousel-slide" role="group" aria-roledescription="幻灯片" aria-label="第 2 张，共 3 张"><div class="coming-soon">敬请期待</div></div>
+            <div class="carousel-slide" role="group" aria-roledescription="幻灯片" aria-label="第 3 张，共 3 张"><div class="coming-soon">敬请期待</div></div>
+          </div>
+          <div class="carousel-controls">
+            <div class="carousel-pages" aria-label="选择轮播页">
+              <button class="carousel-page" aria-label="切换到第 1 张" aria-current="true" data-slide="0"><span></span></button>
+              <button class="carousel-page" aria-label="切换到第 2 张" data-slide="1"><span></span></button>
+              <button class="carousel-page" aria-label="切换到第 3 张" data-slide="2"><span></span></button>
+            </div>
+          </div>
+        </div>
+        <div class="news-list" id="news-list">
+          <button class="news-card" data-story="panda" data-tags="自然" aria-label="阅读：大熊猫有了新家，更多森林被保护">
+            <img class="thumb" data-asset="panda" alt="竹林里的大熊猫"><div class="news-copy"><h2>大熊猫有了新家——<br>更多森林被保护</h2><p class="summary"><span class="summary-icon" aria-hidden="true">🌿</span><span>一句话结论：大熊猫的家，<br>更安全了！</span></p></div><span class="chevron" aria-hidden="true"></span>
+          </button>
+          <button class="news-card" data-story="station" data-tags="航天 科技" aria-label="阅读：中国空间站又有新发现">
+            <img class="thumb" data-asset="station" alt="地球上空的中国空间站"><div class="news-copy"><h2>中国空间站又有新发现</h2><p class="summary"><span class="summary-icon" aria-hidden="true">⭐</span><span>三大亮点：①新实验；<br>②更稳定；③造福地球</span></p></div><span class="chevron" aria-hidden="true"></span>
+          </button>
+          <button class="news-card" data-story="polar" data-tags="自然 科技" aria-label="阅读：北极冰川在变暖，科学家在行动">
+            <img class="thumb" data-asset="polar" alt="冰川上的北极熊"><div class="news-copy"><h2>北极冰川在变暖<br>科学家在行动</h2><p class="summary"><span class="summary-icon" aria-hidden="true"><img data-asset="ice" alt=""></span><span>一句话结论：保护地球，<br>从我做起！</span></p></div><span class="chevron" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="sports-empty" id="sports-empty" hidden><span aria-hidden="true">⚽</span><strong>体育新闻正在准备中</strong>先去其他分类，看看世界的新鲜事吧！</div>
+      </section>
+    </main>
+    <nav data-shared-nav="知天下"></nav>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <dialog id="story-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-text">
+    <div class="dialog-top"><img class="dialog-image" id="dialog-image" alt=""><button class="dialog-close" id="dialog-close" aria-label="关闭">×</button></div>
+    <div class="dialog-body"><p class="dialog-eyebrow">知天下 · 小小世界观察员</p><h2 class="dialog-title" id="dialog-title"></h2><p class="dialog-text" id="dialog-text"></p><p class="dialog-note">Demo 示例内容，仅用于展示阅读体验。</p><button class="dialog-action" id="dialog-done">我知道啦！</button></div>
+  </dialog>
+  <script src="../共享组件/navigation.js"></script>
+<script>
+    // 素材内嵌在文件中，直接双击 HTML 即可离线运行。
+    const ASSETS = __EMBEDDED_ASSETS__;
+    document.querySelectorAll('[data-asset]').forEach(image => { image.src = ASSETS[image.dataset.asset]; image.draggable = false; });
+    // TODO(API): [GET /api/v1/news/feed] 页面初始化从后端拉取轮播、新闻卡片与关联引导数据
+    const stories = {
+      rocket:{image:'rocket',title:'我国新一代火箭成功发射！',text:'火箭就像一辆驶向太空的“大巴”，把卫星和科学设备送到更远的地方。小朋友，想一想：如果你能送一件东西去太空，你会选择什么呢？'},
+      panda:{image:'panda',title:'大熊猫有了新家——更多森林被保护',text:'森林里有竹子、有水，还有大熊猫喜欢的安静角落。保护森林，就是为动物们守护家园。我们也可以从节约纸张、爱护身边的一草一木开始。'},
+      station:{image:'station',title:'中国空间站又有新发现',text:'空间站是太空里的实验室。航天员在那里观察植物、研究材料，探索和地面不一样的世界。这些探索，也在帮助我们更好地了解地球上的生活。'},
+      polar:{image:'polar',title:'北极冰川在变暖，科学家在行动',text:'冰雪是北极熊生活的家园。科学家通过观察冰川、记录气温，了解地球的变化。随手关灯、节约用水、减少浪费，都是我们爱护地球的小行动。'},
+      relation:{image:'polar',title:'这与你有什么关系？',text:'爱护地球，可以从今天的小事开始：离开房间时关灯，洗手后关紧水龙头，出门记得带水杯，也不要随手丢垃圾。选一件小事，和爸爸妈妈一起做到吧！'}
+    };
+    let toastTimer;
+    function showToast(message){const toast=document.getElementById('toast');clearTimeout(toastTimer);toast.textContent=message;toast.classList.add('visible');toastTimer=setTimeout(()=>toast.classList.remove('visible'),1300);}
+    // 真实轮播：原生滑动、鼠标拖动、键盘方向键和独立页码控制。
+    const carousel=document.getElementById('hero');
+    const track=document.getElementById('carousel-track');
+    const pages=[...document.querySelectorAll('[data-slide]')];
+    const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+    let slideIndex=0,autoTimer,hovered=false,drag=null,suppressClick=false;
+    function syncPages(){pages.forEach((page,index)=>{if(index===slideIndex)page.setAttribute('aria-current','true');else page.removeAttribute('aria-current');});track.querySelectorAll('[data-story]').forEach(button=>button.tabIndex=slideIndex===0?0:-1);}
+    function goToSlide(index,animate=true){slideIndex=(index+pages.length)%pages.length;track.scrollTo({left:slideIndex*track.clientWidth,behavior:animate&&!reducedMotion.matches?'smooth':'instant'});syncPages();}
+    function scheduleCarousel(){clearTimeout(autoTimer);if(hovered||document.hidden||carousel.hidden||carousel.contains(document.activeElement)||document.getElementById('story-dialog').open)return;autoTimer=setTimeout(()=>{goToSlide(slideIndex+1);scheduleCarousel();},2000);}
+    pages.forEach(page=>page.addEventListener('click',()=>{goToSlide(Number(page.dataset.slide));scheduleCarousel();}));
+    track.addEventListener('scroll',()=>{slideIndex=Math.max(0,Math.min(pages.length-1,Math.round(track.scrollLeft/track.clientWidth)));syncPages();},{passive:true});
+    track.addEventListener('keydown',event=>{if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();goToSlide(slideIndex+(event.key==='ArrowRight'?1:-1));scheduleCarousel();}});
+    carousel.addEventListener('mouseenter',()=>{hovered=true;clearTimeout(autoTimer);});carousel.addEventListener('mouseleave',()=>{hovered=false;scheduleCarousel();});
+    carousel.addEventListener('focusin',()=>clearTimeout(autoTimer));carousel.addEventListener('focusout',()=>setTimeout(scheduleCarousel,0));
+    track.addEventListener('pointerdown',event=>{clearTimeout(autoTimer);if(event.pointerType==='mouse'&&event.button===0)drag={x:event.clientX,left:track.scrollLeft,moved:false,id:event.pointerId,index:slideIndex};},{passive:true});
+    track.addEventListener('pointermove',event=>{if(!drag)return;const delta=event.clientX-drag.x;if(Math.abs(delta)>6){drag.moved=true;track.classList.add('dragging');track.setPointerCapture(event.pointerId);}if(drag.moved)track.scrollLeft=drag.left-delta;});
+    function finishDrag(event){if(!drag){scheduleCarousel();return;}const previous=drag;if(previous.moved){suppressClick=true;track.classList.remove('dragging');if(track.hasPointerCapture(previous.id))track.releasePointerCapture(previous.id);const delta=event.clientX-previous.x;goToSlide(previous.index+(Math.abs(delta)>track.clientWidth*.16?(delta<0?1:-1):0));}drag=null;scheduleCarousel();}
+    track.addEventListener('pointerup',finishDrag);track.addEventListener('pointercancel',event=>{if(drag){track.classList.remove('dragging');drag=null;goToSlide(slideIndex);}scheduleCarousel();});track.addEventListener('pointerleave',event=>{if(drag&&!drag.moved)drag=null;});
+    track.addEventListener('click',event=>{if(suppressClick){event.preventDefault();event.stopPropagation();suppressClick=false;}},true);
+    track.addEventListener('touchend',scheduleCarousel,{passive:true});
+    document.addEventListener('visibilitychange',scheduleCarousel);
+    new ResizeObserver(()=>goToSlide(slideIndex,false)).observe(track);
+    scheduleCarousel();
+    const tabs=[...document.querySelectorAll('[data-category]')];
+    // 兴趣标签仅作为“生成今日新闻”的提示词模板，切换标签不改变下方卡片展示
+    let currentCategory=tabs.length?tabs[0].dataset.category:'航天';
+    function selectCategory(tab){
+      const category=tab.dataset.category;
+      currentCategory=category;
+      tabs.forEach(item=>{const selected=item===tab;item.setAttribute('aria-selected',String(selected));item.tabIndex=selected?0:-1;});
+    }
+    tabs.forEach((tab,index)=>{tab.addEventListener('click',()=>selectCategory(tab));tab.addEventListener('keydown',event=>{let next;if(event.key==='ArrowRight')next=(index+1)%tabs.length;else if(event.key==='ArrowLeft')next=(index+tabs.length-1)%tabs.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=tabs.length-1;else return;event.preventDefault();tabs[next].focus();selectCategory(tabs[next]);});});
+    selectCategory(tabs[0]);
+    document.querySelectorAll('[data-nav]').forEach(button=>button.addEventListener('click',()=>{if(button.dataset.nav==='知天下'){selectCategory(tabs[0]);window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}else if(button.dataset.nav==='诗意园'){location.href='../诗意园Demo/index.html';}else if(button.dataset.nav==='小数岛'){location.href='../小数岛Demo/index.html';}else if(button.dataset.nav==='Wonder ABC'){location.href='../Wonder_ABCDemo/index.html';}else showToast('正在制作中');}));
+    const dialog=document.getElementById('story-dialog');
+    // TODO(API): [GET /api/v1/news/stories/{storyId}] 根据 storyId 拉取完整新闻故事详情并记录阅读
+    function openStory(key){const story=stories[key];document.getElementById('dialog-title').textContent=story.title;document.getElementById('dialog-text').textContent=story.text;const image=document.getElementById('dialog-image');image.src=ASSETS[story.image];image.alt=story.title;dialog.showModal();clearTimeout(autoTimer);}
+    document.querySelectorAll('[data-story]').forEach(card=>card.addEventListener('click',()=>openStory(card.dataset.story)));
+    
+    document.getElementById('dialog-close').addEventListener('click',()=>dialog.close());document.getElementById('dialog-done').addEventListener('click',()=>dialog.close());
+    dialog.addEventListener('click',event=>{if(event.target===dialog){const bounds=dialog.getBoundingClientRect();if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)dialog.close();}});
+    dialog.addEventListener('close',scheduleCarousel);
+    const generate=document.getElementById('generate');
+    // 只有点击“生成今日新闻”时才请求后端生成；当前选中的兴趣标签作为提示词模板
+    generate.addEventListener('click',async()=>{
+      generate.disabled=true;generate.classList.add('loading');generate.setAttribute('aria-busy','true');
+      try{
+        if(window.KidSparkAPI&&window.KidSparkAPI.config&&window.KidSparkAPI.config.USE_MOCK===false){
+          await window.KidSparkAPI.generateNews({category:currentCategory,grade:'三年级'});
+        }else{
+          await new Promise(r=>setTimeout(r,1100));
+        }
+        showToast('已根据“'+currentCategory+'”生成今日新闻啦！');
+      }catch(e){
+        showToast('生成失败，请稍后再试');
+      }finally{
+        generate.disabled=false;generate.classList.remove('loading');generate.removeAttribute('aria-busy');
+      }
+    });
+  </script>
+</body>
+</html>
