@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b9dcff">
+<title>小数岛 · 用图片，问数学</title>
+<link rel="stylesheet" href="../../shared/app-shell.css">
+<link rel="stylesheet" href="../../shared/navigation.css">
+<style>
+  html{background:#e4efff}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:#10245e}
+  .app{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;background:linear-gradient(#8bc3ff 0,#dceaff 35%,#e8f1ff 100%)}
+  @media(min-width:600px){.app{height:calc(100dvh - 56px)}}
+  button{font:inherit;cursor:pointer;touch-action:manipulation}
+  button:focus-visible{outline:3px solid #ffbd3c;outline-offset:3px}
+  img{display:block;width:100%}
+
+  /* === Hero + 新建对话 === */
+  .hero{position:relative;flex:0 0 auto}
+  .hero img{display:block;width:100%;height:auto;aspect-ratio:2.697;object-fit:cover;object-position:center 38%}
+  .hero::after{content:"";position:absolute;top:0;left:0;width:16%;height:22%;background:#5ba6f5;mask-image:radial-gradient(ellipse at 48% 42%,#000 35%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at 48% 42%,#000 35%,transparent 75%);pointer-events:none}
+  .new-chat{position:absolute;top:3cqw;right:3cqw;z-index:3;display:inline-flex;align-items:center;gap:1cqw;padding:1.7cqw 3.4cqw;border:1px solid #ffffffdd;border-radius:100px;background:#ffffffdd;color:#0d3f86;font-size:3.2cqw;font-weight:800;box-shadow:0 .5cqw 1.2cqw #00000024;backdrop-filter:blur(6px)}
+  .new-chat .ic{font-size:4.2cqw;line-height:1}
+  .new-chat:active{transform:translateY(1px)}
+
+  /* === 主体对话区（内部滚动） === */
+  .content{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative;margin:0 2.5cqw;padding:4.2cqw 3cqw 5cqw;background:linear-gradient(145deg,#e8f1ffed,#dfebffed);border:1px solid #fff;border-radius:5cqw;box-shadow:inset 0 0 0 2px #ffffff80,0 3px 9px #a7c6f070}
+  .problem{width:72%;margin:0 auto}
+  .question{width:56%;margin:2.6cqw 2% 2.6cqw auto}
+  .answer{display:flex;align-items:flex-start;gap:1.6cqw}
+  .avatar{width:14%;flex:none}
+  .hint{width:84%}
+  .conversation{display:grid;gap:3.2cqw;margin:2cqw 1cqw 1cqw}
+  .conversation:empty{display:none}
+  .bubble{line-height:1.75;font-size:3.8cqw;overflow-wrap:anywhere}
+  .bubble.user{justify-self:end;max-width:85%;padding:2.2cqw 4.6cqw;border:2px solid #fff;border-radius:10cqw;background:linear-gradient(#cce7ff,#9fcffa);box-shadow:0 2px 6px #99bdf080;color:#10245e;font-weight:600}
+  .bubble.user img{border-radius:8cqw;margin-top:1.4cqw}
+  .bot-row{display:flex;align-items:flex-start;gap:1.6cqw;width:100%}
+  .bot-row .avatar{width:14%}
+  .bubble.bot{position:relative;flex:1;min-width:0;padding:3.2cqw 4.2cqw 3.6cqw;border:2px solid #d1e2ff;border-radius:5cqw;background:linear-gradient(145deg,#f9fbff,#eef5ff);box-shadow:0 2px 6px #b8d2f060}
+  .bot-title{font-size:3.5cqw;font-weight:800;color:#1878f7;margin-bottom:1.4cqw}
+  .actions{display:flex;justify-content:flex-end;width:92%;margin:2.6cqw auto .6cqw}
+  .actions button{padding:0;border:0;background:none;width:34%}
+  .actions button:active{transform:scale(.97)}
+
+  /* === 底部 composer：拍照 + 长按说话（无文字输入） === */
+  .composer-dock{flex:0 0 auto;padding:2.6cqw 3cqw 4.2cqw;background:linear-gradient(#e8f1ff,#dcebff)}
+  .composer{display:flex;align-items:center;gap:2.6cqw}
+  .icon-btn{flex:0 0 auto;width:12.5cqw;height:12.5cqw;max-width:60px;max-height:60px;border-radius:50%;border:1.5px solid #fff;background:linear-gradient(#ffffff,#eaf4ff);color:#1878f7;font-size:6cqw;display:flex;align-items:center;justify-content:center;box-shadow:0 .5cqw 1.2cqw #9fbdf055}
+  .icon-btn:active{transform:scale(.95)}
+  .talk-btn{flex:1 1 auto;height:12.5cqw;max-height:60px;border-radius:100px;border:1.5px solid #fff;background:linear-gradient(#d7ecff,#a9d4ff);color:#0d3f86;font-size:4cqw;font-weight:800;box-shadow:inset 0 1px 0 #fff,0 .5cqw 1.2cqw #9fbdf055;transition:background .15s}
+  .talk-btn.is-live{background:linear-gradient(#ff9a9a,#f05555);color:#fff;animation:pulse .9s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 #f0555555}50%{box-shadow:0 0 0 3cqw #f0555500}}
+  .toast{position:fixed;left:50%;bottom:20vh;transform:translateX(-50%);padding:1.7cqw 3.6cqw;background:#142d5ed9;color:#fff;font-size:3.2cqw;font-weight:600;border-radius:3.4cqw;box-shadow:0 .5cqw 1.6cqw #0b1d4640;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;z-index:60}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hero">
+    <img src="hero.png" alt="小数岛，用图片，问 AI，学数学！">
+    <button class="new-chat" id="new-chat" aria-label="新建对话"><span class="ic" aria-hidden="true">↺</span>新建对话</button>
+  </header>
+
+  <main class="content" id="content">
+    <div class="problem"><img src="apples.png" alt="题目图片：五个苹果，第一行三个，第二行两个"></div>
+    <div class="question"><img src="question.png" alt="一共有多少个苹果？"></div>
+    <div class="answer"><div class="avatar"><img src="robot.png" alt="小数岛机器人"></div><div class="hint"><img src="hint.png" alt="我来想一想：先数一数，或者把苹果分成两组，3 个加 2 个。"></div></div>
+    <div class="actions"><button type="button" data-action="idea" aria-label="换个思路"><img src="idea.png" alt="换个思路"></button></div>
+    <div class="conversation" id="conversation" aria-live="polite"></div>
+  </main>
+
+  <div class="composer-dock">
+    <div class="composer">
+      <label class="icon-btn" for="image" aria-label="拍照或上传图片">📷</label>
+      <input id="image" type="file" accept="image/*" capture="environment" hidden>
+      <button class="talk-btn" id="talk" type="button" aria-label="按住说话">按住说话</button>
+    </div>
+  </div>
+
+  <nav data-shared-nav="小数岛"></nav>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../shared/navigation.js"></script>
+<script src="../../shared/api.js"></script>
+<script>
+(()=>{
+  const conversation=document.getElementById('conversation');
+  const content=document.getElementById('content');
+  const actionsEl=document.querySelector('.actions');
+  const file=document.getElementById('image');
+  const talkBtn=document.getElementById('talk');
+  let pendingUrl=null,timer;
+
+  function toast(text){const t=document.getElementById('toast');t.textContent=text;t.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>t.classList.remove('show'),1300);}
+  function scrollBottom(){content.scrollTop=content.scrollHeight;}
+
+  function bubble(text,who='bot',url){
+    const el=document.createElement('div');
+    el.className='bubble '+who;
+    let row=el;
+    if(who==='bot'){
+      const title=document.createElement('div');title.className='bot-title';title.textContent='我来想一想：';
+      const body=document.createElement('div');body.textContent=text;
+      el.append(title,body);
+      if(url){const img=document.createElement('img');img.src=url;img.alt='选择的题目图片';el.append(img);}
+      row=document.createElement('div');row.className='bot-row';
+      const avatar=document.createElement('div');avatar.className='avatar';
+      const ai=document.createElement('img');ai.src='robot.png';ai.alt='小数岛机器人';avatar.append(ai);
+      row.append(avatar,el);
+    }else{
+      el.textContent=text;
+      if(url){const img=document.createElement('img');img.src=url;img.alt='上传的题目图片';el.append(img);}
+    }
+    conversation.append(row);
+    if(who==='bot')conversation.after(actionsEl);
+    requestAnimationFrame(scrollBottom);
+  }
+
+  /* 新建对话：清空当前对话并回到初始题目 */
+  document.getElementById('new-chat').addEventListener('click',()=>{
+    conversation.replaceChildren();
+    conversation.before(actionsEl);
+    if(pendingUrl){URL.revokeObjectURL(pendingUrl);pendingUrl=null;}
+    file.value='';
+    toast('已开始新的对话');
+    requestAnimationFrame(scrollBottom);
+  });
+
+  /* 换个思路 */
+  document.querySelector('.actions').addEventListener('click',e=>{
+    if(!e.target.closest('[data-action="idea"]'))return;
+    bubble('也可以从左到右一个一个数：1、2、3、4、5。三个加两个，一共是 5 个苹果！');
+  });
+
+  /* 拍照 / 上传图片 → 自动发送并模拟识别 */
+  file.addEventListener('change',()=>{
+    const f=file.files[0];
+    if(!f)return;
+    if(pendingUrl)URL.revokeObjectURL(pendingUrl);
+    pendingUrl=URL.createObjectURL(f);
+    bubble('（上传了一张题目图片）','user',pendingUrl);
+    setTimeout(()=>{
+      bubble('我看到你的题目图片啦～先数一数，或者点上面的“换个思路”，我们一起把答案找出来。');
+    },420);
+  });
+
+  /* 长按说话（松开结束）→ 模拟语音转写 + AI 回复 */
+  let holding=false;
+  function startTalk(){if(holding)return;holding=true;talkBtn.classList.add('is-live');talkBtn.textContent='松开结束';}
+  function endTalk(){
+    if(!holding)return;
+    holding=false;talkBtn.classList.remove('is-live');talkBtn.textContent='按住说话';
+    const transcript='这道题我不会，你能给我讲讲吗？';
+    bubble('🎙 '+transcript,'user');
+    setTimeout(()=>{
+      if(/数|苹果|不会|讲/.test(transcript)){
+        bubble('我们一起数一数：第一行 3 个苹果，第二行 2 个苹果，3 加 2 就是 5 个苹果。');
+      }else{
+        bubble('收到你的问题啦！这是前端演示，暂时不能识别新题目，可以试试上面的苹果题。');
+      }
+    },420);
+  }
+  talkBtn.addEventListener('pointerdown',e=>{e.preventDefault();startTalk();});
+  window.addEventListener('pointerup',()=>endTalk());
+  window.addEventListener('pointercancel',()=>endTalk());
+})();
+</script>
+</body>
+</html>
