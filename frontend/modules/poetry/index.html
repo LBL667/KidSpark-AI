@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e9f0ff">
+<title>诗意园 · 读诗、创作、闯关</title>
+<link rel="stylesheet" href="../../shared/app-shell.css">
+<link rel="stylesheet" href="../../shared/navigation.css">
+<style>
+  html{background:#e7efff}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:#0b1c5a}
+  .app{background:linear-gradient(#e9f2ff,#e8eeff);min-height:100dvh}
+  button{font:inherit;cursor:pointer;touch-action:manipulation}
+  button:focus-visible{outline:3px solid #ffbb39;outline-offset:3px}
+  img{display:block;max-width:100%}
+  .hero{width:100%;aspect-ratio:2.697;object-fit:cover;object-position:center 32%}
+  /* === 顶部三入口（页内视图切换，非弹窗） === */
+  .seg{display:flex;gap:2cqw;margin:-2cqw 3cqw 2.5cqw;padding:1.2cqw;background:#ffffffd9;border:1px solid #fff;border-radius:4cqw;box-shadow:0 .8cqw 2cqw #9cb6eb33}
+  .seg button{flex:1;min-width:0;padding:2.4cqw 0;border:0;border-radius:3cqw;background:transparent;color:#5a6280;font-size:3.6cqw;font-weight:700;white-space:nowrap;transition:background .2s,color .2s,box-shadow .2s}
+  .seg button[aria-selected="true"]{background:linear-gradient(#3f9bff,#1878f7);color:#fff;box-shadow:0 .6cqw 1.4cqw #1878f766}
+  .panels{padding:0 3cqw 4cqw}
+  .panel[data-panel="create"]{padding-bottom:28cqw}
+  .panel{display:block;animation:panelIn .24s ease}
+  .panel[hidden]{display:none!important}
+  @keyframes panelIn{from{opacity:0}to{opacity:1}}
+  @media(prefers-reduced-motion:reduce){.panel{animation:none}}
+  .block-title{margin:2.5cqw .5cqw;font-size:4.1cqw;font-weight:800;color:#243a76}
+
+  /* === 换诗入口 === */
+  .poem-switch{display:flex;align-items:center;justify-content:space-between;gap:2cqw;margin:0 .5cqw 2.6cqw}
+  .poem-chip{font-size:3.3cqw;font-weight:800;color:#1878f7;background:#eaf3ff;padding:1.2cqw 3cqw;border-radius:3cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .next-poem{flex:0 0 auto;display:inline-flex;align-items:center;padding:1.9cqw 4.2cqw;border:0;border-radius:100px;background:linear-gradient(#3f9bff,#1878f7);color:#fff;font-size:3.6cqw;font-weight:800;white-space:nowrap;box-shadow:0 .6cqw 1.6cqw #1878f755}
+  .next-poem:active{transform:translateY(1px)}
+
+  /* === AI讲解：故事画面 + 讲解 === */
+  .story-stage{position:relative;border-radius:4.5cqw;overflow:hidden;aspect-ratio:4/3;box-shadow:0 1cqw 2.4cqw #8aa1ce40;border:1px solid #fff;background:#dfe9fb}
+  .story-frame{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5cqw;color:#fff;text-align:center;padding:6cqw;animation:storyIn .36s ease}
+  .story-frame .emoji{font-size:15cqw;line-height:1;filter:drop-shadow(0 2cqw 3cqw #00000040)}
+  .story-frame h3{margin:.5cqw 0 0;font-size:5.4cqw;letter-spacing:.1cqw}
+  .story-frame p{margin:0;font-size:3.7cqw;line-height:1.6;max-width:86%;color:#ffffffeb}
+  .story-frame .tag{position:absolute;top:2.4cqw;right:3cqw;font-size:2.7cqw;background:#ffffff33;padding:.7cqw 2.2cqw;border-radius:3cqw;backdrop-filter:blur(2px)}
+  @keyframes storyIn{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
+  .story-nav{display:flex;align-items:center;justify-content:space-between;margin-top:2.6cqw;gap:2cqw}
+  .story-arrow{flex:0 0 auto;width:12cqw;height:12cqw;border-radius:50%;border:0;background:#fff;color:#1878f7;font-size:6cqw;line-height:1;box-shadow:0 .5cqw 1.2cqw #9cb6eb55}
+  .story-arrow:active{transform:scale(.94)}
+  .dots{display:flex;gap:1.6cqw}
+  .dots i{width:2.1cqw;height:2.1cqw;border-radius:50%;background:#c7d7ee;transition:.2s}
+  .dots i.on{width:5.5cqw;border-radius:2cqw;background:#1878f7}
+  .play{width:100%;margin-top:3cqw;padding:3.6cqw;border:0;border-radius:100px;background:linear-gradient(#3f9bff,#1878f7);color:#fff;font-size:4.3cqw;font-weight:800;box-shadow:0 .8cqw 2cqw #1878f755}
+  .play:active{transform:translateY(1px)}
+  .story-hint{margin:2.2cqw 0 0;text-align:center;color:#7b87a6;font-size:3cqw}
+
+  /* === 诗画创作：题材 + 长按说话 + 生成诗 === */
+  .chips{display:flex;flex-wrap:wrap;gap:2cqw;margin-bottom:3cqw}
+  .chip{padding:1.9cqw 3.8cqw;border-radius:100px;border:1.5px solid #dbe6fb;background:#fff;color:#3a4b74;font-size:3.5cqw;font-weight:700;transition:.18s}
+  .chip[aria-pressed="true"]{border-color:#1878f7;background:#eaf3ff;color:#1878f7;box-shadow:0 .4cqw 1cqw #1878f733}
+  .transcript{min-height:20cqw;border:1.5px dashed #cfddf6;border-radius:4cqw;background:#f8fbff;padding:3.4cqw;font-size:3.7cqw;line-height:1.75;color:#54617f;white-space:pre-wrap}
+  .talk-dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14.6cqw + env(safe-area-inset-bottom));z-index:40;width:min(88%,430px);display:flex;flex-direction:column;align-items:center}
+  .talk-btn{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:2.6cqw;width:100%;height:14.5cqw;border:0;border-radius:100px;background:linear-gradient(160deg,#4aa0ff,#1878f7);color:#fff;box-shadow:0 1.8cqw 4cqw #1878f770,0 .5cqw 1.2cqw #1878f740;transition:transform .12s}
+  .talk-btn:active{transform:scale(.98)}
+  .talk-btn .mic{font-size:6.2cqw}
+  .talk-btn .talk-label{font-size:4.3cqw;font-weight:800;letter-spacing:.2cqw}
+  .talk-btn.is-live{background:linear-gradient(160deg,#ff7a7a,#e23b3b);animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 #e23b3b55}50%{box-shadow:0 0 0 4cqw #e23b3b00}}
+  .poem-card{position:relative;margin-top:4cqw;border-radius:5cqw;padding:1.6cqw;border:2px solid #ffffffd9;box-shadow:0 1.4cqw 3.2cqw #8aa1ce4d;color:#243a76}
+  .poem-eyebrow{display:inline-block;margin:2.4cqw 0 0;font-size:2.9cqw;font-weight:800;letter-spacing:.15cqw;color:#fff;background:#00000028;padding:.8cqw 3cqw;border-radius:3cqw}
+  .poem-sheet{margin-top:2.6cqw;background:linear-gradient(168deg,#fffef9,#faf3e4);border-radius:3.8cqw;padding:4.4cqw 4.6cqw 5cqw;text-align:center;box-shadow:inset 0 .4cqw 1.6cqw #ffffffcc,inset 0 -.3cqw 1cqw #e8dcc055}
+  .poem-sheet h3{margin:0;font-size:4cqw;color:#5a4632;font-weight:800;line-height:1.5}
+  .poem-divider{font-size:3cqw;color:#c9a86a;letter-spacing:1cqw;margin:1.2cqw 0 1.8cqw}
+  .poem-body p{margin:.7cqw 0;font-size:4cqw;line-height:1.9;color:#3d3428;font-family:"Noto Serif SC","STSong","SimSun",serif;letter-spacing:.3cqw}
+
+  /* === 出题闯关 === */
+  .quiz-head{display:flex;align-items:center;justify-content:space-between;gap:1.5cqw;margin:2.5cqw .5cqw}
+  .quiz-poem{font-size:3.2cqw;font-weight:800;color:#fff;background:linear-gradient(#3f9bff,#1878f7);padding:1cqw 3cqw;border-radius:3cqw;white-space:nowrap}
+  .quiz-badge{font-size:3.2cqw;font-weight:800;color:#1878f7;background:#eaf3ff;padding:1cqw 3cqw;border-radius:3cqw;white-space:nowrap}
+  .quiz-score{font-size:3.2cqw;font-weight:800;color:#b06a00;background:#fff3cf;padding:1cqw 3cqw;border-radius:3cqw;white-space:nowrap}
+  .quiz-next{width:100%;margin-top:2.8cqw;padding:3.2cqw;border:0;border-radius:100px;background:linear-gradient(#ffc14d,#ff9d12);color:#fff;font-size:4.1cqw;font-weight:800;box-shadow:0 .8cqw 2cqw #ff9d1255}
+  .quiz-next:active{transform:translateY(1px)}
+  .q-card{background:#fff;border:1px solid #fff;border-radius:4.5cqw;padding:4cqw;box-shadow:0 .9cqw 2.2cqw #8aa1ce33}
+  .q-title{margin:0 0 3cqw;font-size:4.3cqw;font-weight:800;line-height:1.5}
+  .option{display:block;width:100%;text-align:left;margin-bottom:2.2cqw;padding:3.2cqw 4cqw;border-radius:3.4cqw;border:1.5px solid #dbe6fb;background:#f8fbff;color:#26324f;font-size:3.8cqw;font-weight:600;transition:.16s}
+  .option:active{transform:scale(.99)}
+  .option.correct{border-color:#39b45a;background:#e9fbef;color:#1d7a3a}
+  .option.wrong{border-color:#f07a7a;background:#fdeeee;color:#b23434}
+  .q-feedback{margin:1.5cqw 0 0;font-size:3.5cqw;line-height:1.6;color:#54617f;min-height:4.5cqw}
+  .next-q{width:100%;margin-top:2.5cqw;padding:3.2cqw;border:0;border-radius:100px;background:linear-gradient(#3f9bff,#1878f7);color:#fff;font-size:4.1cqw;font-weight:800}
+  .next-q[hidden]{display:none}
+
+  .toast{position:fixed;left:50%;bottom:24vh;transform:translateX(-50%);padding:1.7cqw 3.6cqw;background:#142d5ed9;color:#fff;font-size:3.2cqw;font-weight:600;border-radius:3.4cqw;box-shadow:0 .5cqw 1.6cqw #0b1d4640;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;z-index:60}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hero-wrap"><img class="hero" src="hero-no-status.png" alt="诗意园，读诗、创作、闯关。春花山水间，一个小朋友正在读书。"></header>
+
+  <nav class="seg" role="tablist" aria-label="诗意园功能">
+    <button role="tab" data-view="explain" aria-selected="false">声文并茂</button>
+    <button role="tab" data-view="create" aria-selected="true">诗词创作</button>
+    <button role="tab" data-view="quiz" aria-selected="false">诗词闯关</button>
+  </nav>
+
+  <main class="panels">
+    <!-- AI讲解 -->
+    <section class="panel" data-panel="explain" hidden>
+      <div class="poem-switch">
+        <span class="poem-chip" id="poem-chip">📖 静夜思 · 唐·李白</span>
+        <button class="next-poem" id="next-poem" type="button">下一首诗 →</button>
+      </div>
+      <div class="story-stage" id="story-stage" aria-live="polite"></div>
+      <div class="story-nav">
+        <button class="story-arrow" id="prev-story" aria-label="上一个画面">‹</button>
+        <div class="dots" id="dots" aria-label="故事画面"></div>
+        <button class="story-arrow" id="next-story" aria-label="下一个画面">›</button>
+      </div>
+      <button class="play" id="speak">🔊 AI讲解</button>
+      <p class="story-hint">画面由 AI 生成（占位），可左右切换故事画面</p>
+    </section>
+
+    <!-- 诗画创作 -->
+    <section class="panel" data-panel="create">
+      <h3 class="block-title">选择体裁</h3>
+      <div class="chips" id="themes" role="group" aria-label="选择诗歌体裁"></div>
+      <div class="transcript" id="transcript">按住下方按钮，说出你今天的故事，我来把它写成诗～</div>
+      <div class="talk-dock">
+        <button class="talk-btn" id="talk" aria-label="按住说话">
+          <span class="mic" aria-hidden="true">🎙</span>
+          <span class="talk-label">按住说话</span>
+        </button>
+      </div>
+      <article class="poem-card" id="poem-card" hidden></article>
+    </section>
+
+    <!-- 出题闯关 -->
+    <section class="panel" data-panel="quiz" hidden>
+      <div class="quiz-head">
+        <span class="quiz-poem" id="quiz-poem">📖 静夜思 · 唐·李白</span>
+        <span class="quiz-badge" id="quiz-progress">第 1 关</span>
+        <span class="quiz-score" id="quiz-score">得分 0</span>
+      </div>
+      <div class="q-card">
+        <h3 class="q-title" id="q-title"></h3>
+        <div class="options" id="options"></div>
+        <p class="q-feedback" id="q-feedback" aria-live="polite"></p>
+        <button class="next-q" id="next-q" hidden>下一关 →</button>
+      </div>
+      <button class="quiz-next" id="quiz-next-poem" type="button">下一首诗 →</button>
+    </section>
+  </main>
+
+  <nav data-shared-nav="诗意园"></nav>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../shared/navigation.js"></script>
+<script src="../../shared/api.js"></script>
+<script>
+(()=>{
+  const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const toastEl=document.getElementById('toast');let toastTimer;
+  function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),1300);}
+
+  /* ==== 三入口：页内视图切换（无弹窗） ==== */
+  const segBtns=[...document.querySelectorAll('.seg [data-view]')];
+  const panels=[...document.querySelectorAll('[data-panel]')];
+  function showView(v){
+    segBtns.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.view===v)));
+    panels.forEach(p=>{p.hidden=p.dataset.panel!==v;});
+  }
+  segBtns.forEach(b=>b.addEventListener('click',()=>{
+    showView(b.dataset.view);
+    if(b.dataset.view!=='explain'&&'speechSynthesis' in window)speechSynthesis.cancel();
+  }));
+  const initialView=new URLSearchParams(location.search).get('view');
+  if(initialView&&['explain','create','quiz'].includes(initialView))showView(initialView);
+
+  /* ==== 诗歌库：讲解画面 + 闯关题目 ==== */
+  const poems=[
+    {title:'静夜思',author:'唐·李白',stories:[
+      {emoji:'🌙',title:'床前明月光',caption:'夜里，月光洒在床前，好像地上铺了一层白霜。',grad:'linear-gradient(160deg,#2b3a67,#5a7fc9)'},
+      {emoji:'🌕',title:'举头望明月',caption:'诗人抬起头，望着天上又圆又亮的明月。',grad:'linear-gradient(160deg,#3a2b67,#8a74cf)'},
+      {emoji:'🏠',title:'低头思故乡',caption:'低下头，想起了远方的家乡和亲人。',grad:'linear-gradient(160deg,#4a3f2b,#cfae75)'}
+    ],quiz:[
+      {q:'《静夜思》中，诗人抬头看到了什么？',opts:[{t:'天上的太阳',ok:false},{t:'天上的明月',ok:true},{t:'远方的山',ok:false}]},
+      {q:'“疑是地上霜”中的“霜”其实指的是什么？',opts:[{t:'真的白霜',ok:false},{t:'像霜一样的月光',ok:true},{t:'冬天的雪',ok:false}]},
+      {q:'这首诗表达了诗人怎样的心情？',opts:[{t:'开心地玩耍',ok:false},{t:'思念家乡',ok:true},{t:'非常生气',ok:false}]}
+    ]},
+    {title:'咏鹅',author:'唐·骆宾王',stories:[
+      {emoji:'🦢',title:'鹅，鹅，鹅',caption:'一只大白鹅弯着脖子，朝着天空唱歌。',grad:'linear-gradient(160deg,#2b6a8f,#7fd0c9)'},
+      {emoji:'🌊',title:'白毛浮绿水',caption:'雪白的羽毛浮在碧绿的水面上。',grad:'linear-gradient(160deg,#1f5f6b,#59b8a8)'},
+      {emoji:'🦶',title:'红掌拨清波',caption:'红红的脚掌，划动清清的水波。',grad:'linear-gradient(160deg,#8f4a2b,#c98a5a)'}
+    ],quiz:[
+      {q:'《咏鹅》中，白毛浮在什么上面？',opts:[{t:'碧绿的水',ok:true},{t:'蓝天',ok:false},{t:'草地',ok:false}]},
+      {q:'“红掌拨清波”写的是鹅的什么动作？',opts:[{t:'用脚掌划水',ok:true},{t:'张开翅膀',ok:false},{t:'低头吃草',ok:false}]},
+      {q:'这首诗开头连说了三个什么字？',opts:[{t:'鹅，鹅，鹅',ok:true},{t:'水，水，水',ok:false},{t:'天，天，天',ok:false}]}
+    ]},
+    {title:'悯农',author:'唐·李绅',stories:[
+      {emoji:'☀️',title:'锄禾日当午',caption:'中午太阳最晒的时候，农民还在田里锄草。',grad:'linear-gradient(160deg,#8f6a2b,#c9a55a)'},
+      {emoji:'💧',title:'汗滴禾下土',caption:'豆大的汗珠一滴一滴，落进禾苗下的泥土。',grad:'linear-gradient(160deg,#6b5a2b,#a98a4a)'},
+      {emoji:'🍚',title:'粒粒皆辛苦',caption:'每一粒米饭都来得辛苦，要好好珍惜。',grad:'linear-gradient(160deg,#7a3a2b,#c97a5a)'}
+    ],quiz:[
+      {q:'“锄禾日当午”的“日当午”是什么时候？',opts:[{t:'中午',ok:true},{t:'早上',ok:false},{t:'晚上',ok:false}]},
+      {q:'农民伯伯的汗滴到了哪里？',opts:[{t:'禾苗下的土里',ok:true},{t:'小河里',ok:false},{t:'桌子上',ok:false}]},
+      {q:'这首诗想告诉我们什么？',opts:[{t:'要珍惜粮食',ok:true},{t:'要多睡午觉',ok:false},{t:'要少喝水',ok:false}]}
+    ]}
+  ];
+  let poemIdx=0;
+  const currentPoem=()=>poems[poemIdx];
+
+  /* ==== AI讲解：故事画面切换 + 讲解 ==== */
+  let sIndex=0;
+  const stage=document.getElementById('story-stage');
+  const dotsEl=document.getElementById('dots');
+  function renderStory(){
+    const data=currentPoem().stories;
+    const st=data[sIndex];
+    const el=document.createElement('div');
+    el.className='story-frame';
+    el.style.background=st.grad;
+    el.innerHTML='<span class="tag">画面 '+(sIndex+1)+'/'+data.length+' · 待AI生成</span>'+
+      '<span class="emoji" aria-hidden="true">'+st.emoji+'</span>'+
+      '<h3>'+st.title+'</h3><p>'+st.caption+'</p>';
+    stage.replaceChildren(el);
+    dotsEl.innerHTML=data.map((_,i)=>'<i class="'+(i===sIndex?'on':'')+'" aria-hidden="true"></i>').join('');
+  }
+  document.getElementById('prev-story').addEventListener('click',()=>{const n=currentPoem().stories.length;sIndex=(sIndex-1+n)%n;renderStory();});
+  document.getElementById('next-story').addEventListener('click',()=>{const n=currentPoem().stories.length;sIndex=(sIndex+1)%n;renderStory();});
+  function speak(){
+    if(!('speechSynthesis' in window)){toast('当前浏览器暂不支持语音播放');return;}
+    speechSynthesis.cancel();
+    const st=currentPoem().stories[sIndex];
+    const u=new SpeechSynthesisUtterance(st.title+'。'+st.caption);
+    u.lang='zh-CN';u.rate=.9;speechSynthesis.speak(u);
+    toast('AI 正在讲解…');
+  }
+  document.getElementById('speak').addEventListener('click',speak);
+  renderStory();
+
+  /* ==== 诗画创作：选体裁 + 长按说话 → 生成诗 ==== */
+  const themes=[
+    {key:'童谣',story:'在春天的花园里看见了蝴蝶',grad:'linear-gradient(135deg,#fff1b8,#ffd166)',poem:['小蝴蝶，飞呀飞，','花园里面找朋友。','故事讲给它听呀，','它点点头不想走。']},
+    {key:'五言绝句',story:'在春天的花园里看见了蝴蝶',grad:'linear-gradient(135deg,#ffd9ea,#ffb3d4)',poem:['春风轻轻吹，','花园蝴蝶飞。','小小一首诗，','藏在花丛里。']},
+    {key:'七言绝句',story:'在院子里数着亮亮的星星',grad:'linear-gradient(135deg,#4a5f9e,#2b3a67)',poem:['夜空闪闪挂星星，','月亮弯弯像小船。','小小故事说给你，','写成诗句伴我眠。']},
+    {key:'五言律诗',story:'在树林里捡到了金色的落叶',grad:'linear-gradient(135deg,#ffeecb,#ffd98a)',poem:['秋风吹叶黄，','一叶似小船。','飘过小溪水，','载梦到远方。','林间拾落叶，','夹进诗篇里。','今日小故事，','轻轻念给你。']},
+    {key:'七言律诗',story:'在窗边看见了飘落的雪花',grad:'linear-gradient(135deg,#dcecff,#b7d9ff)',poem:['冬天雪花轻轻飘，','落在窗台亮晶晶。','伸手接住一朵云，','化成水珠亮莹莹。','炉边听段小故事，','故事里面暖烘烘。','我把今天小故事，','写成诗句暖冬中。']},
+    {key:'词·如梦令',story:'在小河边听见了青蛙唱歌',grad:'linear-gradient(135deg,#d6f7e4,#a8ecc4)',poem:['溪边青蛙开会，','呱呱唱成一队。','我看得入迷，','忘了回家吃饭。','咕嘎，咕嘎，','惊起水花一片。']}
+  ];
+  let currentTheme=themes[0];
+  const themesEl=document.getElementById('themes');
+  themes.forEach((t,i)=>{
+    const b=document.createElement('button');
+    b.className='chip';b.type='button';b.textContent=t.key;
+    b.setAttribute('aria-pressed',String(i===0));
+    b.addEventListener('click',()=>{
+      currentTheme=t;
+      [...themesEl.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(j===i)));
+    });
+    themesEl.appendChild(b);
+  });
+
+  const transcriptEl=document.getElementById('transcript');
+  const poemCard=document.getElementById('poem-card');
+  const talkBtn=document.getElementById('talk');
+  const talkLabel=talkBtn.querySelector('.talk-label');
+  let holding=false;
+
+  function startTalk(){
+    if(holding)return;
+    holding=true;
+    talkBtn.classList.add('is-live');
+    talkLabel.textContent='松开结束';
+    transcriptEl.textContent='正在聆听你讲今天的故事…';
+  }
+  function endTalk(){
+    if(!holding)return;
+    holding=false;
+    talkBtn.classList.remove('is-live');
+    talkLabel.textContent='按住说话';
+    const t=currentTheme;
+    const transcript='今天我'+t.story+'。';
+    transcriptEl.textContent='我听到：'+transcript;
+    generatePoem(t,transcript);
+  }
+  talkBtn.addEventListener('pointerdown',e=>{e.preventDefault();startTalk();});
+  window.addEventListener('pointerup',()=>endTalk());
+  window.addEventListener('pointercancel',()=>endTalk());
+
+  function generatePoem(t,transcript){
+    poemCard.hidden=false;
+    poemCard.style.background=t.grad;
+    poemCard.innerHTML='<span class="poem-eyebrow">✒️ AI 为你写的小诗 · '+t.key+'</span>'+
+      '<div class="poem-sheet"><h3>'+transcript.replace(/^今天我/,'').replace(/。$/,'')+'</h3>'+
+      '<div class="poem-divider" aria-hidden="true">❝ ❞</div>'+
+      '<div class="poem-body">'+t.poem.map(l=>'<p>'+l+'</p>').join('')+'</div></div>';
+    toast('小诗生成好啦！');
+    if(window.KidSparkAPI&&window.KidSparkAPI.config&&window.KidSparkAPI.config.USE_MOCK===false){
+      try{window.KidSparkAPI.createPoetry(t.story).catch(()=>{});}catch(e){}
+    }
+  }
+
+  /* ==== 出题闯关：随当前诗歌出题 ==== */
+  let qi=0,score=0;
+  const qTitle=document.getElementById('q-title'),optionsEl=document.getElementById('options'),
+        feedbackEl=document.getElementById('q-feedback'),nextBtn=document.getElementById('next-q'),
+        progressEl=document.getElementById('quiz-progress'),scoreEl=document.getElementById('quiz-score'),
+        poemChipEl=document.getElementById('poem-chip'),quizPoemEl=document.getElementById('quiz-poem'),
+        nextPoemBtn=document.getElementById('next-poem'),quizNextPoemBtn=document.getElementById('quiz-next-poem');
+  function renderQuiz(){
+    const data=currentPoem().quiz,q=data[qi];
+    qTitle.textContent=q.q;
+    feedbackEl.textContent='';
+    optionsEl.dataset.done='';
+    optionsEl.innerHTML='';
+    nextBtn.hidden=true;
+    progressEl.textContent='第 '+(qi+1)+' 关 / 共 '+data.length+' 关';
+    scoreEl.textContent='得分 '+score;
+    q.opts.forEach((o)=>{
+      const b=document.createElement('button');
+      b.className='option';b.type='button';b.textContent=o.t;
+      b.addEventListener('click',()=>answer(b,o));
+      optionsEl.appendChild(b);
+    });
+  }
+  function answer(btn,o){
+    if(optionsEl.dataset.done)return;
+    optionsEl.dataset.done='1';
+    const data=currentPoem().quiz;
+    [...optionsEl.children].forEach((b,idx)=>{
+      b.disabled=true;
+      if(data[qi].opts[idx].ok)b.classList.add('correct');
+    });
+    if(o.ok){score+=10;feedbackEl.textContent='答对啦！真棒～';}
+    else{btn.classList.add('wrong');feedbackEl.textContent='再想一想～正确答案是：'+data[qi].opts.find(x=>x.ok).t;}
+    scoreEl.textContent='得分 '+score;
+    if(qi<data.length-1){nextBtn.hidden=false;}
+    else{feedbackEl.textContent+=' 全部闯关完成！';}
+  }
+  nextBtn.addEventListener('click',()=>{const data=currentPoem().quiz;if(qi<data.length-1){qi++;renderQuiz();}});
+
+  /* ==== 下一首诗：讲解与闯关共用 ==== */
+  function renderPoemMeta(){
+    const p=currentPoem();
+    poemChipEl.textContent='📖 '+p.title+' · '+p.author;
+    quizPoemEl.textContent='📖 '+p.title+' · '+p.author;
+    const nxt=poems[(poemIdx+1)%poems.length].title;
+    nextPoemBtn.textContent='下一首诗：'+nxt+' →';
+    quizNextPoemBtn.textContent='下一首诗：'+nxt+' →';
+  }
+  function switchPoem(){
+    poemIdx=(poemIdx+1)%poems.length;
+    sIndex=0;qi=0;score=0;
+    renderPoemMeta();renderStory();renderQuiz();
+    toast('换一首：'+currentPoem().title);
+    if('speechSynthesis' in window)speechSynthesis.cancel();
+  }
+  nextPoemBtn.addEventListener('click',switchPoem);
+  quizNextPoemBtn.addEventListener('click',switchPoem);
+  renderPoemMeta();
+  renderQuiz();
+})();
+</script>
+</body>
+</html>
