@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e7efff">
+<title>KidSpark AI · 儿童学习乐园</title>
+<style>
+  /* === SPA Shell 外壳：统一入口，承载五个模块视图 === */
+  html,body{height:100%;margin:0;background:#e7efff}
+  .spa-root{position:fixed;inset:0;overflow:hidden;background:#e7efff}
+  .spa-frame{
+    position:absolute;inset:0;width:100%;height:100%;border:0;display:block;
+    background:#e7efff;opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .26s ease;
+    will-change:opacity;
+  }
+  .spa-frame.is-active{opacity:1;visibility:visible;pointer-events:auto;z-index:2}
+  .spa-frame.is-leaving{opacity:0;visibility:visible;pointer-events:none;z-index:1}
+
+  .spa-loader{
+    position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:14px;background:#e7efff;
+    color:#3a63a8;font:600 15px/1.5 "PingFang SC","Microsoft YaHei",sans-serif;
+    transition:opacity .35s ease;
+  }
+  .spa-loader.is-hidden{opacity:0;pointer-events:none}
+  .spa-loader .brand{font-size:22px;font-weight:800;letter-spacing:.04em;color:#1f56b3}
+  .spa-loader .dots{display:flex;gap:8px}
+  .spa-loader .dots i{width:10px;height:10px;border-radius:50%;background:#4a86e8;animation:spaPulse 1s infinite ease-in-out}
+  .spa-loader .dots i:nth-child(2){animation-delay:.15s}
+  .spa-loader .dots i:nth-child(3){animation-delay:.3s}
+  @keyframes spaPulse{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.12)}}
+  @media(prefers-reduced-motion:reduce){.spa-frame{transition:none!important}.spa-loader .dots i{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="spa-root" id="spa-root">
+  <div class="spa-loader" id="spa-loader">
+    <div class="brand">KidSpark AI</div>
+    <div class="dots"><i></i><i></i><i></i></div>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  // 五个视图映射：导航名 -> { key(hash), src(iframe 路径) }
+  var ROUTES = {
+    '知天下':     { key: 'news',    src: 'modules/news/index.html?v=20261202d' },
+    '诗意园':     { key: 'poetry',  src: 'modules/poetry/index.html?v=20261202e' },
+    '小数岛':     { key: 'math',    src: 'modules/math/index.html?v=20261202d' },
+    'Wonder ABC': { key: 'abc',     src: 'modules/abc/index.html?v=20261202d' },
+    '我的':       { key: 'profile', src: 'modules/profile/index.html?v=20261202d' }
+  };
+  var HASH_TO_NAME = { news: '知天下', poetry: '诗意园', math: '小数岛', abc: 'Wonder ABC', profile: '我的' };
+  var ORDER = ['知天下', '诗意园', '小数岛', 'Wonder ABC', '我的'];
+
+  var root = document.getElementById('spa-root');
+  var loader = document.getElementById('spa-loader');
+  var frames = {};      // name -> iframe element
+  var loaded = {};      // name -> whether src assigned
+  var current = null;   // 当前激活视图名
+  var firstShown = false;
+
+  function prefersReduced() {
+    return matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  // 预创建五个 iframe（初始都不带 src，按需/空闲加载）
+  ORDER.forEach(function (name) {
+    var f = document.createElement('iframe');
+    f.className = 'spa-frame';
+    f.title = name;
+    f.setAttribute('allow', 'autoplay; fullscreen');
+    f.dataset.route = ROUTES[name].key;
+    frames[name] = f;
+    root.appendChild(f);
+  });
+
+  function ensureLoaded(name) {
+    var f = frames[name];
+    if (loaded[name]) return;
+    loaded[name] = true;
+    f.addEventListener('load', function markReady() {
+      f.dataset.ready = '1';
+    }, { once: true });
+    f.src = ROUTES[name].src;
+  }
+
+  function setHash(name) {
+    var key = ROUTES[name].key;
+    if (('#' + key) !== location.hash) {
+      try { history.replaceState(null, '', '#' + key); }
+      catch (e) { location.hash = key; }
+    }
+  }
+
+  function activate(name) {
+    var next = frames[name];
+    var prev = current && current !== name ? frames[current] : null;
+
+    if (prev) {
+      prev.classList.remove('is-active');
+      prev.classList.add('is-leaving');
+      if (prefersReduced()) {
+        prev.classList.remove('is-leaving');
+      } else {
+        setTimeout(function () { prev.classList.remove('is-leaving'); }, 340);
+      }
+    }
+    next.classList.remove('is-leaving');
+    next.classList.add('is-active');
+    current = name;
+    setHash(name);
+
+    if (!firstShown) {
+      firstShown = true;
+      loader.classList.add('is-hidden');
+      setTimeout(function () { if (loader.parentNode) loader.parentNode.removeChild(loader); }, 400);
+    }
+  }
+
+  var showToken = 0;
+  function show(name, opts) {
+    opts = opts || {};
+    if (!frames[name]) return;
+    if (current === name && frames[name].classList.contains('is-active')) return;
+
+    var myToken = ++showToken;
+    ensureLoaded(name);
+    var next = frames[name];
+
+    if (next.dataset.ready) {
+      activate(name);
+    } else {
+      // 首次加载：等 load 后再切换，避免白屏闪烁；token 防竞态
+      var onLoad = function () {
+        next.removeEventListener('load', onLoad);
+        if (myToken === showToken) activate(name);
+      };
+      next.addEventListener('load', onLoad);
+    }
+  }
+
+  // 接收子视图（iframe）发来的导航请求
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (!d || d.type !== 'kidspark:navigate') return;
+    if (ROUTES[d.route]) show(d.route);
+  });
+
+  // 浏览器前进/后退
+  window.addEventListener('hashchange', function () {
+    var key = (location.hash || '').replace('#', '');
+    var name = HASH_TO_NAME[key];
+    if (name && name !== current) show(name);
+  });
+
+  // 初始路由
+  function initialName() {
+    var key = (location.hash || '').replace('#', '');
+    return HASH_TO_NAME[key] || '知天下';
+  }
+  show(initialName());
+
+  // 空闲时后台预加载其余视图，保证后续切换即刻丝滑
+  function preloadRest() {
+    ORDER.forEach(function (n) {
+      if (n !== current) ensureLoaded(n);
+    });
+  }
+  if ('requestIdleCallback' in window) {
+    requestIdleCallback(preloadRest, { timeout: 2500 });
+  } else {
+    setTimeout(preloadRest, 1200);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+/**
+ * KidSpark AI · 统一后端接口层（shared/api.js）
+ * ------------------------------------------------------------------
+ * 目的：五个业务模块（知天下 / 诗意园 / 小数岛 / Wonder ABC / 我的）
+ *       的所有后端交互统一收敛到这里，业务代码只调用 KidSparkAPI.xxx()。
+ *
+ * 当前默认 mock 模式（USE_MOCK = true）：返回本地演示数据，前端零后端可运行。
+ * 后端就绪后：
+ *   1) 把 API_BASE 改成真实地址（如 https://api.example.com/api/v1 或 /api/v1）
+ *   2) 把 USE_MOCK 改为 false
+ *   即可无缝切换到真实后端，业务代码无需改动。
+ *
+ * 接口清单完全对应 backend/API_DOC.md（共 18+ 组 /api/v1/* 接口）。
+ */
+(function (global) {
+  'use strict';
+
+  // ===== 配置 =====
+  var API_BASE = 'http://127.0.0.1:8001/api/v1';
+  var USE_MOCK = false;
+
+  // ===== 接口路径常量（与 API_DOC.md 一一对应）=====
+  var ENDPOINTS = {
+    news: {
+      feed: '/news/feed',                          // GET    资讯流
+      story: '/news/stories/{storyId}',            // GET    新闻详情
+      generate: '/news/generate'                    // POST   生成今日新闻
+    },
+    poetry: {
+      current: '/poetry/current',                  // GET    当前古诗
+      tts: '/poetry/tts',                          // POST   语音合成
+      create: '/poetry/create',                    // POST   灵感创作小诗
+      quizSubmit: '/poetry/quiz/submit'            // POST   答题判题
+    },
+    math: {
+      problem: '/math/problems/current',           // GET    当前例题
+      upload: '/math/upload',                      // POST   上传题目图片
+      chat: '/math/chat',                          // POST   数学对话
+      hint: '/math/hint',                          // POST   解题提示
+      reset: '/math/sessions/reset'                // POST   重置会话
+    },
+    abc: {
+      words: '/abc/words',                         // GET    单词列表
+      wordAudio: '/abc/words/{wordId}/audio',      // GET    单词发音
+      progress: '/abc/progress'                    // POST   学习进度上报
+    },
+    user: {
+      profile: '/user/profile',                    // GET    个人资料
+      grade: '/user/grade',                        // PATCH  切换年级
+      poems: '/user/poems',                        // GET    我的诗集
+      favorites: '/user/favorites',                // GET    我的收藏
+      report: '/user/report',                      // GET    学习报告
+      parentalControl: '/user/parental-control',   // GET/PUT 家长控制
+      settings: '/user/settings',                  // GET/PUT 设置
+      about: '/app/about'                          // GET    关于我们
+    }
+  };
+
+  // ===== mock 数据（演示用；完整基准数据见 backend/mock.json）=====
+  var MOCK = {
+    newsFeed: {
+      categories: ['推荐', '航天', '自然', '科技', '体育'],
+      stories: [
+        { storyId: 'rocket', title: '我国新一代火箭成功发射！', tags: ['航天', '科技'] },
+        { storyId: 'panda', title: '大熊猫有了新家——更多森林被保护', tags: ['自然'] },
+        { storyId: 'station', title: '中国空间站又有新发现', tags: ['航天', '科技'] },
+        { storyId: 'polar', title: '北极冰川在变暖，科学家在行动', tags: ['自然', '科技'] }
+      ]
+    },
+    poetryCurrent: {
+      poemId: 'jingyesi',
+      title: '静夜思',
+      author: '李白',
+      grade: '三年级',
+      content: '床前明月光，疑是地上霜。举头望明月，低头思故乡。'
+    },
+    mathProblem: {
+      sessionId: 'demo-session',
+      problemId: 'apples-5',
+      question: '一共有多少个苹果？',
+      answer: '5'
+    },
+    abcWords: [
+      { wordId: 'apple', word: 'apple', phonetic: '/ˈæpəl/', emoji: '🍎' },
+      { wordId: 'banana', word: 'banana', phonetic: '/bəˈnænə/', emoji: '🍌' },
+      { wordId: 'cat', word: 'cat', phonetic: '/kæt/', emoji: '🐱' },
+      { wordId: 'dog', word: 'dog', phonetic: '/dɔːɡ/', emoji: '🐶' },
+      { wordId: 'sun', word: 'sun', phonetic: '/sʌn/', emoji: '☀️' }
+    ],
+    userProfile: {
+      nickname: '阳光小宝',
+      level: 3,
+      grade: '三年级',
+      stats: { points: 56, tasks: 12, poems: 8, medals: 5 }
+    }
+  };
+
+  // ===== 通用请求 =====
+  function buildUrl(path, params) {
+    var url = API_BASE + path;
+    if (params) {
+      var qs = [];
+      Object.keys(params).forEach(function (k) {
+        if (params[k] !== undefined && params[k] !== null) {
+          qs.push(encodeURIComponent(k) + '=' + encodeURIComponent(params[k]));
+        }
+      });
+      if (qs.length) url += (url.indexOf('?') === -1 ? '?' : '&') + qs.join('&');
+    }
+    return url;
+  }
+
+  function request(method, path, options) {
+    options = options || {};
+    var url = buildUrl(path, options.params);
+    var init = { method: method, headers: { 'Accept': 'application/json' } };
+    if (options.body !== undefined) {
+      if (options.body instanceof FormData) {
+        init.body = options.body; // 交浏览器自动设置 multipart 边界
+      } else {
+        init.headers['Content-Type'] = 'application/json';
+        init.body = JSON.stringify(options.body);
+      }
+    }
+    return fetch(url, init).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + url);
+      return res.json();
+    });
+  }
+
+  // mock 包装：USE_MOCK 时直接返回 Promise.resolve(数据)
+  function mock(value) {
+    return new Promise(function (resolve) { setTimeout(function () { resolve(value); }, 0); });
+  }
+
+  // ===== 业务接口方法 =====
+  var KidSparkAPI = {
+    config: { API_BASE: API_BASE, USE_MOCK: USE_MOCK, ENDPOINTS: ENDPOINTS },
+
+    // ---- 知天下 ----
+    getNewsFeed: function (params) {
+      if (USE_MOCK) return mock(MOCK.newsFeed);
+      return request('GET', ENDPOINTS.news.feed, { params: params });
+    },
+    getNewsStory: function (storyId) {
+      if (USE_MOCK) {
+        var s = MOCK.newsFeed.stories.filter(function (x) { return x.storyId === storyId; })[0] || null;
+        return mock(s);
+      }
+      return request('GET', ENDPOINTS.news.story.replace('{storyId}', encodeURIComponent(storyId)));
+    },
+    generateNews: function (body) {
+      if (USE_MOCK) return mock({ ok: true });
+      return request('POST', ENDPOINTS.news.generate, { body: body });
+    },
+
+    // ---- 诗意园 ----
+    getPoetryCurrent: function (params) {
+      if (USE_MOCK) return mock(MOCK.poetryCurrent);
+      return request('GET', ENDPOINTS.poetry.current, { params: params });
+    },
+    poetryTts: function (text) {
+      if (USE_MOCK) return mock({ audioUrl: null, fallback: 'speechSynthesis' });
+      return request('POST', ENDPOINTS.poetry.tts, { body: { text: text } });
+    },
+    createPoetry: function (idea) {
+      if (USE_MOCK) return mock({ idea: idea, content: idea + '，\n轻轻藏进春风里。' });
+      return request('POST', ENDPOINTS.poetry.create, { body: { idea: idea } });
+    },
+    submitPoetryQuiz: function (answer) {
+      if (USE_MOCK) return mock({ correct: answer === 'right', feedback: answer === 'right' ? '答对啦！' : '再想一想' });
+      return request('POST', ENDPOINTS.poetry.quizSubmit, { body: { answer: answer } });
+    },
+
+    // ---- 小数岛 ----
+    getMathProblem: function (params) {
+      if (USE_MOCK) return mock(MOCK.mathProblem);
+      return request('GET', ENDPOINTS.math.problem, { params: params });
+    },
+    uploadMathImage: function (file) {
+      if (USE_MOCK) return mock({ fileId: 'mock-file', url: URL.createObjectURL(file) });
+      var fd = new FormData(); fd.append('file', file);
+      return request('POST', ENDPOINTS.math.upload, { body: fd });
+    },
+    mathChat: function (body) {
+      if (USE_MOCK) return mock({ reply: '这是前端演示，暂未接入 AI 数学对话。' });
+      return request('POST', ENDPOINTS.math.chat, { body: body });
+    },
+    mathHint: function (body) {
+      if (USE_MOCK) return mock({ hint: '也可以从左到右一个一个数：1、2、3、4、5。' });
+      return request('POST', ENDPOINTS.math.hint, { body: body });
+    },
+    resetMathSession: function (mode) {
+      if (USE_MOCK) return mock({ sessionId: 'demo-session', mode: mode });
+      return request('POST', ENDPOINTS.math.reset, { body: { mode: mode } });
+    },
+
+    // ---- Wonder ABC ----
+    getAbcWords: function (params) {
+      if (USE_MOCK) return mock(MOCK.abcWords);
+      return request('GET', ENDPOINTS.abc.words, { params: params });
+    },
+    getAbcWordAudio: function (wordId) {
+      if (USE_MOCK) return mock({ audioUrl: null, fallback: 'speechSynthesis' });
+      return request('GET', ENDPOINTS.abc.wordAudio.replace('{wordId}', encodeURIComponent(wordId)));
+    },
+    reportAbcProgress: function (body) {
+      if (USE_MOCK) return mock({ ok: true });
+      return request('POST', ENDPOINTS.abc.progress, { body: body });
+    },
+
+    // ---- 我的 / 个人中心 ----
+    getUserProfile: function () {
+      if (USE_MOCK) return mock(MOCK.userProfile);
+      return request('GET', ENDPOINTS.user.profile);
+    },
+    updateUserGrade: function (grade) {
+      if (USE_MOCK) return mock({ grade: grade });
+      return request('PATCH', ENDPOINTS.user.grade, { body: { grade: grade } });
+    },
+    getUserPoems: function (params) {
+      if (USE_MOCK) return mock({ items: [], total: 0 });
+      return request('GET', ENDPOINTS.user.poems, { params: params });
+    },
+    getUserFavorites: function (params) {
+      if (USE_MOCK) return mock({ items: [], total: 0 });
+      return request('GET', ENDPOINTS.user.favorites, { params: params });
+    },
+    getUserReport: function (params) {
+      if (USE_MOCK) return mock({ studyMinutes: 0, completedTasks: 0, subjectBreakdown: {} });
+      return request('GET', ENDPOINTS.user.report, { params: params });
+    },
+    getParentalControl: function () {
+      if (USE_MOCK) return mock({ enabled: false, dailyLimitMinutes: 60 });
+      return request('GET', ENDPOINTS.user.parentalControl);
+    },
+    updateParentalControl: function (body) {
+      if (USE_MOCK) return mock({ enabled: !!body.enabled });
+      return request('PUT', ENDPOINTS.user.parentalControl, { body: body });
+    },
+    getSettings: function () {
+      if (USE_MOCK) return mock({ soundEffects: true, autoPlayVoice: true, reducedMotion: false });
+      return request('GET', ENDPOINTS.user.settings);
+    },
+    updateSettings: function (body) {
+      if (USE_MOCK) return mock(body);
+      return request('PUT', ENDPOINTS.user.settings, { body: body });
+    },
+    getAbout: function () {
+      if (USE_MOCK) return mock({ appName: 'KidSpark AI', version: '1.0.0' });
+      return request('GET', ENDPOINTS.user.about);
+    }
+  };
+
+  global.KidSparkAPI = KidSparkAPI;
+})(window);

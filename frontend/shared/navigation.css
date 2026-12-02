@@ -1,0 +1,18 @@
+:root{--tab-fade-out-duration:140ms;--tab-fade-in-duration:260ms}
+.poetry-nav{position:sticky;bottom:0;z-index:10;display:flex;justify-content:space-around;align-items:flex-start;padding:1.8cqw 1cqw calc(1.8cqw + env(safe-area-inset-bottom));border:1px solid #fff;border-radius:6cqw 6cqw 0 0;background:rgba(248,250,255,.97);box-shadow:0 -.5cqw 1.5cqw #9cb6eb38;backdrop-filter:blur(16px)}
+.poetry-nav-item{width:20%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:.75cqw;padding:0;border:0;background:transparent;color:#777e92;font:500 3.05cqw/1.3 "PingFang SC","Microsoft YaHei",sans-serif;white-space:nowrap;cursor:pointer;touch-action:manipulation;transition:color .18s ease}
+.poetry-nav-item svg{width:5.6cqw;height:5.6cqw;max-width:27px;max-height:27px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}.poetry-nav-item .abc{width:6.8cqw;max-width:33px;fill:currentColor;stroke:none}.poetry-nav-item span{color:#252d42;transition:color .18s ease}.poetry-nav-item[aria-current="page"],.poetry-nav-item[aria-current="page"] span{color:#1878f7}.poetry-nav-item[aria-current="page"]{font-weight:700}.poetry-nav-item:focus-visible{outline:3px solid #ffbf24;outline-offset:3px;border-radius:5px}
+.tab-stage{display:flex;flex-direction:column;width:100%}
+.tab-panel{flex:1 1 0;min-height:0;width:100%;overflow-y:auto;overflow-x:clip;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+.tab-panel[hidden]{display:none!important}
+.tab-panel.is-leaving{animation:tabFadeThroughOut var(--tab-fade-out-duration) cubic-bezier(.4,0,1,1) forwards;pointer-events:none;will-change:opacity}
+.tab-panel.is-entering{animation:tabFadeThroughIn var(--tab-fade-in-duration) ease both;will-change:opacity}
+.app.tab-leaving .tab-stage{animation:tabFadeThroughOut var(--tab-fade-out-duration) ease forwards;pointer-events:none;will-change:opacity}
+.app.tab-leaving .composer-dock{animation:tabFadeThroughOut var(--tab-fade-out-duration) ease forwards;pointer-events:none}
+.app.tab-entering .tab-stage{animation:tabFadeThroughIn var(--tab-fade-in-duration) ease both;will-change:opacity}
+.app.tab-entering .composer-dock{animation:tabDockFadeIn var(--tab-fade-in-duration) ease both}
+@keyframes tabFadeThroughOut{from{opacity:1}to{opacity:0}}
+@keyframes tabFadeThroughIn{from{opacity:0}to{opacity:1}}
+@keyframes tabDockFadeIn{from{opacity:0}to{opacity:1}}
+@media(min-width:600px){.poetry-nav{border-radius:6cqw 6cqw 30px 30px}}
+@media(prefers-reduced-motion:reduce){.poetry-nav-item,.poetry-nav-item span{transition:none!important}.tab-panel.is-leaving,.tab-panel.is-entering,.app.tab-leaving .tab-stage,.app.tab-leaving .composer-dock,.app.tab-entering .tab-stage,.app.tab-entering .composer-dock{animation:none!important;transition:none!important}}
