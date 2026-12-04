@@ -1,0 +1,96 @@
+{
+  "grade1": [
+    {
+      "sceneId": "g1_park",
+      "name": "在公园",
+      "bg": "linear-gradient(165deg,#aee0ff 0,#cdeeb0 62%,#8fd472 100%)",
+      "chars": ["🐶", "👦"],
+      "zhDesc": "小朋友来到公园散步，草地上有一只可爱的小狗，天上飞着小鸟，旁边还开着一朵花。",
+      "steps": [
+        {"aiEn": "dog", "aiZh": "小狗", "tip": "跟我读：dog（汪汪叫的小狗）", "expect": "dog", "variants": ["a dog", "dogs"]},
+        {"aiEn": "bird", "aiZh": "小鸟", "tip": "跟我读：bird（天上飞的小鸟）", "expect": "bird", "variants": ["birds", "a bird"]},
+        {"aiEn": "flower", "aiZh": "花", "tip": "跟我读：flower（漂亮的花）", "expect": "flower", "variants": ["flowers", "a flower"]}
+      ]
+    },
+    {
+      "sceneId": "g1_zoo",
+      "name": "在动物园",
+      "bg": "linear-gradient(165deg,#ffe3b8 0,#d8f3d0 55%,#a8e6a0 100%)",
+      "chars": ["🐼", "👦"],
+      "zhDesc": "动物园里，熊猫抱着竹子吃得津津有味，大象在喷水，狮子在晒太阳。",
+      "steps": [
+        {"aiEn": "panda", "aiZh": "熊猫", "tip": "跟我读：panda（吃竹子的熊猫）", "expect": "panda", "variants": ["pandas"]},
+        {"aiEn": "elephant", "aiZh": "大象", "tip": "跟我读：elephant（长鼻子大象）", "expect": "elephant", "variants": ["an elephant", "elephants"]},
+        {"aiEn": "lion", "aiZh": "狮子", "tip": "跟我读：lion（威风的狮子）", "expect": "lion", "variants": ["a lion", "lions"]}
+      ]
+    },
+    {
+      "sceneId": "g1_fruit",
+      "name": "在水果店",
+      "bg": "linear-gradient(165deg,#ffd9d0 0,#ffeec8 60%,#ffe2a8 100%)",
+      "chars": ["🍎", "👩"],
+      "zhDesc": "水果店里摆满了红苹果、黄香蕉和甜甜的橙子，小朋友跟妈妈来买水果。",
+      "steps": [
+        {"aiEn": "apple", "aiZh": "苹果", "tip": "跟我读：apple（红红的苹果）", "expect": "apple", "variants": ["an apple", "apples"]},
+        {"aiEn": "banana", "aiZh": "香蕉", "tip": "跟我读：banana（弯弯的香蕉）", "expect": "banana", "variants": ["a banana", "bananas"]},
+        {"aiEn": "orange", "aiZh": "橙子", "tip": "跟我读：orange（甜甜的橙子）", "expect": "orange", "variants": ["an orange", "oranges"]}
+      ]
+    }
+  ],
+  "grade2": [
+    {
+      "sceneId": "g2_school",
+      "name": "在学校",
+      "bg": "linear-gradient(165deg,#d6d9ff 0,#c4e4ff 60%,#a9d4ff 100%)",
+      "chars": ["👩‍🏫", "👧"],
+      "zhDesc": "早上到了学校，你遇见了老师，要跟老师打招呼问好。",
+      "steps": [
+        {"aiEn": "Good morning!", "aiZh": "早上好！", "tip": "跟我读：Good morning!（早上见面问好）", "expect": "good morning", "variants": ["good morning teacher", "morning", "good morning miss"]},
+        {"aiEn": "What's your name?", "aiZh": "你叫什么名字？", "tip": "回答：My name is ...（我叫……）", "expect": "my name is", "variants": ["i am", "i'm", "my name"]}
+      ]
+    },
+    {
+      "sceneId": "g2_supermarket",
+      "name": "在超市",
+      "bg": "linear-gradient(165deg,#fff1c9 0,#ffe6e0 55%,#ffd9d0 100%)",
+      "chars": ["🛒", "🧒"],
+      "zhDesc": "你推着购物车在超市里，想买两个苹果和一把香蕉，要礼貌地对店员说。",
+      "steps": [
+        {"aiEn": "Two apples, please.", "aiZh": "请给我两个苹果。", "tip": "跟我读，结尾要说 please 才有礼貌", "expect": "two apples please", "variants": ["apples please", "i want two apples please", "two apples"]},
+        {"aiEn": "Thank you!", "aiZh": "谢谢！", "tip": "得到帮助要说 Thank you!", "expect": "thank you", "variants": ["thanks", "thank you very much"]}
+      ]
+    }
+  ],
+  "grade3": [
+    {
+      "sceneId": "g3_garden",
+      "name": "在菜园",
+      "bg": "linear-gradient(165deg,#d9f2d0 0,#bfe8a8 55%,#9fd98a 100%)",
+      "chars": ["🥕", "🧑‍🌾"],
+      "zhDesc": "你跟着爷爷来到菜园帮忙。菜园里种着胡萝卜、土豆和西红柿。爷爷想知道你最喜欢吃什么蔬菜，他用英语问你，你要用英语回答你喜欢的蔬菜。",
+      "turns": [
+        {"aiEn": "Welcome to my garden! What vegetables do you like?", "aiZh": "欢迎来我的菜园！你喜欢什么蔬菜？",
+         "expect": ["i like", "my favorite"], "variants": ["i like carrots", "i like tomatoes", "i like potatoes"],
+         "followUp": "Yummy! Carrots are good for you."},
+        {"aiEn": "Let's pick some together. Can you count them in English?", "aiZh": "我们一起摘一些吧。你能用英语数数吗？",
+         "expect": ["one two three", "yes"], "variants": ["one two three four five", "sure", "ok"],
+         "followUp": "Great counting!"}
+      ]
+    },
+    {
+      "sceneId": "g3_park_fun",
+      "name": "在游乐园",
+      "bg": "linear-gradient(165deg,#c9f0ff 0,#dbe6ff 55%,#ffd6ec 100%)",
+      "chars": ["🎠", "🧒"],
+      "zhDesc": "你和好朋友来到游乐园，这里有旋转木马、过山车和棉花糖。好朋友兴奋地用英语邀请你一起玩，你要回应他的邀请。",
+      "turns": [
+        {"aiEn": "Let's ride the carousel!", "aiZh": "我们一起去坐旋转木马吧！",
+         "expect": ["let's go", "ok", "great", "hooray"], "variants": ["hooray let's go", "ok let's go", "sounds great"],
+         "followUp": "Hold on tight!"},
+        {"aiEn": "Do you want cotton candy?", "aiZh": "你想吃棉花糖吗？",
+         "expect": ["yes please", "yes", "no thanks"], "variants": ["yes i want cotton candy", "sure", "no thank you"],
+         "followUp": "It's sweet and fluffy!"}
+      ]
+    }
+  ]
+}
