@@ -1,7 +1,19 @@
-:root{--tab-fade-out-duration:140ms;--tab-fade-in-duration:260ms}
-.poetry-nav{position:sticky;bottom:0;z-index:10;display:flex;justify-content:space-around;align-items:flex-start;padding:1.8cqw 1cqw calc(1.8cqw + env(safe-area-inset-bottom));border:1px solid #fff;border-radius:6cqw 6cqw 0 0;background:rgba(248,250,255,.97);box-shadow:0 -.5cqw 1.5cqw #9cb6eb38;backdrop-filter:blur(16px)}
-.poetry-nav-item{width:20%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:.75cqw;padding:0;border:0;background:transparent;color:#777e92;font:500 3.05cqw/1.3 "PingFang SC","Microsoft YaHei",sans-serif;white-space:nowrap;cursor:pointer;touch-action:manipulation;transition:color .18s ease}
-.poetry-nav-item svg{width:5.6cqw;height:5.6cqw;max-width:27px;max-height:27px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}.poetry-nav-item .abc{width:6.8cqw;max-width:33px;fill:currentColor;stroke:none}.poetry-nav-item span{color:#252d42;transition:color .18s ease}.poetry-nav-item[aria-current="page"],.poetry-nav-item[aria-current="page"] span{color:#1878f7}.poetry-nav-item[aria-current="page"]{font-weight:700}.poetry-nav-item:focus-visible{outline:3px solid #ffbf24;outline-offset:3px;border-radius:5px}
+:root{--tab-fade-out-duration:140ms;--tab-fade-in-duration:260ms;--ks-nav-lift:min(1.5cqw,7.2px)}
+/* ==== 底部导航 · 液态玻璃胶囊 ==== */
+.poetry-nav{position:sticky;bottom:calc(env(safe-area-inset-bottom) + var(--ks-nav-lift));z-index:10;display:flex;align-items:stretch;margin:auto 1.6cqw 0;padding:1cqw;border-radius:999px;background:linear-gradient(152deg,rgba(255,255,255,.66),rgba(235,245,255,.36) 55%,rgba(255,255,255,.52) 92%);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:0 1cqw 2.8cqw rgba(23,61,119,.16),0 .25cqw .9cqw rgba(23,61,119,.1),inset 0 .22cqw .35cqw rgba(255,255,255,.9);isolation:isolate}
+.poetry-nav::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.4px;z-index:3;pointer-events:none;background:linear-gradient(148deg,rgba(255,255,255,.98) 4%,rgba(255,255,255,.22) 34%,rgba(132,190,255,.6) 62%,rgba(255,255,255,.85) 96%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+.poetry-nav::after{content:"";position:absolute;left:6%;right:6%;top:.35cqw;height:52%;z-index:0;pointer-events:none;border-radius:999px 999px 46% 46%/999px 999px 88% 88%;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.06) 78%,transparent)}
+.poetry-nav-track{position:relative;z-index:1;flex:1;display:flex;align-items:stretch;min-width:0}
+.poetry-nav-glider{position:absolute;top:2px;bottom:2px;left:0;width:64px;z-index:0;border-radius:999px;background:linear-gradient(180deg,#fff,#eef5ff 72%,#dcebff);box-shadow:0 .4cqw 1.3cqw rgba(24,120,247,.22),0 .1cqw .3cqw rgba(24,120,247,.14),inset 0 .16cqw .3cqw rgba(255,255,255,.95),inset 0 -.4cqw .9cqw rgba(158,199,255,.5);will-change:transform}
+.poetry-nav-item{position:relative;z-index:1;width:20%;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6cqw;padding:1.5cqw 0 1.4cqw;border:0;background:transparent;color:#777e92;font:500 3.05cqw/1.3 "PingFang SC","Microsoft YaHei",sans-serif;white-space:nowrap;cursor:pointer;touch-action:manipulation;transition:color .22s ease}
+.poetry-nav-item svg{width:5.6cqw;height:5.6cqw;max-width:27px;max-height:27px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}.poetry-nav-item .abc{width:6.8cqw;max-width:33px;fill:currentColor;stroke:none}.poetry-nav-item span{color:#252d42;transition:color .22s ease}.poetry-nav-item[aria-current="page"],.poetry-nav-item[aria-current="page"] span{color:#1878f7}.poetry-nav-item[aria-current="page"]{font-weight:700}.poetry-nav-item:focus-visible{outline:3px solid #ffbf24;outline-offset:3px;border-radius:5px}
+/* ==== SPA 外壳常驻导航坞（悬于 iframe 之上） ==== */
+.ks-shell-dock{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + var(--ks-nav-lift));z-index:4;display:flex;justify-content:center;pointer-events:none}
+.ks-shell-navwrap{width:min(478px,calc(100% - 3.2cqw));container-type:inline-size;pointer-events:none}
+.ks-shell-navwrap>.poetry-nav{position:relative;bottom:auto;margin:0;width:100%;pointer-events:auto}
+/* ==== 嵌入模式：隐藏 iframe 内导航（保留占位，布局零跳动），由外壳导航接管 ==== */
+html[data-ks-embedded] .poetry-nav{visibility:hidden}
+html[data-ks-embedded] .app{padding-bottom:calc(env(safe-area-inset-bottom) + var(--ks-nav-lift))}
 .tab-stage{display:flex;flex-direction:column;width:100%}
 .tab-panel{flex:1 1 0;min-height:0;width:100%;overflow-y:auto;overflow-x:clip;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 .tab-panel[hidden]{display:none!important}
@@ -14,5 +26,4 @@
 @keyframes tabFadeThroughOut{from{opacity:1}to{opacity:0}}
 @keyframes tabFadeThroughIn{from{opacity:0}to{opacity:1}}
 @keyframes tabDockFadeIn{from{opacity:0}to{opacity:1}}
-@media(min-width:600px){.poetry-nav{border-radius:6cqw 6cqw 30px 30px}}
-@media(prefers-reduced-motion:reduce){.poetry-nav-item,.poetry-nav-item span{transition:none!important}.tab-panel.is-leaving,.tab-panel.is-entering,.app.tab-leaving .tab-stage,.app.tab-leaving .composer-dock,.app.tab-entering .tab-stage,.app.tab-entering .composer-dock{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){.poetry-nav-item,.poetry-nav-item span{transition:none!important}.poetry-nav-glider{transition:none!important}.tab-panel.is-leaving,.tab-panel.is-entering,.app.tab-leaving .tab-stage,.app.tab-leaving .composer-dock,.app.tab-entering .tab-stage,.app.tab-entering .composer-dock{animation:none!important;transition:none!important}}

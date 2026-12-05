@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#e7efff">
 <title>KidSpark AI · 儿童学习乐园</title>
+<link rel="stylesheet" href="shared/navigation.css">
 <style>
   /* === SPA Shell 外壳：统一入口，承载五个模块视图 === */
   html,body{height:100%;margin:0;background:#e7efff}
@@ -41,17 +42,20 @@
     <div class="dots"><i></i><i></i><i></i></div>
   </div>
 </div>
+<!-- 常驻底部导航坞：液态玻璃胶囊，切换栏目时胶囊持续滑向新位置 -->
+<div class="ks-shell-dock"><div class="ks-shell-navwrap"><nav data-shared-nav="知天下"></nav></div></div>
+<script src="shared/navigation.js"></script>
 <script>
 (function () {
   'use strict';
 
   // 五个视图映射：导航名 -> { key(hash), src(iframe 路径) }
   var ROUTES = {
-    '知天下':     { key: 'news',    src: 'modules/news/index.html?v=20261202d' },
-    '诗意园':     { key: 'poetry',  src: 'modules/poetry/index.html?v=20261203a' },
-    '小数岛':     { key: 'math',    src: 'modules/math/index.html?v=20261202d' },
-    'Wonder ABC': { key: 'abc',     src: 'modules/abc/index.html?v=20261202d' },
-    '我的':       { key: 'profile', src: 'modules/profile/index.html?v=20261202d' }
+    '知天下':     { key: 'news',    src: 'modules/news/index.html?v=20261204a' },
+    '诗意园':     { key: 'poetry',  src: 'modules/poetry/index.html?v=20261204a' },
+    '小数岛':     { key: 'math',    src: 'modules/math/index.html?v=20261204a' },
+    'Wonder ABC': { key: 'abc',     src: 'modules/abc/index.html?v=20261204a' },
+    '我的':       { key: 'profile', src: 'modules/profile/index.html?v=20261204a' }
   };
   var HASH_TO_NAME = { news: '知天下', poetry: '诗意园', math: '小数岛', abc: 'Wonder ABC', profile: '我的' };
   var ORDER = ['知天下', '诗意园', '小数岛', 'Wonder ABC', '我的'];
@@ -113,6 +117,7 @@
     next.classList.add('is-active');
     current = name;
     setHash(name);
+    if (window.KidSparkNav) window.KidSparkNav.setActive(name, true);
 
     if (!firstShown) {
       firstShown = true;
@@ -148,6 +153,12 @@
     var d = e.data;
     if (!d || d.type !== 'kidspark:navigate') return;
     if (ROUTES[d.route]) show(d.route);
+  });
+
+  // 接收常驻导航坞的切换请求（shared/navigation.js 派发）
+  window.addEventListener('kidspark:shell:navigate', function (e) {
+    var name = e.detail && e.detail.route;
+    if (ROUTES[name]) show(name);
   });
 
   // 浏览器前进/后退
