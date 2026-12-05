@@ -126,20 +126,11 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
 <script src="../../shared/api.js"></script>
 <script>
 (()=>{
-  // TODO(API): [GET /api/v1/abc/scenes] 从后端拉取情景对话列表（场景、角色、句子、提示语）
-  const scenes=[
-    {name:'在公园',bg:'linear-gradient(165deg,#aee0ff 0,#cdeeb0 62%,#8fd472 100%)',left:'🐶',right:'👦',
-     ai:"Hi! What's your name?",reply:'My name is Tom.',fbT:'Great!',fbD:'Try to speak more naturally next time!',hint:'小提示：试着说 My name is ...'},
-    {name:'在动物园',bg:'linear-gradient(165deg,#ffe3b8 0,#d8f3d0 55%,#a8e6a0 100%)',left:'🐼',right:'👦',
-     ai:'Do you like pandas?',reply:'Yes! Pandas are so cute.',fbT:'Awesome!',fbD:'Great pronunciation! Keep going!',hint:'小提示：试着说 Yes, I like ...'},
-    {name:'在学校',bg:'linear-gradient(165deg,#d6d9ff 0,#c4e4ff 60%,#a9d4ff 100%)',left:'👩‍🏫',right:'👧',
-     ai:'What is your favorite subject?',reply:'I like art best!',fbT:'Well done!',fbD:'Your answer is wonderful!',hint:'小提示：试着说 I like ...'},
-    {name:'在水果店',bg:'linear-gradient(165deg,#ffd9d0 0,#ffeec8 60%,#ffe2a8 100%)',left:'🍎',right:'👩',
-     ai:'Which fruit do you want?',reply:'Two apples, please!',fbT:'Perfect!',fbD:'Polite and clear. Nice job!',hint:'小提示：说想要的东西时，结尾加上 please 更有礼貌'},
-    {name:'在游乐园',bg:'linear-gradient(165deg,#c9f0ff 0,#dbe6ff 55%,#ffd6ec 100%)',left:'🎠',right:'🧒',
-     ai:"Let's ride the carousel!",reply:"Hooray! Let's go!",fbT:'Fantastic!',fbD:'You speak English like a pro!',hint:"小提示：试着说 Let's ... !"}
-  ];
-  let sIdx=0,stars=0,phase='idle',timers=[];
+  // BACKEND_DEV_DOC.md 七：分年级情景口语 + 两层 ASR 容错判定（预检 + LLM 精判在后端）
+  const apiLive=()=>window.KidSparkAPI&&window.KidSparkAPI.config&&window.KidSparkAPI.config.USE_MOCK===false;
+  const savedGrade=()=>{try{return localStorage.getItem('kidspark:grade')||''}catch(e){return ''}};
+  let scenes=[],sIdx=0,stars=0,phase='idle',sessionId=null,curStep=null,lastReply='';
+  let listening=false;
 
   const $=id=>document.getElementById(id);
   const stageEl=$('stage'),aiText=$('ai-text'),replyText=$('reply-text'),
@@ -150,13 +141,13 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
         starNum=$('star-num'),starBar=$('star-bar'),barWrap=$('star-bar-wrap'),
         toastEl=$('toast');
   let toastTimer;
-  function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),1300);}
-  function clearTimers(){timers.forEach(clearTimeout);timers=[];}
-  function tts(text){
-    if(!('speechSynthesis' in window))return;
+  function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),1500);}
+  function tts(text,cb){
+    if(!('speechSynthesis' in window)){if(cb)cb();return;}
     speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text);
     u.lang='en-US';u.rate=.85;
+    if(cb)u.onend=cb;
     speechSynthesis.speak(u);
   }
   function renderStars(){
@@ -166,59 +157,134 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
   }
   function setPhase(p){
     phase=p;
-    micBtn.classList.toggle('is-listening',p==='listen');
+    micBtn.classList.toggle('is-listening',p==='listen'||p==='capture');
     micHint.textContent=p==='idle'?'点击开始，和AI对话吧~'
       :p==='ai'?'AI 正在说话，认真听～'
-      :p==='listen'?'轮到你啦！大声说出来～'
-      :'太棒了！点 🔄 换场景继续练';
+      :p==='listen'||p==='capture'?'点击麦克风，大声说出来～'
+      :'太棒了！点击 🎤 再来一轮，或换场景继续练';
   }
   function renderScene(){
-    clearTimers();
-    if('speechSynthesis' in window)speechSynthesis.cancel();
     const s=scenes[sIdx];
-    stageEl.style.background=s.bg;
-    charLeft.textContent=s.left;charRight.textContent=s.right;
-    sceneName.textContent='情景对话 · '+s.name;
-    sceneCount.textContent=(sIdx+1)+' / '+scenes.length;
-    aiText.textContent=s.ai;replyText.textContent=s.reply;
-    speechLeft.hidden=false;speechRight.hidden=true;
-    feedback.hidden=true;
-    fbTitle.textContent=s.fbT;fbDesc.textContent=s.fbD;
+    stageEl.style.background=(s&&s.bg)||'';
+    charLeft.textContent=(s&&s.chars&&s.chars[0])||'🌟';
+    charRight.textContent=(s&&s.chars&&s.chars[1])||'👦';
+    sceneName.textContent='情景对话 · '+((s&&s.name)||'');
+    sceneCount.textContent=scenes.length?((sIdx+1)+' / '+scenes.length):'';
+    aiText.textContent='点击下方麦克风开始对话';
+    replyText.textContent='';
+    speechLeft.hidden=false;speechRight.hidden=true;feedback.hidden=true;
+    sessionId=null;curStep=null;lastReply='';
     setPhase('idle');
   }
-  function startDialogue(){
-    if(phase!=='idle'&&phase!=='done')return;
-    const s=scenes[sIdx];
-    speechLeft.hidden=false;speechRight.hidden=true;feedback.hidden=true;
-    setPhase('ai');
-    tts(s.ai);
-    timers.push(setTimeout(()=>{
-      setPhase('listen');
-      timers.push(setTimeout(()=>{
-        speechRight.hidden=false;
-        feedback.hidden=false;
-        stars=Math.min(100,stars+10);
-        renderStars();
-        tts(s.reply);
-        setPhase('done');
-        toast('+10 ⭐');
-      },1500));
-    },1400));
+
+  async function loadScenes(){
+    if(!apiLive()){
+      sceneName.textContent='情景对话 · 后端未连接';
+      toast('后端未连接，启动后端后自动加载情景');
+      return;
+    }
+    try{
+      const res=await window.KidSparkAPI.getAbcScenes(savedGrade()||undefined);
+      if(res&&res.code===0&&res.data&&res.data.scenes&&res.data.scenes.length){
+        scenes=res.data.scenes;sIdx=0;renderScene();
+      }else toast('情景加载失败');
+    }catch(e){toast('情景加载失败，请确认后端已启动');}
   }
-  micBtn.addEventListener('click',startDialogue);
-  $('say-ai').addEventListener('click',()=>tts(scenes[sIdx].ai));
-  $('say-reply').addEventListener('click',()=>tts(scenes[sIdx].reply));
-  // TODO(API): [POST /api/v1/abc/dialogue] 完成一轮对话后上报练习结果
+
+  // 点击麦克风：idle/done → 开始本轮对话；listen → 开始录音；ai → 忽略
+  micBtn.addEventListener('click',()=>{
+    if(phase==='ai'){return;}
+    if(phase==='idle'||phase==='done')startDialogue();
+    else if(phase==='listen')startCapture();
+  });
+
+  async function startDialogue(){
+    const s=scenes[sIdx];
+    if(!s){toast('场景还在加载中…');return;}
+    if(!apiLive()){toast('后端未连接，无法开始对话');return;}
+    speechRight.hidden=true;feedback.hidden=true;
+    aiText.textContent='…';
+    setPhase('ai');
+    try{
+      const res=await window.KidSparkAPI.abcDialogueStart({sceneId:s.sceneId,grade:savedGrade()||undefined});
+      if(res.code!==0||!res.data){toast((res&&res.message)||'对话启动失败');setPhase('idle');return;}
+      sessionId=res.data.sessionId;curStep=res.data;
+      aiText.textContent=res.data.en;
+      if(res.data.aiZh)toast(res.data.aiZh+(res.data.tip?'：'+res.data.tip:''));
+      setPhase('ai');
+      tts(res.data.en,()=>{if(phase==='ai')setPhase('listen');});
+    }catch(e){toast('对话启动失败，请稍后再试');setPhase('idle');}
+  }
+
+  // Web Speech（en-US）一次性录音
+  const SRClass=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+  function startCapture(){
+    if(listening)return;
+    if(!SRClass){toast('当前浏览器不支持语音识别，建议用 Chrome / Edge');return;}
+    const recog=new SRClass();
+    recog.lang='en-US';recog.interimResults=false;recog.maxAlternatives=3;
+    let got='';
+    listening=true;setPhase('capture');
+    recog.onresult=e=>{
+      got=e.results[0][0].transcript;
+      const alts=[...e.results[0]].map(a=>a.transcript);
+      sendReply(got,alts);
+    };
+    recog.onerror=e=>{
+      listening=false;setPhase('listen');
+      if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('请允许使用麦克风后再试');
+      else toast('没听清，再点一次麦克风试试');
+    };
+    recog.onend=()=>{
+      listening=false;
+      if(phase==='capture'&&!got){setPhase('listen');toast('没听清，再点一次麦克风试试');}
+    };
+    try{recog.start();}catch(e){listening=false;}
+  }
+
+  async function sendReply(text,alts){
+    lastReply=text;
+    speechRight.hidden=false;replyText.textContent=text;
+    feedback.hidden=true;
+    try{
+      const res=await window.KidSparkAPI.abcDialogueReply({sessionId,text});
+      if(res.code!==0||!res.data){toast((res&&res.message)||'判定失败');setPhase('listen');return;}
+      const d=res.data;
+      feedback.hidden=false;
+      fbTitle.textContent=d.verdict==='correct'?'Great!':d.verdict==='wrong'?'再试一次':'没听清';
+      fbDesc.textContent=d.feedbackZh||'';
+      if(d.stars){stars=Math.min(100,stars+d.stars);renderStars();toast('+'+d.stars+' ⭐');}
+      if(d.verdict==='correct'){
+        if(d.finished){setPhase('done');toast('本场景完成，太棒啦！换个场景继续练吧');}
+        else{
+          curStep={en:d.nextEn,aiZh:d.nextZh,tip:d.tip};
+          aiText.textContent=d.nextEn;
+          setPhase('ai');
+          tts(d.nextEn,()=>{if(phase==='ai')setPhase('listen');});
+        }
+      }else{
+        // 说错/没听清：留在当前轮次，可再点麦克风重说
+        setPhase('listen');
+      }
+    }catch(e){toast('网络异常，请稍后再试');setPhase('listen');}
+  }
+
+  $('say-ai').addEventListener('click',()=>{if(curStep&&curStep.en)tts(curStep.en);});
+  $('say-reply').addEventListener('click',()=>{if(lastReply)tts(lastReply);});
   $('switch-scene').addEventListener('click',()=>{
+    if(!scenes.length)return;
     sIdx=(sIdx+1)%scenes.length;
+    if('speechSynthesis' in window)speechSynthesis.cancel();
     renderScene();
     toast('换场景：'+scenes[sIdx].name);
   });
-  $('hint').addEventListener('click',()=>toast(scenes[sIdx].hint));
+  $('hint').addEventListener('click',()=>{
+    toast((curStep&&curStep.tip)||(scenes[sIdx]&&scenes[sIdx].zhDesc)||'先听 AI 的句子，再跟读吧');
+  });
   sceneName.parentElement.addEventListener('click',()=>{
     toast('点左下角 🔄 换场景，切换情景对话');
   });
   renderStars();
-  renderScene();
+  loadScenes();
 })();
 </script></body></html>
