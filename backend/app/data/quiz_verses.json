@@ -1,0 +1,1872 @@
+{
+ "min_nong_2": [
+  {
+   "level": 1,
+   "verse": "锄禾日当午，"
+  },
+  {
+   "level": 2,
+   "verse": "汗滴禾下土。"
+  },
+  {
+   "level": 3,
+   "verse": "谁知盘中餐，"
+  },
+  {
+   "level": 4,
+   "verse": "粒粒皆辛苦。"
+  },
+  {
+   "level": 5,
+   "verse": "粒粒皆辛苦。"
+  },
+  {
+   "level": 6,
+   "verse": "汗滴禾下土。"
+  },
+  {
+   "level": 7,
+   "verse": "谁知盘中餐，"
+  },
+  {
+   "level": 8,
+   "verse": "谁知盘中餐，"
+  },
+  {
+   "level": 9,
+   "verse": "锄禾日当午，"
+  },
+  {
+   "level": 10,
+   "verse": "汗滴禾下土。"
+  }
+ ],
+ "jiang_nan": [
+  {
+   "level": 1,
+   "verse": "江南可采莲，"
+  },
+  {
+   "level": 2,
+   "verse": "莲叶何田田。"
+  },
+  {
+   "level": 3,
+   "verse": "鱼戏莲叶间。"
+  },
+  {
+   "level": 4,
+   "verse": "鱼戏莲叶东，\n鱼戏莲叶西，\n鱼戏莲叶南，\n鱼戏莲叶北。"
+  },
+  {
+   "level": 5,
+   "verse": "鱼戏莲叶东，\n鱼戏莲叶西，\n鱼戏莲叶南，\n鱼戏莲叶北。"
+  },
+  {
+   "level": 6,
+   "verse": "鱼戏莲叶东，"
+  },
+  {
+   "level": 7,
+   "verse": "江南可采莲，"
+  },
+  {
+   "level": 8,
+   "verse": "鱼戏莲叶间。"
+  },
+  {
+   "level": 9,
+   "verse": "莲叶何田田。"
+  },
+  {
+   "level": 10,
+   "verse": "江南可采莲，"
+  }
+ ],
+ "yong_e": [
+  {
+   "level": 1,
+   "verse": "曲项向天歌。"
+  },
+  {
+   "level": 2,
+   "verse": "曲项向天歌。"
+  },
+  {
+   "level": 3,
+   "verse": "白毛浮绿水，"
+  },
+  {
+   "level": 4,
+   "verse": "红掌拨清波。"
+  },
+  {
+   "level": 5,
+   "verse": "鹅，鹅，鹅，"
+  },
+  {
+   "level": 6,
+   "verse": "鹅，鹅，鹅，"
+  },
+  {
+   "level": 7,
+   "verse": "白毛浮绿水，"
+  },
+  {
+   "level": 8,
+   "verse": "曲项向天歌。"
+  },
+  {
+   "level": 9,
+   "verse": "曲项向天歌。"
+  },
+  {
+   "level": 10,
+   "verse": "鹅，鹅，鹅，"
+  }
+ ],
+ "chun_xiao": [
+  {
+   "level": 1,
+   "verse": "春眠不觉晓，"
+  },
+  {
+   "level": 2,
+   "verse": "处处闻啼鸟。"
+  },
+  {
+   "level": 3,
+   "verse": "夜来风雨声。"
+  },
+  {
+   "level": 4,
+   "verse": "花落知多少。"
+  },
+  {
+   "level": 5,
+   "verse": "春眠不觉晓，"
+  },
+  {
+   "level": 6,
+   "verse": "处处闻啼鸟。"
+  },
+  {
+   "level": 7,
+   "verse": "夜来风雨声，"
+  },
+  {
+   "level": 8,
+   "verse": "花落知多少。"
+  },
+  {
+   "level": 9,
+   "verse": "春眠不觉晓，"
+  },
+  {
+   "level": 10,
+   "verse": "春眠不觉晓，"
+  }
+ ],
+ "feng": [
+  {
+   "level": 1,
+   "verse": "解落三秋叶，"
+  },
+  {
+   "level": 2,
+   "verse": "能开二月花。"
+  },
+  {
+   "level": 3,
+   "verse": "过江千尺浪，"
+  },
+  {
+   "level": 4,
+   "verse": "入竹万竿斜。"
+  },
+  {
+   "level": 5,
+   "verse": "解落三秋叶，"
+  },
+  {
+   "level": 6,
+   "verse": "入竹万竿斜。"
+  },
+  {
+   "level": 7,
+   "verse": "过江千尺浪，"
+  },
+  {
+   "level": 8,
+   "verse": "解落三秋叶，"
+  },
+  {
+   "level": 9,
+   "verse": "能开二月花。"
+  },
+  {
+   "level": 10,
+   "verse": "解落三秋叶，"
+  }
+ ],
+ "zeng_wang_lun": [
+  {
+   "level": 1,
+   "verse": "李白乘舟将欲行，"
+  },
+  {
+   "level": 2,
+   "verse": "忽闻岸上踏歌声。"
+  },
+  {
+   "level": 3,
+   "verse": "桃花潭水深千尺，"
+  },
+  {
+   "level": 4,
+   "verse": "不及汪伦送我情。"
+  },
+  {
+   "level": 5,
+   "verse": "不及汪伦送我情。"
+  },
+  {
+   "level": 6,
+   "verse": "忽闻岸上踏歌声。"
+  },
+  {
+   "level": 7,
+   "verse": "忽闻岸上踏歌声。"
+  },
+  {
+   "level": 8,
+   "verse": "不及汪伦送我情。"
+  },
+  {
+   "level": 9,
+   "verse": "不及汪伦送我情。"
+  },
+  {
+   "level": 10,
+   "verse": "不及汪伦送我情。"
+  }
+ ],
+ "hua": [
+  {
+   "level": 1,
+   "verse": "远看山有色，"
+  },
+  {
+   "level": 2,
+   "verse": "近听水无声。"
+  },
+  {
+   "level": 3,
+   "verse": "春去花还在，"
+  },
+  {
+   "level": 4,
+   "verse": "人来鸟不惊。"
+  },
+  {
+   "level": 5,
+   "verse": "春去花还在，"
+  },
+  {
+   "level": 6,
+   "verse": "近听水无声。"
+  },
+  {
+   "level": 7,
+   "verse": "人来鸟不惊。"
+  },
+  {
+   "level": 8,
+   "verse": "春去花还在，"
+  },
+  {
+   "level": 9,
+   "verse": "人来鸟不惊。"
+  },
+  {
+   "level": 10,
+   "verse": "远看山有色，"
+  }
+ ],
+ "gu_lang_yue_xing": [
+  {
+   "level": 1,
+   "verse": "小时不识月，"
+  },
+  {
+   "level": 2,
+   "verse": "呼作白玉盘。"
+  },
+  {
+   "level": 3,
+   "verse": "又疑瑶台镜，"
+  },
+  {
+   "level": 4,
+   "verse": "飞在青云端。"
+  },
+  {
+   "level": 5,
+   "verse": "呼作白玉盘。"
+  },
+  {
+   "level": 6,
+   "verse": "小时不识月，"
+  },
+  {
+   "level": 7,
+   "verse": "小时不识月，"
+  },
+  {
+   "level": 8,
+   "verse": "呼作白玉盘。"
+  },
+  {
+   "level": 9,
+   "verse": "小时不识月，"
+  },
+  {
+   "level": 10,
+   "verse": "小时不识月，"
+  }
+ ],
+ "chi_shang": [
+  {
+   "level": 1,
+   "verse": "小娃撑小艇，"
+  },
+  {
+   "level": 2,
+   "verse": "偷采白莲回。"
+  },
+  {
+   "level": 3,
+   "verse": "不解藏踪迹，"
+  },
+  {
+   "level": 4,
+   "verse": "浮萍一道开。"
+  },
+  {
+   "level": 5,
+   "verse": "小娃撑小艇，"
+  },
+  {
+   "level": 6,
+   "verse": "浮萍一道开。"
+  },
+  {
+   "level": 7,
+   "verse": "偷采白莲回。"
+  },
+  {
+   "level": 8,
+   "verse": "不解藏踪迹，"
+  },
+  {
+   "level": 9,
+   "verse": "浮萍一道开。"
+  },
+  {
+   "level": 10,
+   "verse": "小娃撑小艇，"
+  }
+ ],
+ "xun_yin_zhe_bu_yu": [
+  {
+   "level": 1,
+   "verse": "松下问童子，"
+  },
+  {
+   "level": 2,
+   "verse": "言师采药去。"
+  },
+  {
+   "level": 3,
+   "verse": "云深不知处。"
+  },
+  {
+   "level": 4,
+   "verse": "言师采药去。"
+  },
+  {
+   "level": 5,
+   "verse": "言师采药去。"
+  },
+  {
+   "level": 6,
+   "verse": "云深不知处。"
+  },
+  {
+   "level": 7,
+   "verse": "云深不知处。"
+  },
+  {
+   "level": 8,
+   "verse": "只在此山中，"
+  },
+  {
+   "level": 9,
+   "verse": "云深不知处。"
+  },
+  {
+   "level": 10,
+   "verse": "唐·贾岛"
+  }
+ ],
+ "xiao_chi": [
+  {
+   "level": 1,
+   "verse": "泉眼无声惜细流，"
+  },
+  {
+   "level": 2,
+   "verse": "树阴照水爱晴柔。"
+  },
+  {
+   "level": 3,
+   "verse": "小荷才露尖尖角，"
+  },
+  {
+   "level": 4,
+   "verse": "早有蜻蜓立上头。"
+  },
+  {
+   "level": 5,
+   "verse": "泉眼无声惜细流，"
+  },
+  {
+   "level": 6,
+   "verse": "小荷才露尖尖角，"
+  },
+  {
+   "level": 7,
+   "verse": "早有蜻蜓立上头。"
+  },
+  {
+   "level": 8,
+   "verse": "小荷才露尖尖角，"
+  },
+  {
+   "level": 9,
+   "verse": "早有蜻蜓立上头。"
+  },
+  {
+   "level": 10,
+   "verse": "泉眼无声惜细流，"
+  }
+ ],
+ "mei_hua": [
+  {
+   "level": 1,
+   "verse": "墙角数枝梅，"
+  },
+  {
+   "level": 2,
+   "verse": "凌寒独自开。"
+  },
+  {
+   "level": 3,
+   "verse": "为有暗香来。"
+  },
+  {
+   "level": 4,
+   "verse": "凌寒独自开。"
+  },
+  {
+   "level": 5,
+   "verse": "遥知不是雪，"
+  },
+  {
+   "level": 6,
+   "verse": "为有暗香来。"
+  },
+  {
+   "level": 7,
+   "verse": "凌寒独自开。"
+  },
+  {
+   "level": 8,
+   "verse": "为有暗香来。"
+  },
+  {
+   "level": 9,
+   "verse": "墙角数枝梅，"
+  },
+  {
+   "level": 10,
+   "verse": "墙角数枝梅，"
+  }
+ ],
+ "xiao_er_chui_diao": [
+  {
+   "level": 1,
+   "verse": "蓬头稚子学垂纶，"
+  },
+  {
+   "level": 2,
+   "verse": "蓬头稚子学垂纶，"
+  },
+  {
+   "level": 3,
+   "verse": "侧坐莓苔草映身。"
+  },
+  {
+   "level": 4,
+   "verse": "侧坐莓苔草映身。"
+  },
+  {
+   "level": 5,
+   "verse": "路人借问遥招手，"
+  },
+  {
+   "level": 6,
+   "verse": "怕得鱼惊不应人。"
+  },
+  {
+   "level": 7,
+   "verse": "怕得鱼惊不应人。"
+  },
+  {
+   "level": 8,
+   "verse": "蓬头稚子学垂纶，"
+  },
+  {
+   "level": 9,
+   "verse": "怕得鱼惊不应人。"
+  }
+ ],
+ "jing_ye_si": [
+  {
+   "level": 1,
+   "verse": "床前明月光，"
+  },
+  {
+   "level": 2,
+   "verse": "疑是地上霜。"
+  },
+  {
+   "level": 3,
+   "verse": "举头望明月，"
+  },
+  {
+   "level": 4,
+   "verse": "低头思故乡。"
+  },
+  {
+   "level": 5,
+   "verse": "床前明月光，"
+  },
+  {
+   "level": 6,
+   "verse": "举头望明月，"
+  },
+  {
+   "level": 7,
+   "verse": "床前明月光，"
+  },
+  {
+   "level": 8,
+   "verse": "低头思故乡。"
+  },
+  {
+   "level": 10,
+   "verse": "低头思故乡。"
+  }
+ ],
+ "hua_ji": [
+  {
+   "level": 1,
+   "verse": "头上红冠不用裁，"
+  },
+  {
+   "level": 2,
+   "verse": "满身雪白走将来。"
+  },
+  {
+   "level": 3,
+   "verse": "平生不敢轻言语，"
+  },
+  {
+   "level": 4,
+   "verse": "一叫千门万户开。"
+  },
+  {
+   "level": 5,
+   "verse": "一叫千门万户开。"
+  },
+  {
+   "level": 6,
+   "verse": "头上红冠不用裁，"
+  },
+  {
+   "level": 7,
+   "verse": "一叫千门万户开。"
+  },
+  {
+   "level": 8,
+   "verse": "一叫千门万户开。"
+  },
+  {
+   "level": 9,
+   "verse": "满身雪白走将来。"
+  },
+  {
+   "level": 10,
+   "verse": "明·唐寅"
+  }
+ ],
+ "ye_su_shan_si": [
+  {
+   "level": 1,
+   "verse": "危楼高百尺，"
+  },
+  {
+   "level": 2,
+   "verse": "手可摘星辰。"
+  },
+  {
+   "level": 3,
+   "verse": "恐惊天上人。"
+  },
+  {
+   "level": 4,
+   "verse": "危楼高百尺，"
+  },
+  {
+   "level": 5,
+   "verse": "手可摘星辰。"
+  },
+  {
+   "level": 6,
+   "verse": "手可摘星辰。"
+  },
+  {
+   "level": 7,
+   "verse": "不敢高声语，"
+  },
+  {
+   "level": 8,
+   "verse": "恐惊天上人。"
+  },
+  {
+   "level": 9,
+   "verse": "危楼高百尺，"
+  },
+  {
+   "level": 10,
+   "verse": "危楼高百尺，"
+  }
+ ],
+ "deng_guan_que_lou": [
+  {
+   "level": 1,
+   "verse": "白日依山尽，"
+  },
+  {
+   "level": 2,
+   "verse": "黄河入海流。"
+  },
+  {
+   "level": 3,
+   "verse": "更上一层楼。"
+  },
+  {
+   "level": 4,
+   "verse": "欲穷千里目，"
+  },
+  {
+   "level": 5,
+   "verse": "黄河入海流。"
+  },
+  {
+   "level": 6,
+   "verse": "更上一层楼。"
+  },
+  {
+   "level": 7,
+   "verse": "更上一层楼。"
+  },
+  {
+   "level": 8,
+   "verse": "白日依山尽，"
+  },
+  {
+   "level": 9,
+   "verse": "欲穷千里目，\n更上一层楼。"
+  },
+  {
+   "level": 10,
+   "verse": "更上一层楼。"
+  }
+ ],
+ "jiang_xue": [
+  {
+   "level": 1,
+   "verse": "千山鸟飞绝，"
+  },
+  {
+   "level": 2,
+   "verse": "万径人踪灭。"
+  },
+  {
+   "level": 3,
+   "verse": "孤舟蓑笠翁，"
+  },
+  {
+   "level": 4,
+   "verse": "独钓寒江雪。"
+  },
+  {
+   "level": 5,
+   "verse": "独钓寒江雪。"
+  },
+  {
+   "level": 6,
+   "verse": "独钓寒江雪。"
+  },
+  {
+   "level": 7,
+   "verse": "孤舟蓑笠翁，"
+  },
+  {
+   "level": 8,
+   "verse": "独钓寒江雪。"
+  },
+  {
+   "level": 9,
+   "verse": "万径人踪灭。"
+  },
+  {
+   "level": 10,
+   "verse": "《江雪》唐·柳宗元"
+  }
+ ],
+ "wang_lu_shan_pu_bu": [
+  {
+   "level": 1,
+   "verse": "日照香炉生紫烟，"
+  },
+  {
+   "level": 2,
+   "verse": "遥看瀑布挂前川。"
+  },
+  {
+   "level": 3,
+   "verse": "飞流直下三千尺，"
+  },
+  {
+   "level": 4,
+   "verse": "疑是银河落九天。"
+  },
+  {
+   "level": 5,
+   "verse": "疑是银河落九天。"
+  },
+  {
+   "level": 6,
+   "verse": "飞流直下三千尺，"
+  },
+  {
+   "level": 7,
+   "verse": "望庐山瀑布"
+  },
+  {
+   "level": 8,
+   "verse": "疑是银河落九天。"
+  },
+  {
+   "level": 9,
+   "verse": "疑是银河落九天。"
+  },
+  {
+   "level": 10,
+   "verse": "唐·李白"
+  }
+ ],
+ "chi_le_ge": [
+  {
+   "level": 1,
+   "verse": "敕勒川，阴山下。"
+  },
+  {
+   "level": 2,
+   "verse": "天似穹庐，笼盖四野。"
+  },
+  {
+   "level": 3,
+   "verse": "天苍苍，野茫茫，"
+  },
+  {
+   "level": 4,
+   "verse": "风吹草低见牛羊。"
+  },
+  {
+   "level": 5,
+   "verse": "敕勒川，阴山下。"
+  },
+  {
+   "level": 6,
+   "verse": "风吹草低见牛羊。"
+  },
+  {
+   "level": 7,
+   "verse": "天似穹庐，笼盖四野。"
+  },
+  {
+   "level": 8,
+   "verse": "风吹草低见牛羊。"
+  },
+  {
+   "level": 9,
+   "verse": "天苍苍，野茫茫，"
+  },
+  {
+   "level": 10,
+   "verse": "天苍苍，野茫茫，"
+  }
+ ],
+ "cun_ju": [
+  {
+   "level": 1,
+   "verse": "草长莺飞二月天，"
+  },
+  {
+   "level": 2,
+   "verse": "拂堤杨柳醉春烟。"
+  },
+  {
+   "level": 3,
+   "verse": "儿童散学归来早，"
+  },
+  {
+   "level": 4,
+   "verse": "忙趁东风放纸鸢。"
+  },
+  {
+   "level": 5,
+   "verse": "忙趁东风放纸鸢。"
+  },
+  {
+   "level": 6,
+   "verse": "忙趁东风放纸鸢。"
+  },
+  {
+   "level": 7,
+   "verse": "拂堤杨柳醉春烟。"
+  },
+  {
+   "level": 8,
+   "verse": "草长莺飞二月天，"
+  },
+  {
+   "level": 9,
+   "verse": "忙趁东风放纸鸢。"
+  },
+  {
+   "level": 10,
+   "verse": "草长莺飞二月天，"
+  }
+ ],
+ "xiao_chu_jing_ci": [
+  {
+   "level": 1,
+   "verse": "毕竟西湖六月中，"
+  },
+  {
+   "level": 2,
+   "verse": "风光不与四时同。"
+  },
+  {
+   "level": 3,
+   "verse": "接天莲叶无穷碧，"
+  },
+  {
+   "level": 4,
+   "verse": "映日荷花别样红。"
+  },
+  {
+   "level": 5,
+   "verse": "毕竟西湖六月中，"
+  },
+  {
+   "level": 6,
+   "verse": "接天莲叶无穷碧，"
+  },
+  {
+   "level": 7,
+   "verse": "晓出净慈寺送林子方"
+  },
+  {
+   "level": 8,
+   "verse": "映日荷花别样红。"
+  },
+  {
+   "level": 9,
+   "verse": "风光不与四时同。"
+  },
+  {
+   "level": 10,
+   "verse": "宋·杨万里"
+  }
+ ],
+ "yong_liu": [
+  {
+   "level": 1,
+   "verse": "碧玉妆成一树高，"
+  },
+  {
+   "level": 2,
+   "verse": "万条垂下绿丝绦。"
+  },
+  {
+   "level": 3,
+   "verse": "不知细叶谁裁出，"
+  },
+  {
+   "level": 4,
+   "verse": "二月春风似剪刀。"
+  },
+  {
+   "level": 5,
+   "verse": "碧玉妆成一树高，"
+  },
+  {
+   "level": 6,
+   "verse": "万条垂下绿丝绦。"
+  },
+  {
+   "level": 7,
+   "verse": "二月春风似剪刀。"
+  },
+  {
+   "level": 8,
+   "verse": "二月春风似剪刀。"
+  },
+  {
+   "level": 9,
+   "verse": "二月春风似剪刀。"
+  },
+  {
+   "level": 10,
+   "verse": "碧玉妆成一树高，"
+  }
+ ],
+ "fu_de_gu_yuan_cao": [
+  {
+   "level": 1,
+   "verse": "离离原上草，"
+  },
+  {
+   "level": 2,
+   "verse": "一岁一枯荣。"
+  },
+  {
+   "level": 3,
+   "verse": "野火烧不尽，"
+  },
+  {
+   "level": 4,
+   "verse": "春风吹又生。"
+  },
+  {
+   "level": 5,
+   "verse": "野火烧不尽，"
+  },
+  {
+   "level": 6,
+   "verse": "春风吹又生。"
+  },
+  {
+   "level": 7,
+   "verse": "一岁一枯荣。"
+  },
+  {
+   "level": 8,
+   "verse": "春风吹又生。"
+  },
+  {
+   "level": 9,
+   "verse": "春风吹又生。"
+  },
+  {
+   "level": 10,
+   "verse": "离离原上草，"
+  }
+ ],
+ "jue_ju_huang_li": [
+  {
+   "level": 1,
+   "verse": "两个黄鹂鸣翠柳，"
+  },
+  {
+   "level": 2,
+   "verse": "一行白鹭上青天。"
+  },
+  {
+   "level": 3,
+   "verse": "窗含西岭千秋雪，"
+  },
+  {
+   "level": 4,
+   "verse": "门泊东吴万里船。"
+  },
+  {
+   "level": 5,
+   "verse": "门泊东吴万里船。"
+  },
+  {
+   "level": 6,
+   "verse": "窗含西岭千秋雪，"
+  },
+  {
+   "level": 7,
+   "verse": "两个黄鹂鸣翠柳，"
+  },
+  {
+   "level": 8,
+   "verse": "一行白鹭上青天。"
+  },
+  {
+   "level": 9,
+   "verse": "两个黄鹂鸣翠柳，"
+  },
+  {
+   "level": 10,
+   "verse": "两个黄鹂鸣翠柳，"
+  }
+ ],
+ "min_nong_1": [
+  {
+   "level": 1,
+   "verse": "春种一粒粟，"
+  },
+  {
+   "level": 2,
+   "verse": "秋收万颗子。"
+  },
+  {
+   "level": 3,
+   "verse": "四海无闲田，"
+  },
+  {
+   "level": 4,
+   "verse": "农夫犹饿死。"
+  },
+  {
+   "level": 5,
+   "verse": "农夫犹饿死。"
+  },
+  {
+   "level": 6,
+   "verse": "春种一粒粟，"
+  },
+  {
+   "level": 7,
+   "verse": "农夫犹饿死。"
+  },
+  {
+   "level": 8,
+   "verse": "春种一粒粟，"
+  },
+  {
+   "level": 9,
+   "verse": "四海无闲田，"
+  },
+  {
+   "level": 10,
+   "verse": "农夫犹饿死。"
+  }
+ ],
+ "zhou_ye_shu_suo_jian": [
+  {
+   "level": 1,
+   "verse": "舟夜书所见"
+  },
+  {
+   "level": 2,
+   "verse": "月黑见渔灯"
+  },
+  {
+   "level": 3,
+   "verse": "孤光一点萤"
+  },
+  {
+   "level": 4,
+   "verse": "散作满河星"
+  },
+  {
+   "level": 5,
+   "verse": "微微风簇浪"
+  },
+  {
+   "level": 6,
+   "verse": "散作满河星。"
+  },
+  {
+   "level": 7,
+   "verse": "孤光一点萤"
+  },
+  {
+   "level": 8,
+   "verse": "舟夜书所见"
+  },
+  {
+   "level": 9,
+   "verse": "月黑见渔灯"
+  },
+  {
+   "level": 10,
+   "verse": "舟夜书所见"
+  }
+ ],
+ "suo_jian": [
+  {
+   "level": 1,
+   "verse": "牧童骑黄牛，"
+  },
+  {
+   "level": 2,
+   "verse": "歌声振林樾。"
+  },
+  {
+   "level": 3,
+   "verse": "意欲捕鸣蝉，"
+  },
+  {
+   "level": 4,
+   "verse": "忽然闭口立。"
+  },
+  {
+   "level": 5,
+   "verse": "意欲捕鸣蝉，"
+  },
+  {
+   "level": 6,
+   "verse": "牧童骑黄牛，"
+  },
+  {
+   "level": 7,
+   "verse": "意欲捕鸣蝉，"
+  },
+  {
+   "level": 8,
+   "verse": "忽然闭口立。"
+  },
+  {
+   "level": 9,
+   "verse": "忽然闭口立。"
+  }
+ ],
+ "zeng_liu_jing_wen": [
+  {
+   "level": 1,
+   "verse": "菊残犹有傲霜枝。"
+  },
+  {
+   "level": 2,
+   "verse": "最是橙黄橘绿时。"
+  },
+  {
+   "level": 3,
+   "verse": "荷尽已无擎雨盖，"
+  },
+  {
+   "level": 4,
+   "verse": "菊残犹有傲霜枝。"
+  },
+  {
+   "level": 5,
+   "verse": "一年好景君须记，"
+  },
+  {
+   "level": 6,
+   "verse": "最是橙黄橘绿时。"
+  },
+  {
+   "level": 7,
+   "verse": "最是橙黄橘绿时。"
+  },
+  {
+   "level": 8,
+   "verse": "菊残犹有傲霜枝。"
+  },
+  {
+   "level": 9,
+   "verse": "一年好景君须记，"
+  },
+  {
+   "level": 10,
+   "verse": "一年好景君须记，"
+  }
+ ],
+ "wang_tian_men_shan": [
+  {
+   "level": 1,
+   "verse": "天门中断楚江开，"
+  },
+  {
+   "level": 2,
+   "verse": "碧水东流至此回。"
+  },
+  {
+   "level": 3,
+   "verse": "两岸青山相对出，"
+  },
+  {
+   "level": 4,
+   "verse": "孤帆一片日边来。"
+  },
+  {
+   "level": 5,
+   "verse": "孤帆一片日边来。"
+  },
+  {
+   "level": 6,
+   "verse": "孤帆一片日边来。"
+  },
+  {
+   "level": 7,
+   "verse": "天门中断楚江开，"
+  },
+  {
+   "level": 8,
+   "verse": "孤帆一片日边来。"
+  },
+  {
+   "level": 9,
+   "verse": "碧水东流至此回。"
+  },
+  {
+   "level": 10,
+   "verse": "天门中断楚江开，"
+  }
+ ],
+ "ye_shu_suo_jian": [
+  {
+   "level": 1,
+   "verse": "萧萧梧叶送寒声，"
+  },
+  {
+   "level": 2,
+   "verse": "江上秋风动客情。"
+  },
+  {
+   "level": 3,
+   "verse": "知有儿童挑促织，"
+  },
+  {
+   "level": 4,
+   "verse": "夜深篱落一灯明。"
+  },
+  {
+   "level": 5,
+   "verse": "知有儿童挑促织，"
+  },
+  {
+   "level": 6,
+   "verse": "知有儿童挑促织，"
+  },
+  {
+   "level": 7,
+   "verse": "知有儿童挑促织，"
+  },
+  {
+   "level": 8,
+   "verse": "江上秋风动客情。"
+  },
+  {
+   "level": 9,
+   "verse": "萧萧梧叶送寒声，"
+  },
+  {
+   "level": 10,
+   "verse": "萧萧梧叶送寒声，"
+  }
+ ],
+ "shan_xing": [
+  {
+   "level": 1,
+   "verse": "远上寒山石径斜，"
+  },
+  {
+   "level": 2,
+   "verse": "白云生处有人家。"
+  },
+  {
+   "level": 3,
+   "verse": "停车坐爱枫林晚，"
+  },
+  {
+   "level": 4,
+   "verse": "霜叶红于二月花。"
+  },
+  {
+   "level": 5,
+   "verse": "停车坐爱枫林晚，"
+  },
+  {
+   "level": 6,
+   "verse": "霜叶红于二月花。"
+  },
+  {
+   "level": 7,
+   "verse": "霜叶红于二月花。"
+  },
+  {
+   "level": 8,
+   "verse": "远上寒山石径斜，"
+  },
+  {
+   "level": 9,
+   "verse": "停车坐爱枫林晚，"
+  },
+  {
+   "level": 10,
+   "verse": "霜叶红于二月花。"
+  }
+ ],
+ "wang_dong_ting": [
+  {
+   "level": 1,
+   "verse": "湖光秋月两相和，"
+  },
+  {
+   "level": 2,
+   "verse": "潭面无风镜未磨。"
+  },
+  {
+   "level": 3,
+   "verse": "遥望洞庭山水翠，"
+  },
+  {
+   "level": 4,
+   "verse": "白银盘里一青螺。"
+  },
+  {
+   "level": 5,
+   "verse": "潭面无风镜未磨。"
+  },
+  {
+   "level": 6,
+   "verse": "白银盘里一青螺。"
+  },
+  {
+   "level": 7,
+   "verse": "湖光秋月两相和，"
+  },
+  {
+   "level": 8,
+   "verse": "白银盘里一青螺。"
+  },
+  {
+   "level": 9,
+   "verse": "湖光秋月两相和，"
+  },
+  {
+   "level": 10,
+   "verse": "湖光秋月两相和，"
+  }
+ ],
+ "zao_fa_bai_di_cheng": [
+  {
+   "level": 1,
+   "verse": "朝辞白帝彩云间，"
+  },
+  {
+   "level": 2,
+   "verse": "千里江陵一日还。"
+  },
+  {
+   "level": 3,
+   "verse": "两岸猿声啼不住。"
+  },
+  {
+   "level": 4,
+   "verse": "轻舟已过万重山。"
+  },
+  {
+   "level": 5,
+   "verse": "千里江陵一日还。"
+  },
+  {
+   "level": 6,
+   "verse": "轻舟已过万重山。"
+  },
+  {
+   "level": 7,
+   "verse": "千里江陵一日还。"
+  },
+  {
+   "level": 8,
+   "verse": "轻舟已过万重山。"
+  },
+  {
+   "level": 9,
+   "verse": "朝辞白帝彩云间，"
+  },
+  {
+   "level": 10,
+   "verse": "轻舟已过万重山。"
+  }
+ ],
+ "yin_hu_shang_chu_qing_hou_yu": [
+  {
+   "level": 1,
+   "verse": "水光潋滟晴方好，"
+  },
+  {
+   "level": 2,
+   "verse": "山色空蒙雨亦奇。"
+  },
+  {
+   "level": 3,
+   "verse": "欲把西湖比西子，"
+  },
+  {
+   "level": 4,
+   "verse": "淡妆浓抹总相宜。"
+  },
+  {
+   "level": 5,
+   "verse": "水光潋滟晴方好，"
+  },
+  {
+   "level": 6,
+   "verse": "山色空蒙雨亦奇。"
+  },
+  {
+   "level": 7,
+   "verse": "欲把西湖比西子，"
+  },
+  {
+   "level": 8,
+   "verse": "欲把西湖比西子，"
+  },
+  {
+   "level": 9,
+   "verse": "淡妆浓抹总相宜。"
+  }
+ ],
+ "hui_chong_chun_jiang": [
+  {
+   "level": 1,
+   "verse": "竹外桃花三两枝，"
+  },
+  {
+   "level": 2,
+   "verse": "春江水暖鸭先知。"
+  },
+  {
+   "level": 3,
+   "verse": "蒌蒿满地芦芽短，"
+  },
+  {
+   "level": 4,
+   "verse": "正是河豚欲上时。"
+  },
+  {
+   "level": 5,
+   "verse": "正是河豚欲上时。"
+  },
+  {
+   "level": 6,
+   "verse": "春江水暖鸭先知。"
+  },
+  {
+   "level": 7,
+   "verse": "春江水暖鸭先知。"
+  },
+  {
+   "level": 8,
+   "verse": "竹外桃花三两枝，"
+  },
+  {
+   "level": 9,
+   "verse": "春江水暖鸭先知。"
+  },
+  {
+   "level": 10,
+   "verse": "春江水暖鸭先知。"
+  }
+ ],
+ "san_qu_dao_zhong": [
+  {
+   "level": 1,
+   "verse": "梅子黄时日日晴，"
+  },
+  {
+   "level": 2,
+   "verse": "小溪泛尽却山行。"
+  },
+  {
+   "level": 3,
+   "verse": "绿阴不减来时路，"
+  },
+  {
+   "level": 4,
+   "verse": "添得黄鹂四五声。"
+  },
+  {
+   "level": 5,
+   "verse": "小溪泛尽却山行。"
+  },
+  {
+   "level": 6,
+   "verse": "绿阴不减来时路，"
+  },
+  {
+   "level": 7,
+   "verse": "添得黄鹂四五声。"
+  },
+  {
+   "level": 8,
+   "verse": "梅子黄时日日晴，"
+  },
+  {
+   "level": 9,
+   "verse": "添得黄鹂四五声。"
+  }
+ ],
+ "cai_lian_qu": [
+  {
+   "level": 1,
+   "verse": "荷叶罗裙一色裁，"
+  },
+  {
+   "level": 2,
+   "verse": "芙蓉向脸两边开。"
+  },
+  {
+   "level": 3,
+   "verse": "乱入池中看不见，"
+  },
+  {
+   "level": 4,
+   "verse": "闻歌始觉有人来。"
+  },
+  {
+   "level": 5,
+   "verse": "荷叶罗裙一色裁，"
+  },
+  {
+   "level": 6,
+   "verse": "闻歌始觉有人来。"
+  },
+  {
+   "level": 7,
+   "verse": "乱入池中看不见，"
+  },
+  {
+   "level": 8,
+   "verse": "芙蓉向脸两边开。"
+  },
+  {
+   "level": 9,
+   "verse": "闻歌始觉有人来。"
+  },
+  {
+   "level": 10,
+   "verse": "唐·王昌龄"
+  }
+ ],
+ "jue_ju_chi_ri": [
+  {
+   "level": 1,
+   "verse": "迟日江山丽，"
+  },
+  {
+   "level": 2,
+   "verse": "春风花草香。"
+  },
+  {
+   "level": 3,
+   "verse": "泥融飞燕子，"
+  },
+  {
+   "level": 4,
+   "verse": "沙暖睡鸳鸯。"
+  },
+  {
+   "level": 5,
+   "verse": "迟日江山丽，"
+  },
+  {
+   "level": 6,
+   "verse": "泥融飞燕子，"
+  },
+  {
+   "level": 7,
+   "verse": "沙暖睡鸳鸯。"
+  },
+  {
+   "level": 8,
+   "verse": "春风花草香。"
+  },
+  {
+   "level": 9,
+   "verse": "迟日江山丽，"
+  },
+  {
+   "level": 10,
+   "verse": "迟日江山丽，"
+  }
+ ],
+ "yuan_ri": [
+  {
+   "level": 1,
+   "verse": "爆竹声中一岁除，"
+  },
+  {
+   "level": 2,
+   "verse": "春风送暖入屠苏。"
+  },
+  {
+   "level": 3,
+   "verse": "千门万户曈曈日，"
+  },
+  {
+   "level": 4,
+   "verse": "总把新桃换旧符。"
+  },
+  {
+   "level": 5,
+   "verse": "爆竹声中一岁除，"
+  },
+  {
+   "level": 6,
+   "verse": "总把新桃换旧符。"
+  },
+  {
+   "level": 7,
+   "verse": "春风送暖入屠苏。"
+  },
+  {
+   "level": 8,
+   "verse": "爆竹声中一岁除，"
+  },
+  {
+   "level": 9,
+   "verse": "千门万户曈曈日，"
+  },
+  {
+   "level": 10,
+   "verse": "爆竹声中一岁除，"
+  }
+ ],
+ "chu_zhou_xi_jian": [
+  {
+   "level": 1,
+   "verse": "独怜幽草涧边生，"
+  },
+  {
+   "level": 2,
+   "verse": "上有黄鹂深树鸣。"
+  },
+  {
+   "level": 3,
+   "verse": "春潮带雨晚来急，"
+  },
+  {
+   "level": 4,
+   "verse": "野渡无人舟自横。"
+  },
+  {
+   "level": 5,
+   "verse": "独怜幽草涧边生，"
+  },
+  {
+   "level": 6,
+   "verse": "野渡无人舟自横。"
+  },
+  {
+   "level": 7,
+   "verse": "独怜幽草涧边生，"
+  },
+  {
+   "level": 8,
+   "verse": "野渡无人舟自横。"
+  },
+  {
+   "level": 9,
+   "verse": "野渡无人舟自横。"
+  },
+  {
+   "level": 10,
+   "verse": "独怜幽草涧边生，"
+  }
+ ],
+ "yi_jiang_nan": [
+  {
+   "level": 1,
+   "verse": "江南好，"
+  },
+  {
+   "level": 2,
+   "verse": "风景旧曾谙。"
+  },
+  {
+   "level": 3,
+   "verse": "日出江花红胜火，"
+  },
+  {
+   "level": 4,
+   "verse": "春来江水绿如蓝。"
+  },
+  {
+   "level": 5,
+   "verse": "能不忆江南？"
+  },
+  {
+   "level": 6,
+   "verse": "日出江花红胜火，"
+  },
+  {
+   "level": 7,
+   "verse": "能不忆江南？"
+  },
+  {
+   "level": 8,
+   "verse": "风景旧曾谙。"
+  },
+  {
+   "level": 9,
+   "verse": "风景旧曾谙。"
+  },
+  {
+   "level": 10,
+   "verse": "江南好，"
+  }
+ ],
+ "qing_ming": [
+  {
+   "level": 1,
+   "verse": "清明时节雨纷纷，"
+  },
+  {
+   "level": 2,
+   "verse": "路上行人欲断魂。"
+  },
+  {
+   "level": 3,
+   "verse": "借问酒家何处有？"
+  },
+  {
+   "level": 4,
+   "verse": "牧童遥指杏花村。"
+  },
+  {
+   "level": 5,
+   "verse": "牧童遥指杏花村。"
+  },
+  {
+   "level": 6,
+   "verse": "牧童遥指杏花村。"
+  },
+  {
+   "level": 7,
+   "verse": "路上行人欲断魂。"
+  },
+  {
+   "level": 8,
+   "verse": "路上行人欲断魂。"
+  },
+  {
+   "level": 9,
+   "verse": "路上行人欲断魂。"
+  },
+  {
+   "level": 10,
+   "verse": "清明时节雨纷纷，"
+  }
+ ],
+ "jiu_yue_jiu_ri": [
+  {
+   "level": 1,
+   "verse": "独在异乡为异客，"
+  },
+  {
+   "level": 2,
+   "verse": "每逢佳节倍思亲。"
+  },
+  {
+   "level": 3,
+   "verse": "遍插茱萸少一人。"
+  },
+  {
+   "level": 4,
+   "verse": "遍插茱萸少一人。"
+  },
+  {
+   "level": 5,
+   "verse": "每逢佳节倍思亲。"
+  },
+  {
+   "level": 6,
+   "verse": "遍插茱萸少一人。"
+  },
+  {
+   "level": 7,
+   "verse": "遍插茱萸少一人。"
+  },
+  {
+   "level": 8,
+   "verse": "遥知兄弟登高处，"
+  },
+  {
+   "level": 9,
+   "verse": "每逢佳节倍思亲。"
+  },
+  {
+   "level": 10,
+   "verse": "每逢佳节倍思亲。"
+  }
+ ],
+ "da_lin_si_tao_hua": [
+  {
+   "level": 1,
+   "verse": "人间四月芳菲尽，"
+  },
+  {
+   "level": 2,
+   "verse": "山寺桃花始盛开。"
+  },
+  {
+   "level": 3,
+   "verse": "长恨春归无觅处，"
+  },
+  {
+   "level": 4,
+   "verse": "不知转入此中来。"
+  },
+  {
+   "level": 5,
+   "verse": "人间四月芳菲尽，"
+  },
+  {
+   "level": 6,
+   "verse": "山寺桃花始盛开。"
+  },
+  {
+   "level": 7,
+   "verse": "人间四月芳菲尽，"
+  },
+  {
+   "level": 8,
+   "verse": "不知转入此中来。"
+  },
+  {
+   "level": 9,
+   "verse": "长恨春归无觅处，"
+  },
+  {
+   "level": 10,
+   "verse": "不知转入此中来。"
+  }
+ ]
+}
