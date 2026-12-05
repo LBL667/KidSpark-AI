@@ -20,7 +20,8 @@
   .seg button{flex:1;min-width:0;padding:2.4cqw 0;border:0;border-radius:3cqw;background:transparent;color:#5a6280;font-size:3.6cqw;font-weight:700;white-space:nowrap;transition:background .2s,color .2s,box-shadow .2s}
   .seg button[aria-selected="true"]{background:linear-gradient(#3f9bff,#1878f7);color:#fff;box-shadow:0 .6cqw 1.4cqw #1878f766}
   .panels{padding:0 3cqw 4cqw}
-  .panel[data-panel="create"]{padding-bottom:28cqw}
+  .panel[data-panel="create"]{padding-bottom:26cqw}
+  .panel[data-panel="explain"]{padding-bottom:26cqw}
   .panel{display:block;animation:panelIn .24s ease}
   .panel[hidden]{display:none!important}
   @keyframes panelIn{from{opacity:0}to{opacity:1}}
@@ -36,6 +37,8 @@
   /* === AI讲解：故事画面 + 讲解 === */
   .story-stage{position:relative;border-radius:4.5cqw;overflow:hidden;aspect-ratio:4/3;box-shadow:0 1cqw 2.4cqw #8aa1ce40;border:1px solid #fff;background:#dfe9fb}
   .story-frame{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5cqw;color:#fff;text-align:center;padding:6cqw;animation:storyIn .36s ease}
+  .story-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .story-frame .cap{position:absolute;left:0;right:0;bottom:0;padding:4cqw 5cqw 5cqw;font-size:3.7cqw;line-height:1.6;color:#fff;text-align:left;background:linear-gradient(transparent,#000000b8);text-shadow:0 .3cqw .8cqw #00000066}
   .story-frame .emoji{font-size:15cqw;line-height:1;filter:drop-shadow(0 2cqw 3cqw #00000040)}
   .story-frame h3{margin:.5cqw 0 0;font-size:5.4cqw;letter-spacing:.1cqw}
   .story-frame p{margin:0;font-size:3.7cqw;line-height:1.6;max-width:86%;color:#ffffffeb}
@@ -47,16 +50,23 @@
   .dots{display:flex;gap:1.6cqw}
   .dots i{width:2.1cqw;height:2.1cqw;border-radius:50%;background:#c7d7ee;transition:.2s}
   .dots i.on{width:5.5cqw;border-radius:2cqw;background:#1878f7}
-  .play{width:100%;margin-top:3cqw;padding:3.6cqw;border:0;border-radius:100px;background:linear-gradient(#3f9bff,#1878f7);color:#fff;font-size:4.3cqw;font-weight:800;box-shadow:0 .8cqw 2cqw #1878f755}
+  .play{width:100%;margin-top:0;padding:3.6cqw;border:0;border-radius:100px;background:linear-gradient(#3f9bff,#1878f7);color:#fff;font-size:4.3cqw;font-weight:800;box-shadow:0 .8cqw 2cqw #1878f755}
   .play:active{transform:translateY(1px)}
+  /* AI讲解悬浮按钮：与“按住说话”同款悬浮 dock */
+  .play-dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18cqw + env(safe-area-inset-bottom));z-index:40;width:min(88%,430px)}
   .story-hint{margin:2.2cqw 0 0;text-align:center;color:#7b87a6;font-size:3cqw}
+  /* 诗文原文容器（轮播下方） */
+  .poem-text{margin-top:3cqw;background:linear-gradient(168deg,#fffef9,#faf3e4);border:1px solid #fff;border-radius:4.5cqw;padding:4.4cqw 4.6cqw 5cqw;text-align:center;box-shadow:inset 0 .4cqw 1.6cqw #ffffffcc,inset 0 -.3cqw 1cqw #e8dcc055,0 .8cqw 2cqw #8aa1ce26}
+  .poem-text h3{margin:0;font-size:4.4cqw;color:#5a4632;font-weight:800;letter-spacing:.2cqw}
+  .poem-text .meta{margin:.9cqw 0 2.2cqw;font-size:3.2cqw;color:#8a7a5a}
+  .poem-text p{margin:.5cqw 0;font-size:4cqw;line-height:1.9;color:#3d3428;font-family:"Noto Serif SC","STSong","SimSun",serif;letter-spacing:.3cqw}
 
   /* === 诗画创作：题材 + 长按说话 + 生成诗 === */
   .chips{display:flex;flex-wrap:wrap;gap:2cqw;margin-bottom:3cqw}
   .chip{padding:1.9cqw 3.8cqw;border-radius:100px;border:1.5px solid #dbe6fb;background:#fff;color:#3a4b74;font-size:3.5cqw;font-weight:700;transition:.18s}
   .chip[aria-pressed="true"]{border-color:#1878f7;background:#eaf3ff;color:#1878f7;box-shadow:0 .4cqw 1cqw #1878f733}
   .transcript{min-height:20cqw;border:1.5px dashed #cfddf6;border-radius:4cqw;background:#f8fbff;padding:3.4cqw;font-size:3.7cqw;line-height:1.75;color:#54617f;white-space:pre-wrap}
-  .talk-dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14.6cqw + env(safe-area-inset-bottom));z-index:40;width:min(88%,430px);display:flex;flex-direction:column;align-items:center}
+  .talk-dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18cqw + env(safe-area-inset-bottom));z-index:40;width:min(88%,430px);display:flex;flex-direction:column;align-items:center}
   .talk-btn{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:2.6cqw;width:100%;height:14.5cqw;border:0;border-radius:100px;background:linear-gradient(160deg,#4aa0ff,#1878f7);color:#fff;box-shadow:0 1.8cqw 4cqw #1878f770,0 .5cqw 1.2cqw #1878f740;transition:transform .12s}
   .talk-btn:active{transform:scale(.98)}
   .talk-btn .mic{font-size:6.2cqw}
@@ -78,6 +88,9 @@
   .quiz-next{width:100%;margin-top:2.8cqw;padding:3.2cqw;border:0;border-radius:100px;background:linear-gradient(#ffc14d,#ff9d12);color:#fff;font-size:4.1cqw;font-weight:800;box-shadow:0 .8cqw 2cqw #ff9d1255}
   .quiz-next:active{transform:translateY(1px)}
   .q-card{background:#fff;border:1px solid #fff;border-radius:4.5cqw;padding:4cqw;box-shadow:0 .9cqw 2.2cqw #8aa1ce33}
+  /* 对应诗句容器（题目上方） */
+  .q-verse{margin:0 .5cqw 2.2cqw;padding:2.6cqw 4cqw;background:linear-gradient(168deg,#fffdf5,#f7efdc);border:1px solid #f0e6c8;border-radius:3.6cqw;color:#5a4632;font-size:3.9cqw;line-height:1.8;font-family:"Noto Serif SC","STSong","SimSun",serif;letter-spacing:.2cqw;text-align:center;box-shadow:inset 0 .3cqw 1cqw #ffffffcc}
+  .q-verse .v-label{display:block;font-size:2.8cqw;color:#a0906a;font-family:"PingFang SC","Microsoft YaHei",sans-serif;margin-bottom:.6cqw;letter-spacing:.1cqw}
   .q-title{margin:0 0 3cqw;font-size:4.3cqw;font-weight:800;line-height:1.5}
   .option{display:block;width:100%;text-align:left;margin-bottom:2.2cqw;padding:3.2cqw 4cqw;border-radius:3.4cqw;border:1.5px solid #dbe6fb;background:#f8fbff;color:#26324f;font-size:3.8cqw;font-weight:600;transition:.16s}
   .option:active{transform:scale(.99)}
@@ -114,8 +127,9 @@
         <div class="dots" id="dots" aria-label="故事画面"></div>
         <button class="story-arrow" id="next-story" aria-label="下一个画面">›</button>
       </div>
-      <button class="play" id="speak">🔊 AI讲解</button>
-      <p class="story-hint">画面由 AI 生成（占位），可左右切换故事画面</p>
+      <article class="poem-text" id="poem-text" aria-label="诗文原文"></article>
+      <div class="play-dock"><button class="play" id="speak">🔊 AI讲解</button></div>
+      <p class="story-hint">画面来自古诗场景图库，点击下方按钮听完整讲解稿</p>
     </section>
 
     <!-- 诗画创作 -->
@@ -139,6 +153,7 @@
         <span class="quiz-badge" id="quiz-progress">第 1 关</span>
         <span class="quiz-score" id="quiz-score">得分 0</span>
       </div>
+      <div class="q-verse" id="q-verse" hidden></div>
       <div class="q-card">
         <h3 class="q-title" id="q-title"></h3>
         <div class="options" id="options"></div>
@@ -175,76 +190,68 @@
   const initialView=new URLSearchParams(location.search).get('view');
   if(initialView&&['explain','create','quiz'].includes(initialView))showView(initialView);
 
-  /* ==== 诗歌库：讲解画面 + 闯关题目 ==== */
-  const poems=[
-    {title:'静夜思',author:'唐·李白',stories:[
-      {emoji:'🌙',title:'床前明月光',caption:'夜里，月光洒在床前，好像地上铺了一层白霜。',grad:'linear-gradient(160deg,#2b3a67,#5a7fc9)'},
-      {emoji:'🌕',title:'举头望明月',caption:'诗人抬起头，望着天上又圆又亮的明月。',grad:'linear-gradient(160deg,#3a2b67,#8a74cf)'},
-      {emoji:'🏠',title:'低头思故乡',caption:'低下头，想起了远方的家乡和亲人。',grad:'linear-gradient(160deg,#4a3f2b,#cfae75)'}
-    ],quiz:[
-      {q:'《静夜思》中，诗人抬头看到了什么？',opts:[{t:'天上的太阳',ok:false},{t:'天上的明月',ok:true},{t:'远方的山',ok:false}]},
-      {q:'“疑是地上霜”中的“霜”其实指的是什么？',opts:[{t:'真的白霜',ok:false},{t:'像霜一样的月光',ok:true},{t:'冬天的雪',ok:false}]},
-      {q:'这首诗表达了诗人怎样的心情？',opts:[{t:'开心地玩耍',ok:false},{t:'思念家乡',ok:true},{t:'非常生气',ok:false}]}
-    ]},
-    {title:'咏鹅',author:'唐·骆宾王',stories:[
-      {emoji:'🦢',title:'鹅，鹅，鹅',caption:'一只大白鹅弯着脖子，朝着天空唱歌。',grad:'linear-gradient(160deg,#2b6a8f,#7fd0c9)'},
-      {emoji:'🌊',title:'白毛浮绿水',caption:'雪白的羽毛浮在碧绿的水面上。',grad:'linear-gradient(160deg,#1f5f6b,#59b8a8)'},
-      {emoji:'🦶',title:'红掌拨清波',caption:'红红的脚掌，划动清清的水波。',grad:'linear-gradient(160deg,#8f4a2b,#c98a5a)'}
-    ],quiz:[
-      {q:'《咏鹅》中，白毛浮在什么上面？',opts:[{t:'碧绿的水',ok:true},{t:'蓝天',ok:false},{t:'草地',ok:false}]},
-      {q:'“红掌拨清波”写的是鹅的什么动作？',opts:[{t:'用脚掌划水',ok:true},{t:'张开翅膀',ok:false},{t:'低头吃草',ok:false}]},
-      {q:'这首诗开头连说了三个什么字？',opts:[{t:'鹅，鹅，鹅',ok:true},{t:'水，水，水',ok:false},{t:'天，天，天',ok:false}]}
-    ]},
-    {title:'悯农',author:'唐·李绅',stories:[
-      {emoji:'☀️',title:'锄禾日当午',caption:'中午太阳最晒的时候，农民还在田里锄草。',grad:'linear-gradient(160deg,#8f6a2b,#c9a55a)'},
-      {emoji:'💧',title:'汗滴禾下土',caption:'豆大的汗珠一滴一滴，落进禾苗下的泥土。',grad:'linear-gradient(160deg,#6b5a2b,#a98a4a)'},
-      {emoji:'🍚',title:'粒粒皆辛苦',caption:'每一粒米饭都来得辛苦，要好好珍惜。',grad:'linear-gradient(160deg,#7a3a2b,#c97a5a)'}
-    ],quiz:[
-      {q:'“锄禾日当午”的“日当午”是什么时候？',opts:[{t:'中午',ok:true},{t:'早上',ok:false},{t:'晚上',ok:false}]},
-      {q:'农民伯伯的汗滴到了哪里？',opts:[{t:'禾苗下的土里',ok:true},{t:'小河里',ok:false},{t:'桌子上',ok:false}]},
-      {q:'这首诗想告诉我们什么？',opts:[{t:'要珍惜粮食',ok:true},{t:'要多睡午觉',ok:false},{t:'要少喝水',ok:false}]}
-    ]}
-  ];
+  /* ==== 诗歌库：来自后端 /poetry/plan（按年级 45 首题库 + 场景图 + 朗读稿） ==== */
+  const apiLive=()=>window.KidSparkAPI&&window.KidSparkAPI.config&&window.KidSparkAPI.config.USE_MOCK===false;
+  const API_ORIGIN=(window.KidSparkAPI&&window.KidSparkAPI.config.API_BASE||'').replace(/\/api\/v1\/?$/,'');
+  const absUrl=u=>{if(!u)return '';return /^https?:/.test(u)?u:API_ORIGIN+u;};
+  const savedGrade=()=>{try{return localStorage.getItem('kidspark:grade')||''}catch(e){return ''}};
+  let poems=[];   // {poemId,title,displayTitle,author,dynasty,grade,lines,sceneImages[],narrationLines[],script}
   let poemIdx=0;
-  const currentPoem=()=>poems[poemIdx];
+  const currentPoem=()=>poems[poemIdx]||null;
+  async function loadPlan(){
+    if(!apiLive()){toast('后端未连接，稍后自动重试');setTimeout(loadPlan,3000);return;}
+    try{
+      const res=await window.KidSparkAPI.getPoetryPlan(savedGrade()||undefined);
+      if(res&&res.code===0&&res.data&&res.data.poems&&res.data.poems.length){
+        poems=res.data.poems;renderAll();
+      }else toast('诗单加载失败：'+((res&&res.message)||''));
+    }catch(e){toast('诗单加载失败，请确认后端已启动');}
+  }
 
-  /* ==== AI讲解：故事画面切换 + 讲解 ==== */
-  let sIndex=0;
+  /* ==== AI讲解：后端场景图轮播 + 完整朗读稿（narrations.json）播放 ==== */
+  let sIndex=0,speaking=false,paused=false;
   const stage=document.getElementById('story-stage');
   const dotsEl=document.getElementById('dots');
+  const speakBtn=document.getElementById('speak');
   function renderStory(){
-    const data=currentPoem().stories;
-    const st=data[sIndex];
-    const el=document.createElement('div');
-    el.className='story-frame';
-    el.style.background=st.grad;
-    el.innerHTML='<span class="tag">画面 '+(sIndex+1)+'/'+data.length+' · 待AI生成</span>'+
-      '<span class="emoji" aria-hidden="true">'+st.emoji+'</span>'+
-      '<h3>'+st.title+'</h3><p>'+st.caption+'</p>';
-    stage.replaceChildren(el);
-    dotsEl.innerHTML=data.map((_,i)=>'<i class="'+(i===sIndex?'on':'')+'" aria-hidden="true"></i>').join('');
+    const p=currentPoem();if(!p)return;
+    const imgs=(p.sceneImages||[]).map(absUrl);
+    const img=imgs[sIndex]||imgs[0]||'';
+    const cap=(p.narrationLines||[])[sIndex]||'';
+    const total=imgs.length||1;
+    stage.innerHTML='<div class="story-frame">'+(img?'<img src="'+img+'" alt="'+p.title+'场景图">':'<span class="emoji">📖</span>')+
+      '<span class="tag">画面 '+(sIndex+1)+'/'+total+'</span>'+
+      (cap?'<div class="cap">'+cap+'</div>':'')+'</div>';
+    dotsEl.innerHTML=Array.from({length:total},(_,i)=>'<i class="'+(i===sIndex?'on':'')+'" aria-hidden="true"></i>').join('');
   }
-  document.getElementById('prev-story').addEventListener('click',()=>{const n=currentPoem().stories.length;sIndex=(sIndex-1+n)%n;renderStory();});
-  document.getElementById('next-story').addEventListener('click',()=>{const n=currentPoem().stories.length;sIndex=(sIndex+1)%n;renderStory();});
+  function updateSpeakBtn(){speakBtn.textContent=speaking?(paused?'▶ 继续讲解':'⏸ 暂停讲解'):'🔊 AI讲解';}
   function speak(){
+    const p=currentPoem();if(!p)return;
     if(!('speechSynthesis' in window)){toast('当前浏览器暂不支持语音播放');return;}
-    speechSynthesis.cancel();
-    const st=currentPoem().stories[sIndex];
-    const u=new SpeechSynthesisUtterance(st.title+'。'+st.caption);
-    u.lang='zh-CN';u.rate=.9;speechSynthesis.speak(u);
-    toast('AI 正在讲解…');
+    if(speaking&&!paused){speechSynthesis.pause();paused=true;updateSpeakBtn();return;}
+    if(speaking&&paused){speechSynthesis.resume();paused=false;updateSpeakBtn();return;}
+    // 讲解稿 = 后端预生成的完整朗读稿（而非轮播图上的短句）
+    const script=p.script||(p.narrationLines||[]).join('')||(p.lines||[]).join('');
+    if(!script){toast('这首诗的讲解稿还没有准备好');return;}
+    const u=new SpeechSynthesisUtterance(script);
+    u.lang='zh-CN';u.rate=.92;
+    u.onend=u.onerror=()=>{speaking=false;paused=false;updateSpeakBtn();};
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+    speaking=true;paused=false;updateSpeakBtn();
+    toast('AI 正在讲解《'+(p.displayTitle||p.title)+'》…');
   }
-  document.getElementById('speak').addEventListener('click',speak);
-  renderStory();
+  speakBtn.addEventListener('click',speak);
+  document.getElementById('prev-story').addEventListener('click',()=>{const p=currentPoem();const n=(p&&p.sceneImages||[]).length||1;sIndex=(sIndex-1+n)%n;renderStory();});
+  document.getElementById('next-story').addEventListener('click',()=>{const p=currentPoem();const n=(p&&p.sceneImages||[]).length||1;sIndex=(sIndex+1)%n;renderStory();});
 
-  /* ==== 诗画创作：选体裁 + 长按说话 → 生成诗 ==== */
+  /* ==== 诗画创作：选体裁 + 真实语音识别（按住说话）→ 调后端 AI 写诗 ==== */
   const themes=[
-    {key:'童谣',story:'在春天的花园里看见了蝴蝶',grad:'linear-gradient(135deg,#fff1b8,#ffd166)',poem:['小蝴蝶，飞呀飞，','花园里面找朋友。','故事讲给它听呀，','它点点头不想走。']},
-    {key:'五言绝句',story:'在春天的花园里看见了蝴蝶',grad:'linear-gradient(135deg,#ffd9ea,#ffb3d4)',poem:['春风轻轻吹，','花园蝴蝶飞。','小小一首诗，','藏在花丛里。']},
-    {key:'七言绝句',story:'在院子里数着亮亮的星星',grad:'linear-gradient(135deg,#4a5f9e,#2b3a67)',poem:['夜空闪闪挂星星，','月亮弯弯像小船。','小小故事说给你，','写成诗句伴我眠。']},
-    {key:'五言律诗',story:'在树林里捡到了金色的落叶',grad:'linear-gradient(135deg,#ffeecb,#ffd98a)',poem:['秋风吹叶黄，','一叶似小船。','飘过小溪水，','载梦到远方。','林间拾落叶，','夹进诗篇里。','今日小故事，','轻轻念给你。']},
-    {key:'七言律诗',story:'在窗边看见了飘落的雪花',grad:'linear-gradient(135deg,#dcecff,#b7d9ff)',poem:['冬天雪花轻轻飘，','落在窗台亮晶晶。','伸手接住一朵云，','化成水珠亮莹莹。','炉边听段小故事，','故事里面暖烘烘。','我把今天小故事，','写成诗句暖冬中。']},
-    {key:'词·如梦令',story:'在小河边听见了青蛙唱歌',grad:'linear-gradient(135deg,#d6f7e4,#a8ecc4)',poem:['溪边青蛙开会，','呱呱唱成一队。','我看得入迷，','忘了回家吃饭。','咕嘎，咕嘎，','惊起水花一片。']}
+    {key:'童谣',grad:'linear-gradient(135deg,#fff1b8,#ffd166)'},
+    {key:'五言绝句',grad:'linear-gradient(135deg,#ffd9ea,#ffb3d4)'},
+    {key:'七言绝句',grad:'linear-gradient(135deg,#4a5f9e,#2b3a67)'},
+    {key:'五言律诗',grad:'linear-gradient(135deg,#ffeecb,#ffd98a)'},
+    {key:'七言律诗',grad:'linear-gradient(135deg,#dcecff,#b7d9ff)'},
+    {key:'词·如梦令',grad:'linear-gradient(135deg,#d6f7e4,#a8ecc4)'}
   ];
   let currentTheme=themes[0];
   const themesEl=document.getElementById('themes');
@@ -263,101 +270,186 @@
   const poemCard=document.getElementById('poem-card');
   const talkBtn=document.getElementById('talk');
   const talkLabel=talkBtn.querySelector('.talk-label');
-  let holding=false;
+  let holding=false,asrFinal='',asrInterim='';
+  const TRANSCRIPT_HINT='按住下方按钮，说出你今天的故事，我来把它写成诗～';
+
+  // Web Speech API 语音识别（BACKEND_DEV_DOC.md：ASR 在前端完成，后端只收文本）
+  const SRClass=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+  const recog=SRClass?new SRClass():null;
+  if(recog){
+    recog.lang='zh-CN';recog.continuous=true;recog.interimResults=true;
+    recog.onresult=e=>{
+      asrFinal='';asrInterim='';
+      for(let i=0;i<e.results.length;i++){
+        const r=e.results[i];
+        if(r.isFinal)asrFinal+=r[0].transcript;else asrInterim+=r[0].transcript;
+      }
+      transcriptEl.textContent=(asrFinal+asrInterim)||'正在聆听…';
+    };
+    recog.onerror=e=>{
+      if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('请允许使用麦克风后再试');
+      else if(e.error!=='aborted'&&e.error!=='no-speech')toast('识别出错，请再试一次');
+    };
+  }
 
   function startTalk(){
-    if(holding)return;
-    holding=true;
-    talkBtn.classList.add('is-live');
-    talkLabel.textContent='松开结束';
-    transcriptEl.textContent='正在聆听你讲今天的故事…';
+    if(holding)return;holding=true;
+    talkBtn.classList.add('is-live');talkLabel.textContent='松开结束';
+    asrFinal='';asrInterim='';
+    transcriptEl.textContent='正在聆听你讲今天的故事…（请开始说话）';
+    if(!recog){toast('当前浏览器不支持语音识别，建议用 Chrome / Edge');endTalk();return;}
+    try{recog.start();}catch(e){/* 已在运行 */}
   }
   function endTalk(){
-    if(!holding)return;
-    holding=false;
-    talkBtn.classList.remove('is-live');
-    talkLabel.textContent='按住说话';
-    const t=currentTheme;
-    const transcript='今天我'+t.story+'。';
-    transcriptEl.textContent='我听到：'+transcript;
-    generatePoem(t,transcript);
+    if(!holding)return;holding=false;
+    talkBtn.classList.remove('is-live');talkLabel.textContent='按住说话';
+    if(recog){try{recog.stop();}catch(e){}}
+    // 略等最终识别结果落地
+    setTimeout(()=>{
+      const text=(asrFinal||asrInterim||'').trim();
+      if(!text){
+        transcriptEl.textContent=TRANSCRIPT_HINT;
+        toast('没听到你说话，按住按钮再说一次吧');  // 未说话不再自动生成
+        return;
+      }
+      transcriptEl.textContent=text;  // 转写文本留在框内（文档 5.3）
+      generatePoem(text);
+    },380);
   }
   talkBtn.addEventListener('pointerdown',e=>{e.preventDefault();startTalk();});
   window.addEventListener('pointerup',()=>endTalk());
   window.addEventListener('pointercancel',()=>endTalk());
 
-  function generatePoem(t,transcript){
+  async function generatePoem(text){
+    if(!apiLive()){toast('后端未连接，暂时无法写诗');return;}
     poemCard.hidden=false;
-    poemCard.style.background=t.grad;
-    poemCard.innerHTML='<span class="poem-eyebrow">✒️ AI 为你写的小诗 · '+t.key+'</span>'+
-      '<div class="poem-sheet"><h3>'+transcript.replace(/^今天我/,'').replace(/。$/,'')+'</h3>'+
-      '<div class="poem-divider" aria-hidden="true">❝ ❞</div>'+
-      '<div class="poem-body">'+t.poem.map(l=>'<p>'+l+'</p>').join('')+'</div></div>';
-    toast('小诗生成好啦！');
-    if(window.KidSparkAPI&&window.KidSparkAPI.config&&window.KidSparkAPI.config.USE_MOCK===false){
-      try{window.KidSparkAPI.createPoetry(t.story).catch(()=>{});}catch(e){}
-    }
+    poemCard.style.background=currentTheme.grad;
+    poemCard.innerHTML='<span class="poem-eyebrow">✒️ AI 正在为你写诗 · '+currentTheme.key+'</span>'+
+      '<div class="poem-sheet"><h3>构思中，请稍等…</h3></div>';
+    try{
+      const res=await window.KidSparkAPI.createPoetry({grade:savedGrade()||undefined,genre:currentTheme.key,text});
+      if(res.code!==0){poemCard.hidden=true;toast(res.message||'写诗失败，请再试一次');return;}
+      const d=res.data;
+      poemCard.innerHTML='<span class="poem-eyebrow">✒️ AI 为你写的小诗 · '+currentTheme.key+'</span>'+
+        '<div class="poem-sheet"><h3>'+(d.title||'我的小诗')+'</h3>'+
+        '<div class="poem-divider" aria-hidden="true">❝ ❞</div>'+
+        '<div class="poem-body">'+(d.lines||[]).map(l=>'<p>'+String(l).replace(/</g,'&lt;')+'</p>').join('')+'</div></div>';
+      toast('小诗生成好啦！');
+    }catch(e){poemCard.hidden=true;toast('写诗失败，请稍后再试');}
   }
 
-  /* ==== 出题闯关：随当前诗歌出题 ==== */
-  let qi=0,score=0;
+  /* ==== 出题闯关：后端 quiz_bank.json 题库（每首 10 关，判题收口在后端） ==== */
+  let qi=0,score=0,quizData=null;
   const qTitle=document.getElementById('q-title'),optionsEl=document.getElementById('options'),
         feedbackEl=document.getElementById('q-feedback'),nextBtn=document.getElementById('next-q'),
         progressEl=document.getElementById('quiz-progress'),scoreEl=document.getElementById('quiz-score'),
         poemChipEl=document.getElementById('poem-chip'),quizPoemEl=document.getElementById('quiz-poem'),
         nextPoemBtn=document.getElementById('next-poem'),quizNextPoemBtn=document.getElementById('quiz-next-poem');
+  function poemLabel(p){return '📖 '+(p.displayTitle||p.title)+' · '+p.dynasty+'·'+p.author;}
+  async function loadQuiz(){
+    const p=currentPoem();
+    if(!p||!apiLive()){if(p){qTitle.textContent='后端未连接，无法加载题库';}return;}
+    quizData=null;qi=0;
+    try{
+      const res=await window.KidSparkAPI.getPoetryQuiz(p.poemId);
+      if(res&&res.code===0&&res.data&&res.data.levels&&res.data.levels.length){
+        quizData=res.data.levels;renderQuiz();
+      }else{qTitle.textContent='题库加载失败';}
+    }catch(e){qTitle.textContent='题库加载失败，请确认后端已启动';}
+  }
   function renderQuiz(){
-    const data=currentPoem().quiz,q=data[qi];
-    qTitle.textContent=q.q;
+    const p=currentPoem();if(!p)return;
+    quizPoemEl.textContent=poemLabel(p);
+    if(!quizData||!quizData.length){qTitle.textContent='题库加载中…';optionsEl.innerHTML='';feedbackEl.textContent='';nextBtn.hidden=true;return;}
+    const q=quizData[qi];
+    progressEl.textContent='第 '+(qi+1)+' 关 / 共 '+quizData.length+' 关';
+    scoreEl.textContent='得分 '+score;
+    qTitle.textContent=q.question;
+    // 该题对应的诗句（后端题库数据附带）
+    const verseEl=document.getElementById('q-verse');
+    if(q.verse){
+      verseEl.hidden=false;
+      verseEl.innerHTML='<span class="v-label">📖 对应诗句</span>'+q.verse;
+    }else verseEl.hidden=true;
     feedbackEl.textContent='';
     optionsEl.dataset.done='';
     optionsEl.innerHTML='';
     nextBtn.hidden=true;
-    progressEl.textContent='第 '+(qi+1)+' 关 / 共 '+data.length+' 关';
-    scoreEl.textContent='得分 '+score;
-    q.opts.forEach((o)=>{
+    (q.options||[]).forEach(o=>{
       const b=document.createElement('button');
-      b.className='option';b.type='button';b.textContent=o.t;
-      b.addEventListener('click',()=>answer(b,o));
+      b.className='option';b.type='button';b.dataset.choice=o.id;
+      b.textContent=o.label;
+      b.addEventListener('click',()=>answer(b,o.id));
       optionsEl.appendChild(b);
     });
   }
-  function answer(btn,o){
+  async function answer(btn,choiceId){
     if(optionsEl.dataset.done)return;
     optionsEl.dataset.done='1';
-    const data=currentPoem().quiz;
-    [...optionsEl.children].forEach((b,idx)=>{
-      b.disabled=true;
-      if(data[qi].opts[idx].ok)b.classList.add('correct');
-    });
-    if(o.ok){score+=10;feedbackEl.textContent='答对啦！真棒～';}
-    else{btn.classList.add('wrong');feedbackEl.textContent='再想一想～正确答案是：'+data[qi].opts.find(x=>x.ok).t;}
-    scoreEl.textContent='得分 '+score;
-    if(qi<data.length-1){nextBtn.hidden=false;}
-    else{feedbackEl.textContent+=' 全部闯关完成！';}
+    [...optionsEl.children].forEach(b=>b.disabled=true);
+    const p=currentPoem();
+    try{
+      const res=await window.KidSparkAPI.submitPoetryQuiz({
+        poemId:p.poemId,level:quizData[qi].level,choice:choiceId});
+      if(res.code===0&&res.data){
+        const d=res.data;
+        [...optionsEl.children].forEach(b=>{if(b.dataset.choice===d.correctOption)b.classList.add('correct');});
+        if(!d.isCorrect)btn.classList.add('wrong');
+        score+=d.pointsAwarded||0;
+        scoreEl.textContent='得分 '+score;
+        feedbackEl.textContent=(d.isCorrect?'答对啦！+5 分 ':'再想一想～正确答案是 '+d.correctOption+'。')+d.feedback;
+        if(qi<quizData.length-1){nextBtn.hidden=false;}
+        else{feedbackEl.textContent+=' 全部 '+quizData.length+' 关闯关完成，太厉害啦！';}
+      }else{
+        feedbackEl.textContent=(res&&res.message)||'判题失败，请稍后再试';
+        optionsEl.dataset.done='';
+      }
+    }catch(e){feedbackEl.textContent='判题失败，请稍后再试';optionsEl.dataset.done='';}
   }
-  nextBtn.addEventListener('click',()=>{const data=currentPoem().quiz;if(qi<data.length-1){qi++;renderQuiz();}});
+  nextBtn.addEventListener('click',()=>{if(quizData&&qi<quizData.length-1){qi++;renderQuiz();}});
 
   /* ==== 下一首诗：讲解与闯关共用 ==== */
   function renderPoemMeta(){
-    const p=currentPoem();
-    poemChipEl.textContent='📖 '+p.title+' · '+p.author;
-    quizPoemEl.textContent='📖 '+p.title+' · '+p.author;
-    const nxt=poems[(poemIdx+1)%poems.length].title;
-    nextPoemBtn.textContent='下一首诗：'+nxt+' →';
-    quizNextPoemBtn.textContent='下一首诗：'+nxt+' →';
+    const p=currentPoem();if(!p)return;
+    poemChipEl.textContent=poemLabel(p);
+    // 诗文原文容器（题目 + 作者 + 全文）
+    const textEl=document.getElementById('poem-text');
+    if(textEl){
+      textEl.innerHTML='<h3>'+((p.displayTitle||p.title).replace(/</g,'&lt;'))+'</h3>'
+        +'<div class="meta">'+(p.dynasty||'')+' · '+(p.author||'')+'</div>'
+        +(p.lines||[]).map(l=>'<p>'+String(l).replace(/</g,'&lt;')+'</p>').join('');
+    }
+    const nxt=poems[(poemIdx+1)%poems.length];
+    const label='下一首诗：'+(nxt.displayTitle||nxt.title)+' →';
+    nextPoemBtn.textContent=label;
+    quizNextPoemBtn.textContent=label;
+  }
+  function renderAll(){
+    renderPoemMeta();sIndex=0;renderStory();
+    if(!quizData||!quizData.length||quizData._poemId!==currentPoem().poemId){
+      qi=0;
+      if(quizData)quizData._poemId=currentPoem().poemId;
+      loadQuiz();
+    }
   }
   function switchPoem(){
+    if(!poems.length)return;
     poemIdx=(poemIdx+1)%poems.length;
-    sIndex=0;qi=0;score=0;
-    renderPoemMeta();renderStory();renderQuiz();
-    toast('换一首：'+currentPoem().title);
+    sIndex=0;qi=0;quizData=null;
+    stopSpeak();
+    renderPoemMeta();renderStory();loadQuiz();
+    toast('换一首：'+(currentPoem().displayTitle||currentPoem().title));
+  }
+  function stopSpeak(){
     if('speechSynthesis' in window)speechSynthesis.cancel();
+    speaking=false;paused=false;updateSpeakBtn();
   }
   nextPoemBtn.addEventListener('click',switchPoem);
   quizNextPoemBtn.addEventListener('click',switchPoem);
-  renderPoemMeta();
-  renderQuiz();
+  // 切走“声图并茂”时停止朗读
+  segBtns.forEach(b=>b.addEventListener('click',()=>{if(b.dataset.view!=='explain')stopSpeak();}));
+  renderQuiz();renderPoemMeta();
+  loadPlan();
 })();
 </script>
 </body>
