@@ -27,7 +27,10 @@
       generate: '/news/generate'                    // POST   生成今日新闻
     },
     poetry: {
-      current: '/poetry/current',                  // GET    当前古诗
+      plan: '/poetry/plan',                        // GET    按年级诗单 + 场景图 + 解说 + 朗读稿
+      narration: '/poetry/{poemId}/narration',     // GET    单首完整朗读稿
+      quiz: '/poetry/{poemId}/quiz',               // GET    该诗 10 关题目（不含答案）
+      current: '/poetry/current',                  // GET    当前古诗（旧契约兼容）
       tts: '/poetry/tts',                          // POST   语音合成
       create: '/poetry/create',                    // POST   灵感创作小诗
       quizSubmit: '/poetry/quiz/submit'            // POST   答题判题
@@ -36,11 +39,15 @@
       problem: '/math/problems/current',           // GET    当前例题
       upload: '/math/upload',                      // POST   上传题目图片
       chat: '/math/chat',                          // POST   数学对话
-      hint: '/math/hint',                          // POST   解题提示
+      idea: '/math/idea',                          // POST   换个思路
+      hint: '/math/hint',                          // POST   解题提示（旧契约）
       reset: '/math/sessions/reset'                // POST   重置会话
     },
     abc: {
-      words: '/abc/words',                         // GET    单词列表
+      scenes: '/abc/scenes',                       // GET    分年级情景列表
+      dialogueStart: '/abc/dialogue/start',        // POST   开始对话
+      dialogueReply: '/abc/dialogue/reply',        // POST   用户回答判定
+      words: '/abc/words',                         // GET    单词列表（旧契约）
       wordAudio: '/abc/words/{wordId}/audio',      // GET    单词发音
       progress: '/abc/progress'                    // POST   学习进度上报
     },
@@ -59,7 +66,7 @@
   // ===== mock 数据（演示用；完整基准数据见 backend/mock.json）=====
   var MOCK = {
     newsFeed: {
-      categories: ['推荐', '航天', '自然', '科技', '体育'],
+      categories: ['推荐', '科技', '自然', '艺术', '体育'],
       stories: [
         { storyId: 'rocket', title: '我国新一代火箭成功发射！', tags: ['航天', '科技'] },
         { storyId: 'panda', title: '大熊猫有了新家——更多森林被保护', tags: ['自然'] },
@@ -110,10 +117,32 @@
     return url;
   }
 
+  // 演示模式单用户身份：首次访问生成 UUID 存 localStorage（BACKEND_DEV_DOC.md 一、总体架构）
+  function getClientId() {
+    try {
+      var v = localStorage.getItem('kidspark:clientId');
+      if (!v) {
+        v = 'c-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        localStorage.setItem('kidspark:clientId', v);
+      }
+      return v;
+    } catch (e) { return 'demo-user'; }
+  }
+
+  function currentGrade() {
+    try { return localStorage.getItem('kidspark:grade') || ''; } catch (e) { return ''; }
+  }
+
   function request(method, path, options) {
     options = options || {};
     var url = buildUrl(path, options.params);
+    // GET 请求加时间戳，避免浏览器启发式缓存导致生成后拿不到新数据
+    if (method === 'GET') url += (url.indexOf('?') === -1 ? '?' : '&') + '_t=' + Date.now();
     var init = { method: method, headers: { 'Accept': 'application/json' } };
+    init.headers['X-Client-Id'] = getClientId();
+    var grade = currentGrade();
+    // HTTP 头只允许单字节字符：中文年级需百分号编码，后端解码
+    if (grade) init.headers['X-Child-Grade'] = encodeURIComponent(grade);
     if (options.body !== undefined) {
       if (options.body instanceof FormData) {
         init.body = options.body; // 交浏览器自动设置 multipart 边界
@@ -153,8 +182,31 @@
       if (USE_MOCK) return mock({ ok: true });
       return request('POST', ENDPOINTS.news.generate, { body: body });
     },
+    // 异步生成任务：提交 -> 轮询（BACKEND_DEV_DOC.md 4.1）
+    generateNewsTask: function (body) {
+      if (USE_MOCK) return mock({ taskId: 'mock-task', cached: false });
+      return request('POST', ENDPOINTS.news.generate, { body: body });
+    },
+    pollNewsTask: function (taskId) {
+      if (USE_MOCK) {
+        return mock({ taskId: taskId, status: 'done', step: 'pack', progress: 100, cached: false });
+      }
+      return request('GET', ENDPOINTS.news.generate + '/' + encodeURIComponent(taskId));
+    },
 
     // ---- 诗意园 ----
+    getPoetryPlan: function (params) {
+      if (USE_MOCK) return mock({ grade: '三年级', poems: [] });
+      return request('GET', ENDPOINTS.poetry.plan, { params: params });
+    },
+    getPoetryNarration: function (poemId) {
+      if (USE_MOCK) return mock({ poemId: poemId, scenes: [], script: '' });
+      return request('GET', ENDPOINTS.poetry.narration.replace('{poemId}', encodeURIComponent(poemId)));
+    },
+    getPoetryQuiz: function (poemId) {
+      if (USE_MOCK) return mock({ poemId: poemId, levels: [] });
+      return request('GET', ENDPOINTS.poetry.quiz.replace('{poemId}', encodeURIComponent(poemId)));
+    },
     getPoetryCurrent: function (params) {
       if (USE_MOCK) return mock(MOCK.poetryCurrent);
       return request('GET', ENDPOINTS.poetry.current, { params: params });
@@ -163,13 +215,15 @@
       if (USE_MOCK) return mock({ audioUrl: null, fallback: 'speechSynthesis' });
       return request('POST', ENDPOINTS.poetry.tts, { body: { text: text } });
     },
-    createPoetry: function (idea) {
-      if (USE_MOCK) return mock({ idea: idea, content: idea + '，\n轻轻藏进春风里。' });
-      return request('POST', ENDPOINTS.poetry.create, { body: { idea: idea } });
+    // BACKEND_DEV_DOC.md 5.3：{grade, genre, text}
+    createPoetry: function (body) {
+      if (typeof body === 'string') body = { text: body };
+      if (USE_MOCK) return mock({ title: '我的小诗', lines: ['（演示模式）', body.text || ''], genre: body.genre || '童谣' });
+      return request('POST', ENDPOINTS.poetry.create, { body: body });
     },
-    submitPoetryQuiz: function (answer) {
-      if (USE_MOCK) return mock({ correct: answer === 'right', feedback: answer === 'right' ? '答对啦！' : '再想一想' });
-      return request('POST', ENDPOINTS.poetry.quizSubmit, { body: { answer: answer } });
+    submitPoetryQuiz: function (body) {
+      if (USE_MOCK) return mock({ isCorrect: true, feedback: '答对啦！', pointsAwarded: 5 });
+      return request('POST', ENDPOINTS.poetry.quizSubmit, { body: body });
     },
 
     // ---- 小数岛 ----
@@ -177,25 +231,45 @@
       if (USE_MOCK) return mock(MOCK.mathProblem);
       return request('GET', ENDPOINTS.math.problem, { params: params });
     },
-    uploadMathImage: function (file) {
-      if (USE_MOCK) return mock({ fileId: 'mock-file', url: URL.createObjectURL(file) });
+    uploadMathImage: function (file, sessionId) {
+      if (USE_MOCK) return mock({ fileId: 'mock-file', imageId: 'mock-file', imageUrl: URL.createObjectURL(file), sessionId: sessionId || 'mock-session' });
       var fd = new FormData(); fd.append('file', file);
+      if (sessionId) fd.append('sessionId', sessionId);
       return request('POST', ENDPOINTS.math.upload, { body: fd });
     },
     mathChat: function (body) {
-      if (USE_MOCK) return mock({ reply: '这是前端演示，暂未接入 AI 数学对话。' });
+      if (USE_MOCK) return mock({ sessionId: body.sessionId, reply: '（演示模式）我们一起想一想～' });
       return request('POST', ENDPOINTS.math.chat, { body: body });
+    },
+    // BACKEND_DEV_DOC.md 六：换个思路（对最近一条 AI 回复换角度重新生成）
+    mathIdea: function (sessionId) {
+      if (USE_MOCK) return mock({ sessionId: sessionId, reply: '（演示模式）我们换一种数法：两个两个地数～' });
+      return request('POST', ENDPOINTS.math.idea, { body: { sessionId: sessionId } });
     },
     mathHint: function (body) {
       if (USE_MOCK) return mock({ hint: '也可以从左到右一个一个数：1、2、3、4、5。' });
       return request('POST', ENDPOINTS.math.hint, { body: body });
     },
-    resetMathSession: function (mode) {
-      if (USE_MOCK) return mock({ sessionId: 'demo-session', mode: mode });
-      return request('POST', ENDPOINTS.math.reset, { body: { mode: mode } });
+    resetMathSession: function (body) {
+      if (typeof body === 'string') body = { mode: body };
+      body = body || {};
+      if (USE_MOCK) return mock({ sessionId: 'demo-session', problem: null });
+      return request('POST', ENDPOINTS.math.reset, { body: body });
     },
 
     // ---- Wonder ABC ----
+    getAbcScenes: function (params) {
+      if (USE_MOCK) return mock({ grade: '三年级', scenes: [] });
+      return request('GET', ENDPOINTS.abc.scenes, { params: params });
+    },
+    abcDialogueStart: function (body) {
+      if (USE_MOCK) return mock({ sessionId: 'mock-abc', step: 0, total: 2, en: 'Hello!', aiZh: '你好！', tip: '' });
+      return request('POST', ENDPOINTS.abc.dialogueStart, { body: body });
+    },
+    abcDialogueReply: function (body) {
+      if (USE_MOCK) return mock({ verdict: 'correct', feedbackZh: '听起来很棒！', stars: 10, finished: false });
+      return request('POST', ENDPOINTS.abc.dialogueReply, { body: body });
+    },
     getAbcWords: function (params) {
       if (USE_MOCK) return mock(MOCK.abcWords);
       return request('GET', ENDPOINTS.abc.words, { params: params });
