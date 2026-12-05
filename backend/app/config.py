@@ -1,0 +1,48 @@
+# -*- coding: utf-8 -*-
+"""全局配置：pydantic-settings 读取 backend/.env。"""
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BASE_DIR = Path(__file__).resolve().parent.parent  # backend/
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=BASE_DIR / ".env", env_file_encoding="utf-8", extra="ignore"
+    )
+
+    # DeepSeek / OpenAI 兼容网关
+    deepseek_base_url: str = "https://api.deepseek.com/v1"
+    deepseek_api_key: str = ""
+    deepseek_model: str = "deepseek-flash"
+    deepseek_vision_model: str = ""
+
+    # 腾讯 MaaS 生图
+    hy_image_url: str = "https://tokenhub.tencentmaas.com/v1/wand/hunyuan-image/v35-generation"
+    hy_image_api_key: str = ""
+    hy_image_model: str = "hy-image-v3.5-preview"
+
+    redis_url: str = "redis://127.0.0.1:6379/0"
+
+    rss_sources: str = ""
+
+    static_dir: str = "static"
+    data_dir: str = "app/data"
+
+    @property
+    def static_path(self) -> Path:
+        return (BASE_DIR / self.static_dir).resolve()
+
+    @property
+    def data_path(self) -> Path:
+        return (BASE_DIR / self.data_dir).resolve()
+
+    @property
+    def rss_list(self) -> list[str]:
+        return [s.strip() for s in self.rss_sources.split(",") if s.strip()]
+
+
+settings = Settings()
+
+GRADES = ("一年级", "二年级", "三年级")
