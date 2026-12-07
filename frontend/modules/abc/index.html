@@ -54,6 +54,11 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
 @keyframes ripple{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(1.55);opacity:0}}
 .mic-btn.is-listening{background:radial-gradient(circle at 32% 28%,#ff9a9a,#e23b3b 68%);animation:pulse 1s infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 #e23b3b55}50%{box-shadow:0 0 0 3.4cqw #e23b3b00}}
+/* AI 说话中：蓝色 + 锁定不可点击（无涟漪，柔和蓝光呼吸） */
+.mic-btn.is-ai{cursor:not-allowed;animation:aiGlow 1.7s ease-in-out infinite}
+.mic-btn.is-ai:before,.mic-btn.is-ai:after{animation:none;opacity:0}
+.mic-btn:disabled{cursor:not-allowed}
+@keyframes aiGlow{0%,100%{box-shadow:0 1.6cqw 3.4cqw #1878f766}50%{box-shadow:0 1.6cqw 4.8cqw #1878f7b3}}
 .mic-hint{margin:2cqw 0 0;color:#77839f;font-size:3.4cqw;font-weight:600}
 
 /* AI 提示容器：位于「换场景 / 提示」按钮上方，高度随文字自适应 */
@@ -186,6 +191,8 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
   function setPhase(p){
     phase=p;
     micBtn.classList.toggle('is-listening',p==='listen'||p==='capture');
+    micBtn.classList.toggle('is-ai',p==='ai');
+    micBtn.disabled=(p==='ai');  // AI 说话中锁定麦克风，说完自动恢复可点
     micHint.textContent=p==='idle'?'点击开始，和AI对话吧~'
       :p==='ai'?'AI 正在说话，认真听～'
       :p==='listen'||p==='capture'?'点击麦克风，大声说出来～'

@@ -581,13 +581,11 @@
             if(apiLive()&&window.KidSparkAPI&&window.KidSparkAPI.addUserFavorite){
               window.KidSparkAPI.addUserFavorite(favItem).catch(()=>{});
             }
-            toast('已收藏到我的收藏');
           }else{
             removeLocalFavorite(favId);
             if(apiLive()&&window.KidSparkAPI&&window.KidSparkAPI.removeUserFavorite){
-              window.KidSparkAPI.removeUserFavorite(favId).catch(()=>{});
+              window.KidSparkAPI.removeUserFavorite(favItem.favoriteId||favId).catch(()=>{});
             }
-            toast('已取消收藏');
           }
         });
       }

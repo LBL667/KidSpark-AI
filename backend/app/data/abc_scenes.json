@@ -297,9 +297,9 @@
         {"aiEn": "Welcome to the library! What book do you want to read?", "aiZh": "欢迎来到图书馆！你想读什么书呢？",
          "expect": ["i want", "story book", "picture book"], "variants": ["i want a story book", "i want a science book", "i like comic books", "a picture book please"],
          "followUp": "Great choice! Reading makes us smart."},
-        {"aiEn": "This storybook has colorful pictures. Do you like it?", "aiZh": "这本故事书有很多彩色插图，你喜欢吗？",
-         "expect": ["yes i do", "i like it", "yes"], "variants": ["yes i like it very much", "yes please", "it is great"],
-         "followUp": "Enjoy your reading time!"}
+        {"aiEn": "How many books do you read every week?", "aiZh": "你每个星期读几本书呀？",
+         "expect": ["one", "two", "three", "many", "every day"], "variants": ["i read one book", "i read two books", "three books", "many books", "i read every day"],
+         "followUp": "Wow, you are a great reader!"}
       ]
     },
     {
@@ -393,8 +393,8 @@
         {"aiEn": "Everything smells yummy! What would you like?", "aiZh": "这里闻起来真香！你想吃点什么？",
          "expect": ["i would like", "i want", "cake", "bread"], "variants": ["i would like a cake", "i want some bread", "two cookies please", "a small cake please"],
          "followUp": "Coming right up! It is fresh and warm."},
-        {"aiEn": "Would you like a cup of milk with it?", "aiZh": "需要再来一杯牛奶搭配吗？",
-         "expect": ["yes please", "no thank you", "yes"], "variants": ["yes please thank you", "sure", "no thanks"],
+        {"aiEn": "Would you like a drink with it?", "aiZh": "需要再来一杯喝的吗？",
+         "expect": ["yes please", "no thank you", "yes"], "variants": ["yes please thank you", "some milk please", "juice please", "no thanks"],
          "followUp": "Here is your treat. Enjoy!"}
       ]
     },
