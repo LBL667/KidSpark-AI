@@ -26,7 +26,7 @@
     @media(min-width:600px){body{padding:24px 0 32px}.app{border-radius:32px;border:1px solid #fff}.sky{border-radius:31px 31px 0 0}.bottom-nav{border-radius:6cqw 6cqw 31px 31px}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
   
-    .feed-note{margin:0 1.6cqw 1.3cqw;color:#3a6fc4;font-size:3.3cqw;font-weight:700;letter-spacing:.04em;text-shadow:0 .2cqw .5cqw #ffffffd9}
+    .feed-note{position:absolute;z-index:5;left:50%;top:30.2cqw;transform:translateX(-50%);margin:0;padding:.9cqw 3.2cqw;border-radius:100px;background:rgba(255,255,255,.85);color:#0b4fb8;font-size:3.3cqw;font-weight:800;letter-spacing:.05cqw;white-space:nowrap;box-shadow:0 .5cqw 1.6cqw rgba(9,60,140,.22);backdrop-filter:blur(2px)}
     .category-hint{background:none;box-shadow:none;border-radius:0;color:#000;text-shadow:none;font-weight:900;font-size:4.5cqw;line-height:1.3;white-space:nowrap;padding:0;pointer-events:none;cursor:default;margin-right:1.6cqw;flex:0 0 auto}
     .news-copy h2,.news-copy .summary span{text-wrap:wrap;overflow-wrap:break-word}
     .news-copy .summary>span:last-child{flex:1;min-width:0}
@@ -54,11 +54,11 @@
       <span class="spark s1" aria-hidden="true">✦</span><span class="spark s2" aria-hidden="true">✦</span><span class="spark s3" aria-hidden="true">✦</span><span class="spark s4" aria-hidden="true">✦</span>
       <div class="brand"><img class="earth" data-asset="globe" alt=""><h1>知天下</h1></div>
       <p class="tagline">一起看看，世界在发生什么！</p>
+      <p class="feed-note">小朋友，每天九点定时推送新闻哦！</p>
       <img class="robot" data-asset="robot" alt="向你挥手的新闻小机器人">
       <img class="small-earth" data-asset="globe" alt=""><img class="cloud cloud-a" data-asset="cloud" alt=""><img class="cloud cloud-b" data-asset="cloud" alt=""><img class="cloud cloud-c" data-asset="cloud" alt=""><img class="cloud cloud-d" data-asset="cloud" alt="">
     </header>
     <main>
-      <p class="feed-note">小朋友，每天九点定时推送新闻哦！</p>
       <div class="categories" role="tablist" aria-label="兴趣标签（用于生成今日新闻的提示词模板）">
         <span class="category-hint">兴趣标签</span>
         <button class="category" role="tab" id="tab-tech" aria-selected="true" data-category="科技">科技</button>
