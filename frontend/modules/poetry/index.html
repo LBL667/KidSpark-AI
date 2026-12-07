@@ -124,6 +124,21 @@
   .q-feedback{margin:1.5cqw 0 0;font-size:3.5cqw;line-height:1.6;color:#54617f;min-height:4.5cqw}
   .next-q{width:100%;margin-top:2.5cqw;padding:3.2cqw;border:0;border-radius:100px;background:linear-gradient(#3f9bff,#1878f7);color:#fff;font-size:4.1cqw;font-weight:800}
   .next-q[hidden]{display:none}
+  /* 答题特效浮层：答对 👍 鼓励 / 答错 加油 */
+  .quiz-pop{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%) scale(.5);z-index:70;display:flex;flex-direction:column;align-items:center;gap:1.4cqw;padding:4.2cqw 7.5cqw;border-radius:6cqw;background:#fffffff5;border:1px solid #fff;box-shadow:0 2cqw 6cqw #173d7738;opacity:0;pointer-events:none}
+  .quiz-pop .qp-emoji{font-size:16cqw;line-height:1.15;filter:drop-shadow(0 1cqw 2cqw #00000022)}
+  .quiz-pop .qp-text{font-size:5.2cqw;font-weight:900;color:#1878f7;letter-spacing:.1cqw;white-space:nowrap}
+  .quiz-pop.is-wrong .qp-text{color:#e0862f}
+  .quiz-pop.show{animation:quizPop 1.3s ease forwards}
+  @keyframes quizPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}16%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}28%{transform:translate(-50%,-50%) scale(1)}76%{opacity:1}100%{opacity:0;transform:translate(-50%,-58%) scale(.96)}}
+
+  /* 诗笺右上角朗读按钮（生成结果） */
+  .poem-read{position:absolute;top:2cqw;right:2cqw;z-index:3;width:12.5cqw;height:12.5cqw;display:grid;place-items:center;border:0;border-radius:50%;background:linear-gradient(160deg,#4aa0ff,#1878f7);color:#fff;box-shadow:0 .9cqw 2.2cqw #1878f766,0 .3cqw .8cqw #1878f740;transition:transform .14s,background .18s}
+  .poem-read:active{transform:scale(.93)}
+  .poem-read svg{width:6.6cqw;height:6.6cqw;display:block}
+  .poem-read.is-speaking{background:linear-gradient(160deg,#ff8a8a,#e23b3b);box-shadow:0 .9cqw 2.2cqw #e23b3b66}
+  .poem-read.is-speaking svg{animation:readPulse 1s infinite}
+  @keyframes readPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
 
   .toast{position:fixed;left:50%;bottom:24vh;transform:translateX(-50%);padding:1.7cqw 3.6cqw;background:#142d5ed9;color:#fff;font-size:3.2cqw;font-weight:600;border-radius:3.4cqw;box-shadow:0 .5cqw 1.6cqw #0b1d4640;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;z-index:60}
   .toast.show{opacity:1}
@@ -215,6 +230,7 @@
   <nav data-shared-nav="诗意园"></nav>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="quiz-pop" id="quiz-pop" aria-hidden="true"><span class="qp-emoji" id="qp-emoji">👍</span><span class="qp-text" id="qp-text">你真棒！</span></div>
 
 <script src="../../shared/navigation.js"></script>
 <script src="../../shared/api.js?v=20261206d"></script>
@@ -244,13 +260,16 @@
   const absUrl=u=>{if(!u)return '';return /^https?:/.test(u)?u:API_ORIGIN+u;};
   const savedGrade=()=>{try{return localStorage.getItem('kidspark:grade')||''}catch(e){return ''}};
   let poems=[];   // {poemId,title,displayTitle,author,dynasty,grade,lines,sceneImages[],narrationLines[],script}
-  let poemIdx=0;
+  let poemIdx=0,loadedGrade='',planSeq=0;
   const currentPoem=()=>poems[poemIdx]||null;
   async function loadPlan(){
-    if(!apiLive()){toast('后端未连接，稍后自动重试');setTimeout(loadPlan,3000);return;}
+    const seq=++planSeq;
+    if(!apiLive()){toast('后端未连接，稍后自动重试');setTimeout(()=>{if(seq===planSeq)loadPlan();},3000);return;}
     try{
       const res=await window.KidSparkAPI.getPoetryPlan(savedGrade()||undefined);
+      if(seq!==planSeq)return;  // 期间年级又切换了：丢弃过期响应
       if(res&&res.code===0&&res.data&&res.data.poems&&res.data.poems.length){
+        loadedGrade=savedGrade();
         poems=res.data.poems;renderAll();
       }else toast('诗单加载失败：'+((res&&res.message)||''));
     }catch(e){toast('诗单加载失败，请确认后端已启动');}
@@ -373,6 +392,48 @@
 
   const FAV_KEY='kidspark:favorites';
   let currentFavId=null,currentFavBtn=null;
+
+  /* 用户昵称：与「我的」界面的用户名联动（生成诗的第二行 ❝昵称❞ + 朗读播报） */
+  let userName='快乐小宝';
+  async function loadUserName(){
+    if(!apiLive())return;
+    try{
+      const res=await window.KidSparkAPI.getUserProfile();
+      if(res&&res.code===0&&res.data&&res.data.nickname){
+        userName=String(res.data.nickname).trim()||userName;
+      }
+    }catch(e){}
+  }
+  loadUserName();
+
+  /* 诗笺朗读：右上角按钮 toggle。朗读顺序 = 题目 → 停顿 → “作者 昵称” → 停顿 → 诗行 */
+  const READ_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.2v5.6h3.6l4.9 3.9V5.3L7.6 9.2H4z" fill="#fff"/><path d="M15.8 8.6a4.6 4.6 0 0 1 0 6.8M18.2 6.4a7.8 7.8 0 0 1 0 11.2" stroke="#fff" stroke-width="1.9" fill="none" stroke-linecap="round"/></svg>';
+  let poemReadBtn=null,poemReadSpeaking=false;
+  function stopPoemRead(){
+    if('speechSynthesis' in window)speechSynthesis.cancel();
+    poemReadSpeaking=false;
+    if(poemReadBtn){poemReadBtn.classList.remove('is-speaking');poemReadBtn.setAttribute('aria-label','朗读这首诗');}
+  }
+  function startPoemRead(btn,title,lines){
+    if(!('speechSynthesis' in window)){toast('当前浏览器暂不支持语音播放');return;}
+    speechSynthesis.cancel();
+    poemReadBtn=btn;
+    const plain=s=>String(s).replace(/<[^>]*>/g,'').trim();
+    const speakOne=(text,isLast)=>{
+      const u=new SpeechSynthesisUtterance(text);
+      u.lang='zh-CN';u.rate=.9;
+      if(isLast)u.onend=u.onerror=()=>{if(poemReadSpeaking)stopPoemRead();};
+      speechSynthesis.speak(u);
+    };
+    speakOne(plain(title));                       // 先读题目
+    speakOne('作者，'+plain(userName));            // 报“作者 昵称”，独立语句间自然停顿
+    const ls=lines||[];
+    ls.forEach((l,i)=>speakOne(plain(l),i===ls.length-1));
+    poemReadSpeaking=true;
+    btn.classList.add('is-speaking');
+    btn.setAttribute('aria-label','停止朗读');
+    toast('正在朗读《'+title+'》…');
+  }
   const pad2=n=>String(n).padStart(2,'0');
   function formatLocalIso(d){
     return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds());
@@ -399,7 +460,10 @@
     const lbl=currentFavBtn.querySelector('span');
     if(lbl)lbl.textContent=exists?'已收藏':'收藏';
   }
-  window.addEventListener('storage',e=>{if(e.key===FAV_KEY)syncFavButtonState();});
+  window.addEventListener('storage',e=>{
+    if(e.key===FAV_KEY)syncFavButtonState();
+    if(e.key==='kidspark:grade')syncGrade();  // 「我的」页切换年级 → 诗单/讲解/闯关全部重载
+  });
   window.addEventListener('message',e=>{
     if(e.data&&e.data.type==='kidspark:activated'){
       if(e.data.view&&['explain','create','quiz'].includes(e.data.view)){
@@ -407,11 +471,23 @@
         if(e.data.view!=='explain')stopSpeak();
       }
       syncFavButtonState();
+      syncGrade();  // 双保险：切回诗意园时校验年级
     }
   });
+  /* 年级联动：个人中心切换年级后，诗单、声图并茂（含 AI 讲解稿）、闯关全部换成对应年级 */
+  function syncGrade(){
+    if(savedGrade()===loadedGrade)return;
+    stopSpeak();
+    stopPoemRead();
+    poems=[];quizData=null;qi=0;score=0;poemIdx=0;sIndex=0;
+    currentFavId=null;currentFavBtn=null;
+    loadPlan();
+    toast('已切换年级，诗单同步更新中…');
+  }
 
   async function generatePoem(text){
     if(!apiLive()){toast('后端未连接，暂时无法写诗');return;}
+    stopPoemRead();
     currentFavId=null;currentFavBtn=null;
     poemCard.hidden=false;
     poemCard.style.background=currentTheme.grad;
@@ -429,10 +505,17 @@
         '<button class="poem-fav" type="button" aria-pressed="false" aria-label="收藏这首诗">'+
         '<svg class="fav-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z"/></svg>'+
         '<span>收藏</span></button></div>'+
-        '<div class="poem-sheet'+(lines.length>=6?' is-long':'')+'"><h3>'+title.replace(/</g,'&lt;')+'</h3>'+
-        '<div class="poem-divider" aria-hidden="true">❝ ❞</div>'+
+        '<div class="poem-sheet'+(lines.length>=6?' is-long':'')+'">'+
+        '<button class="poem-read" type="button" aria-label="朗读这首诗">'+READ_SVG+'</button>'+
+        '<h3>'+title.replace(/</g,'&lt;')+'</h3>'+
+        '<div class="poem-divider" aria-label="这首诗的小作者">❝ '+String(userName).replace(/</g,'&lt;')+' ❞</div>'+
         '<div class="poem-body">'+lines.map(l=>'<p>'+l.replace(/</g,'&lt;')+'</p>').join('')+'</div></div>';
       const favBtn=poemCard.querySelector('.poem-fav');
+      const readBtn=poemCard.querySelector('.poem-read');
+      if(readBtn)readBtn.addEventListener('click',()=>{
+        if(poemReadSpeaking)stopPoemRead();
+        else startPoemRead(readBtn,title,lines);
+      });
       currentFavId=favId;currentFavBtn=favBtn;
       if(favBtn){
         const favLabel=favBtn.querySelector('span');
@@ -469,6 +552,20 @@
 
   /* ==== 出题闯关：后端 quiz_bank.json 题库（每首 10 关，判题收口在后端） ==== */
   let qi=0,score=0,quizData=null;
+  const quizPopEl=document.getElementById('quiz-pop'),qpEmoji=document.getElementById('qp-emoji'),qpText=document.getElementById('qp-text');
+  let quizPopTimer;
+  const PRAISE=['你真棒！','太厉害啦！','真聪明！','回答得真好！','进步大大的！'];
+  const CHEER=['没关系，再想想～','差一点点，继续加油！','大胆再试一次吧！','你离答案很近啦！'];
+  function showQuizPop(correct){
+    qpEmoji.textContent=correct?'👍':'💪';
+    qpText.textContent=correct?PRAISE[Math.floor(Math.random()*PRAISE.length)]:CHEER[Math.floor(Math.random()*CHEER.length)];
+    quizPopEl.classList.toggle('is-wrong',!correct);
+    quizPopEl.classList.remove('show');
+    void quizPopEl.offsetWidth;  // 强制回流，确保动画可重复触发
+    quizPopEl.classList.add('show');
+    clearTimeout(quizPopTimer);
+    quizPopTimer=setTimeout(()=>quizPopEl.classList.remove('show'),1350);
+  }
   const qTitle=document.getElementById('q-title'),optionsEl=document.getElementById('options'),
         feedbackEl=document.getElementById('q-feedback'),nextBtn=document.getElementById('next-q'),
         progressEl=document.getElementById('quiz-progress'),scoreEl=document.getElementById('quiz-score'),
@@ -527,9 +624,10 @@
         const d=res.data;
         [...optionsEl.children].forEach(b=>{if(b.dataset.choice===d.correctOption)b.classList.add('correct');});
         if(!d.isCorrect)btn.classList.add('wrong');
-        score+=d.pointsAwarded||0;
+        score+=d.isCorrect?1:0;  // 答对一题得一分
         scoreEl.textContent='得分 '+score;
-        feedbackEl.textContent=(d.isCorrect?'答对啦！+5 分 ':'再想一想～正确答案是 '+d.correctOption+'。')+d.feedback;
+        showQuizPop(d.isCorrect);
+        feedbackEl.textContent=(d.isCorrect?'答对啦！+1 分 ':'再想一想～正确答案是 '+d.correctOption+'。')+d.feedback;
         if(qi<quizData.length-1){nextBtn.hidden=false;}
         else{feedbackEl.textContent+=' 全部 '+quizData.length+' 关闯关完成，太厉害啦！';}
       }else{
@@ -568,7 +666,7 @@
   function switchPoem(){
     if(!poems.length)return;
     poemIdx=(poemIdx+1)%poems.length;
-    sIndex=0;qi=0;quizData=null;
+    sIndex=0;qi=0;score=0;quizData=null;
     stopSpeak();
     renderPoemMeta();renderStory();loadQuiz();
     toast('换一首：'+(currentPoem().displayTitle||currentPoem().title));
@@ -579,8 +677,8 @@
   }
   nextPoemBtn.addEventListener('click',switchPoem);
   quizNextPoemBtn.addEventListener('click',switchPoem);
-  // 切走“声图并茂”时停止朗读
-  segBtns.forEach(b=>b.addEventListener('click',()=>{if(b.dataset.view!=='explain')stopSpeak();}));
+  // 切走“声图并茂”时停止朗读；切走“诗词创作”时停止诗笺朗读
+  segBtns.forEach(b=>b.addEventListener('click',()=>{if(b.dataset.view!=='explain')stopSpeak();if(b.dataset.view!=='create')stopPoemRead();}));
   renderQuiz();renderPoemMeta();
   loadPlan();
 })();
