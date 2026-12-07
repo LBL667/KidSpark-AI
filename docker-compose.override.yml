@@ -1,0 +1,5 @@
+# 本机 8000 端口被 MathCraft 后端占用，前端改映射到 8010
+services:
+  frontend:
+    ports: !override
+      - "8010:80"
