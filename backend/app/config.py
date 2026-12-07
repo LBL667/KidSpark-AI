@@ -34,6 +34,8 @@ class Settings(BaseSettings):
     news_cron_retry_count: int = 3
     news_cron_retry_delay: int = 300
     news_timezone: str = "Asia/Shanghai"
+    news_publish_hour: int = 4
+    news_auto_schedule: bool = True
 
     static_dir: str = "static"
     data_dir: str = "app/data"

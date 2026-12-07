@@ -25,6 +25,8 @@ services:
     environment:
       REDIS_URL: redis://redis:6379/0
       TZ: Asia/Shanghai
+      NEWS_PUBLISH_HOUR: "4"
+      NEWS_AUTO_SCHEDULE: "false"
     volumes:
       - kidspark_backend_static:/app/static
     depends_on:

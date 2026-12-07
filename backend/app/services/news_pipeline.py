@@ -906,6 +906,90 @@ async def run_daily_news_job(
     return summary
 
 
+async def seed_default_news_if_empty() -> bool:
+    """当 Redis 尚未存在生效新闻期次时，载入内置样例新闻与配图。"""
+    if await load_active_feed(SHARED_GRADE) is not None:
+        return False
+
+    seed_file = settings.data_path / "news_seed" / "feed.json"
+    if not seed_file.is_file():
+        return False
+
+    try:
+        feed = json.loads(seed_file.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        logger.warning("读取内置新闻种子失败: %s", exc)
+        return False
+
+    if not isinstance(feed, dict) or not (feed.get("articles") or feed.get("byCategory")):
+        return False
+
+    date_str = str(feed.get("date") or _today_str())
+    version = str(feed.get("version") or date_str)
+    feed["date"] = date_str
+    feed["version"] = version
+    feed["grade"] = SHARED_GRADE
+
+    ttl = _feed_ttl_seconds()
+    r = rds()
+    await r.set(
+        FEED_KEY.format(date=date_str, grade=SHARED_GRADE),
+        json.dumps(feed, ensure_ascii=False),
+        ex=ttl,
+    )
+    meta = {
+        "date": date_str,
+        "version": version,
+        "updatedAt": int(time.time()),
+        "categories": list(feed.get("categories") or NEWS_CATEGORIES),
+    }
+    await r.set(
+        LATEST_FEED_KEY.format(grade=SHARED_GRADE),
+        json.dumps(meta, ensure_ascii=False),
+        ex=ttl,
+    )
+    articles = list(feed.get("articles") or [])
+    if articles:
+        await record_history(SHARED_GRADE, articles)
+    logger.info("已载入内置默认新闻（date=%s, articles=%d）", date_str, len(articles))
+    return True
+
+
+def seconds_until_next_publish(
+    now_dt: Optional[datetime] = None,
+    publish_hour: Optional[int] = None,
+) -> float:
+    """计算距离下一次每日发布时刻（默认 Asia/Shanghai 04:00）的剩余秒数。"""
+    current = now_dt or _now_dt()
+    hour = settings.news_publish_hour if publish_hour is None else publish_hour
+    hour = max(0, min(23, int(hour)))
+    target = current.replace(hour=hour, minute=0, second=0, microsecond=0)
+    if current >= target:
+        target = target + timedelta(days=1)
+    return max(1.0, (target - current).total_seconds())
+
+
+async def daily_news_scheduler_loop(stop_event: asyncio.Event) -> None:
+    """单进程运行时的凌晨定时调度循环；到点执行当日新闻生成并推送更新。"""
+    while not stop_event.is_set():
+        wait_sec = seconds_until_next_publish()
+        logger.info(
+            "每日新闻内置调度器已就绪：约 %.1f 小时后（%02d:00 %s）执行下一轮生成",
+            wait_sec / 3600,
+            max(0, min(23, int(settings.news_publish_hour))),
+            settings.news_timezone,
+        )
+        try:
+            await asyncio.wait_for(stop_event.wait(), timeout=wait_sec)
+            break
+        except asyncio.TimeoutError:
+            pass
+        try:
+            await run_daily_news_job()
+        except Exception:  # noqa: BLE001
+            logger.exception("内置凌晨新闻调度执行失败，将在下一周期重试")
+
+
 # ---------------- 兼容原有手动触发 / 补齐任务 ----------------
 async def run_generate_task(task_id: str, grade: str,
                             category: str = "推荐") -> None:

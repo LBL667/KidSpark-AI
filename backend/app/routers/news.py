@@ -191,6 +191,8 @@ async def news_version(request: Request, grade: Optional[str] = None):
             "version": meta.get("version"),
             "ready": True,
             "categories": meta.get("categories") or list(NEWS_CATEGORIES),
+            "publishHour": settings.news_publish_hour,
+            "timezone": settings.news_timezone,
         })
     feed = await _load_feed(grade)
     return ok(request, {
@@ -199,6 +201,8 @@ async def news_version(request: Request, grade: Optional[str] = None):
         "version": (feed.get("version") or feed.get("date")) if feed else None,
         "ready": feed is not None,
         "categories": list(NEWS_CATEGORIES),
+        "publishHour": settings.news_publish_hour,
+        "timezone": settings.news_timezone,
     })
 
 

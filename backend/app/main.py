@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 """KidSpark AI 后端入口：FastAPI + CORS + 统一响应/异常 + 静态资源。"""
+import asyncio
+import json
 import logging
 import shutil
 import uuid
@@ -14,6 +16,10 @@ from fastapi.staticfiles import StaticFiles
 from .config import settings
 from .deps import ApiError, init_redis, rds
 from .routers import abc, math, news, poetry, user
+from .services.news_pipeline import (
+    daily_news_scheduler_loop,
+    seed_default_news_if_empty,
+)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -59,14 +65,48 @@ def _ensure_static() -> None:
             if not target.exists():
                 shutil.copytree(poem_dir, target)
 
+    # 新闻默认样例图：app/data/news_seed/images -> static/news/{seed_date}/（已存在则跳过）
+    seed_dir = settings.data_path / "news_seed"
+    seed_file = seed_dir / "feed.json"
+    seed_imgs = seed_dir / "images"
+    if seed_file.is_file() and seed_imgs.is_dir():
+        try:
+            seed_meta = json.loads(seed_file.read_text(encoding="utf-8"))
+            seed_date = str(seed_meta.get("date") or "").strip() if isinstance(seed_meta, dict) else ""
+        except (OSError, json.JSONDecodeError):
+            seed_date = ""
+        if seed_date:
+            news_dst = static_dir / "news" / seed_date
+            news_dst.mkdir(parents=True, exist_ok=True)
+            for img_file in seed_imgs.iterdir():
+                if not img_file.is_file():
+                    continue
+                target_file = news_dst / img_file.name
+                if not target_file.exists():
+                    shutil.copy2(img_file, target_file)
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_redis()
     await rds().ping()
     _ensure_static()
+    await seed_default_news_if_empty()
     logger.info("Redis 已连接：%s", settings.redis_url)
-    yield
+    stop_event = asyncio.Event()
+    scheduler_task: asyncio.Task | None = None
+    if settings.news_auto_schedule:
+        scheduler_task = asyncio.create_task(daily_news_scheduler_loop(stop_event))
+    try:
+        yield
+    finally:
+        stop_event.set()
+        if scheduler_task is not None:
+            scheduler_task.cancel()
+            try:
+                await scheduler_task
+            except asyncio.CancelledError:
+                pass
 
 
 app = FastAPI(title="KidSpark AI Backend", version="1.1.0", lifespan=lifespan)

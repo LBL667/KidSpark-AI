@@ -5,6 +5,7 @@ import json
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -16,7 +17,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 from app import deps  # noqa: E402
 from app.config import GRADES, NEWS_CATEGORIES, settings  # noqa: E402
-from app.main import app  # noqa: E402
+from app.main import _ensure_static, app  # noqa: E402
 from app.routers import news as news_router  # noqa: E402
 from app.services import news_pipeline, rss as rss_service  # noqa: E402
 
@@ -618,6 +619,60 @@ class DailyNewsTests(unittest.IsolatedAsyncioTestCase):
             )
         self.assertEqual(len(filtered), 1)
         self.assertEqual(filtered[0]["link"], "https://rss.example/turtle-1")
+
+    async def test_seed_default_news_if_empty_populates_and_does_not_overwrite(self) -> None:
+        _ensure_static()
+        seed_img_dir = Path(self.tmp_dir.name) / "news" / "2026-12-06"
+        self.assertEqual(len(list(seed_img_dir.glob("*.webp"))), 32)
+
+        seeded = await news_pipeline.seed_default_news_if_empty()
+        self.assertTrue(seeded)
+
+        active = await news_pipeline.load_active_feed("三年级")
+        self.assertIsNotNone(active)
+        self.assertEqual(len(active.get("articles") or []), 32)
+        self.assertEqual(set((active.get("byCategory") or {}).keys()), set(NEWS_CATEGORIES))
+
+        titles, _ = await news_pipeline.load_history(news_pipeline.SHARED_GRADE)
+        self.assertEqual(len(titles), 32)
+
+        # 若已存在更新期次，启动种子不得覆盖现有内容
+        await self.fake_redis.set(
+            news_pipeline.FEED_KEY.format(date="2026-12-07", grade=news_pipeline.SHARED_GRADE),
+            json.dumps({"date": "2026-12-07", "version": "2026-12-07T04:00:05+08:00", "articles": [{"storyId": "new1", "title": "新的一天"}]}),
+        )
+        await self.fake_redis.set(
+            news_pipeline.LATEST_FEED_KEY.format(grade=news_pipeline.SHARED_GRADE),
+            json.dumps({"date": "2026-12-07", "version": "2026-12-07T04:00:05+08:00"}),
+        )
+        self.assertFalse(await news_pipeline.seed_default_news_if_empty())
+        after = await news_pipeline.load_active_feed("一年级")
+        self.assertEqual(after.get("date"), "2026-12-07")
+
+    def test_seconds_until_next_publish(self) -> None:
+        tz = timezone(timedelta(hours=8))
+        before = datetime(2026, 12, 7, 3, 30, 0, tzinfo=tz)
+        after = datetime(2026, 12, 7, 4, 5, 0, tzinfo=tz)
+        self.assertAlmostEqual(news_pipeline.seconds_until_next_publish(before, 4), 1800.0, places=2)
+        self.assertAlmostEqual(news_pipeline.seconds_until_next_publish(after, 4), 86100.0, places=2)
+
+    async def test_news_version_includes_publish_hour_and_timezone(self) -> None:
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            r_empty = await client.get("/api/v1/news/version", params={"grade": "三年级"})
+            self.assertEqual(r_empty.status_code, 200)
+            d_empty = r_empty.json()["data"]
+            self.assertFalse(d_empty["ready"])
+            self.assertEqual(d_empty["publishHour"], 4)
+            self.assertEqual(d_empty["timezone"], "Asia/Shanghai")
+
+            await news_pipeline.seed_default_news_if_empty()
+            r_ready = await client.get("/api/v1/news/version", params={"grade": "三年级"})
+            self.assertEqual(r_ready.status_code, 200)
+            d_ready = r_ready.json()["data"]
+            self.assertTrue(d_ready["ready"])
+            self.assertEqual(d_ready["publishHour"], 4)
+            self.assertEqual(d_ready["timezone"], "Asia/Shanghai")
 
 
 if __name__ == "__main__":
