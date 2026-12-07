@@ -49,6 +49,7 @@
       scenes: '/abc/scenes',                       // GET    分年级情景列表
       dialogueStart: '/abc/dialogue/start',        // POST   开始对话
       dialogueReply: '/abc/dialogue/reply',        // POST   用户回答判定
+      dialogueHint: '/abc/dialogue/hint',          // POST   AI 生成提示文字
       words: '/abc/words',                         // GET    单词列表（旧契约）
       wordAudio: '/abc/words/{wordId}/audio',      // GET    单词发音
       progress: '/abc/progress'                    // POST   学习进度上报
@@ -300,8 +301,12 @@
       return request('POST', ENDPOINTS.abc.dialogueStart, { body: body });
     },
     abcDialogueReply: function (body) {
-      if (USE_MOCK) return mock({ verdict: 'correct', feedbackZh: '听起来很棒！', stars: 10, finished: false });
+      if (USE_MOCK) return mock({ verdict: 'correct', feedbackZh: '听起来很棒！', stars: 10, finished: false, nextEn: 'I like apples.', nextZh: '我喜欢苹果。' });
       return request('POST', ENDPOINTS.abc.dialogueReply, { body: body });
+    },
+    abcDialogueHint: function (body) {
+      if (USE_MOCK) return mock({ hintZh: '试着大声说出 you like 后面加上喜欢的东西哦！' });
+      return request('POST', ENDPOINTS.abc.dialogueHint, { body: body });
     },
     getAbcWords: function (params) {
       if (USE_MOCK) return mock(MOCK.abcWords);

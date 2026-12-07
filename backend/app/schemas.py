@@ -58,6 +58,12 @@ class AbcReplyBody(BaseModel):
     text: str
 
 
+class AbcHintBody(BaseModel):
+    sessionId: Optional[str] = None
+    sceneId: Optional[str] = None
+    grade: Optional[str] = None
+
+
 class AbcProgressBody(BaseModel):
     wordId: Optional[str] = None
     sceneId: Optional[str] = None

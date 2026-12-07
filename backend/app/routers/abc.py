@@ -1,16 +1,20 @@
 # -*- coding: utf-8 -*-
-"""Wonder ABC 路由：分年级情景口语 + ASR 容错两层判定 + 旧契约 words/audio。"""
-import difflib
+"""Wonder ABC 路由：AI 多轮情景对话 + AI 生成提示 + 旧契约 words/audio。
+
+对话设计（BACKEND_DEV_DOC.md 七的演进版）：
+- dialogue/start 用场景脚本给 AI 第一句（快速、离线友好），并写入会话记忆；
+- dialogue/reply 每轮都由 LLM 生成：中文反馈 feedbackZh + AI 下一句英文 nextEn；
+  会话历史存 Redis（有记忆），至少支持 10 轮，第 10 轮自动收尾；
+- dialogue/hint 的提示文字由 LLM 实时生成，不是固定文案。
+"""
 import json
-import re
-import string
 import uuid
 from typing import List, Optional
 
 from fastapi import APIRouter, Request
 
 from ..deps import (ApiError, client_id, grade_of, ok, rds)
-from ..schemas import AbcProgressBody, AbcReplyBody, AbcStartBody
+from ..schemas import AbcHintBody, AbcProgressBody, AbcReplyBody, AbcStartBody
 from ..services import poetry_bank, sessions
 from ..services.llm import chat_json
 
@@ -18,61 +22,47 @@ router = APIRouter(prefix="/api/v1", tags=["abc"])
 
 GRADE_KEY = {"一年级": "grade1", "二年级": "grade2", "三年级": "grade3"}
 
-JUDGE_SYSTEM = (
-    "你是小学 1~3 年级英语口语助教。学生朗读/回答后，语音识别(ASR)可能把说对的词"
-    "转写成同音/近音字或奇怪拼写（如 beautiful → baeaful），只要发音接近就算说对，"
-    "不要纠正转写误差；只有漏读、错词、明显语法错误才纠正。\n"
-    "判断学生的话是否达成了期望表达，只输出 JSON："
-    "{\"verdict\":\"correct|wrong|uncertain\",\"feedbackZh\":\"中文反馈\"}。\n"
-    "verdict=correct：温和鼓励（一年级多鼓励）；wrong：用中文温和指出错在哪、"
-    "示范正确说法；uncertain：提示「没听清，再大声说一遍试试？」"
-)
+DIALOGUE_TURNS = 10  # 每个场景至少支持的对话轮数，第 10 轮自动收尾
 
 
-def _normalize(text: str) -> str:
-    text = text.lower().strip()
-    text = text.translate(str.maketrans("", "", string.punctuation))
-    return re.sub(r"\s+", " ", text)
+def _dialogue_system(scene_name: str, zh_desc: str, grade: str,
+                     total_rounds: int) -> str:
+    return (
+        "你是小学 1~3 年级学生的英语情景口语陪练老师，正在和孩子一对一练习英语。\n"
+        f"当前场景：{scene_name}。场景描述：{zh_desc}\n"
+        f"孩子年级：{grade}。一年级以单词跟读为主、可以多示范；二年级用简短句子；"
+        "三年级可以进行多轮简单对话。\n"
+        f"孩子年级：{grade}。一年级以单词跟读为主、可以多示范；二年级用简短句子；"
+        "三年级可以进行多轮简单对话。\n"
+        "规则：\n"
+        "1. 每一轮都必须回应孩子：即使孩子说 I don't know / 不知道 / 无关内容，"
+        "也要温柔鼓励、降低难度，并给出一句更简单的英文引导，绝不能沉默。\n"
+        "2. nextEn 是你下一句要说的话：简单英语，一到两句、总共不超过 20 个单词，"
+        "符合该年级水平；可以顺着孩子的话继续聊，也可以抛出新的小问题。\n"
+        "3. nextZh 是 nextEn 的中文意思，帮孩子听懂。\n"
+        "4. feedbackZh 是对孩子刚才发言的中文反馈：说对了就具体表扬；说错了温和指出"
+        "并示范正确说法；不确定就鼓励再试一次。\n"
+        "5. verdict 判断孩子刚才的发言：correct（意思或发音基本达成）、"
+        "wrong（明显说错）、uncertain（没听清或无法判断）。\n"
+        "6. 语音识别(ASR)可能把说对的词转写成同音/近音字（如 beautiful → baeaful），"
+        "只要发音接近就判 correct，不要纠正转写误差。\n"
+        f"7. 本次练习共 {total_rounds} 轮；continue 只有在需要收尾时才是 false，"
+        "其余一律 true；收尾时 nextEn 用一句英文夸奖并道别。\n"
+        '只输出 JSON：{"verdict":"correct|wrong|uncertain","feedbackZh":"中文反馈",'
+        '"nextEn":"AI下一句英文","nextZh":"中文意思","continue":true}'
+    )
 
 
-def _precheck(text: str, expect: List[str], variants: List[str],
-              threshold: float = 0.7) -> bool:
-    """代码层预检：相似度 ≥0.7 或包含期望短语 → 判定发音正确（转写误差放行）。"""
-    norm = _normalize(text)
-    if not norm:
-        return False
-    targets = [t for t in [*expect, *variants] if t]
-    for t in targets:
-        nt = _normalize(t)
-        if not nt:
-            continue
-        if nt in norm or norm in nt:
-            return True
-        if difflib.SequenceMatcher(None, norm, nt).ratio() >= threshold:
-            return True
-        # 英文逐词比对：识别词与期望词重合度高也算过
-        if nt.split() and set(norm.split()) & set(nt.split()):
-            overlap = len(set(norm.split()) & set(nt.split())) / len(nt.split())
-            if overlap >= 0.7:
-                return True
-    return False
-
-
-async def _judge(text: str, expect: List[str], variants: List[str],
-                 ai_en: str, grade: str) -> dict:
-    target = "；期望表达参考（含可接受变体）：" + "、".join(
-        [*expect, *variants])
-    data = await chat_json(
-        [{"role": "system", "content": JUDGE_SYSTEM},
-         {"role": "user",
-          "content": f"年级：{grade}\nAI 说的英文：{ai_en}{target}\n"
-                     f"学生说的（ASR 转写）：{text}"}],
-        deep_think=True)
-    verdict = data.get("verdict")
-    if verdict not in ("correct", "wrong", "uncertain"):
-        verdict = "uncertain"
-    return {"verdict": verdict,
-            "feedbackZh": str(data.get("feedbackZh") or "没听清，再大声说一遍试试？")}
+def _hint_system(scene_name: str, zh_desc: str, grade: str) -> str:
+    return (
+        "你是小学 1~3 年级学生的英语口语陪练助手。孩子在情景对话练习中卡住了，"
+        "点了「提示」按钮求助。\n"
+        f"当前场景：{scene_name}。场景描述：{zh_desc}\n"
+        f"孩子年级：{grade}。\n"
+        "要求：用中文写一段温柔鼓励的提示（15~40 字），告诉孩子现在可以试着说什么，"
+        "可以给出一两个简单的英文单词或短句模板，但不要直接替孩子说出完整回答。\n"
+        '只输出 JSON：{"hintZh":"提示文字"}'
+    )
 
 
 def _scene(scene_id: str) -> Optional[dict]:
@@ -81,6 +71,25 @@ def _scene(scene_id: str) -> Optional[dict]:
             if scene.get("sceneId") == scene_id:
                 return scene
     return None
+
+
+def _first_line_en(scene: dict) -> str:
+    """场景脚本的 AI 第一句（开局兜底）。"""
+    units = scene.get("steps") or scene.get("turns") or []
+    if not units:
+        return ""
+    first = units[0]
+    return str(first.get("aiEn") or first.get("expect", [""])[0] or "")
+
+
+async def _last_assistant_en(session_id: str) -> str:
+    """从会话记忆里取 AI 最近一句英文（供提示上下文）。"""
+    history = await sessions.get_history(session_id)
+    for item in reversed(history):
+        content = item.get("content")
+        if item.get("role") == "assistant" and isinstance(content, str) and content:
+            return content
+    return ""
 
 
 # ---------------- 新契约 ----------------
@@ -109,13 +118,20 @@ async def abc_start(request: Request, body: AbcStartBody):
     session_id = "abc-" + uuid.uuid4().hex[:12]
     await sessions.set_meta(session_id, {
         "sceneId": scene["sceneId"], "grade": grade, "mode": mode, "index": 0,
-        "total": len(units)})
+        "total": len(units), "rounds": 0, "totalRounds": DIALOGUE_TURNS})
     first = units[0]
+    first_en = first.get("aiEn") or first.get("expect", [""])[0] or ""
+    # AI 第一句写入会话记忆，后续轮次 LLM 能看到完整上下文
+    await sessions.append_message(
+        session_id, "assistant",
+        f"{first_en}（中文：{first.get('aiZh') or ''}）")
     return ok(request, {
         "sessionId": session_id,
         "step": 0,
         "total": len(units),
-        "en": first.get("aiEn") or first.get("expect", [""])[0],
+        "round": 0,
+        "totalRounds": DIALOGUE_TURNS,
+        "en": first_en,
         "aiZh": first.get("aiZh") or "",
         "tip": first.get("tip") or "",
         "zhDesc": scene["zhDesc"],
@@ -125,6 +141,7 @@ async def abc_start(request: Request, body: AbcStartBody):
 
 @router.post("/abc/dialogue/reply")
 async def abc_reply(request: Request, body: AbcReplyBody):
+    """AI 多轮对话：每轮由 LLM 生成中文反馈 + AI 下一句英文；会话记忆存 Redis。"""
     text = (body.text or "").strip()
     if not text:
         raise ApiError(40001, "没有听到你说的话，再试一次吧")
@@ -134,58 +151,109 @@ async def abc_reply(request: Request, body: AbcReplyBody):
     scene = _scene(meta["sceneId"])
     if not scene:
         raise ApiError(40401, "场景不存在")
-    units = scene.get("steps") or scene.get("turns") or []
-    index = int(meta.get("index") or 0)
-    if index >= len(units):
-        raise ApiError(40001, "本场景已完成")
-    current = units[index]
-    expect = current.get("expect") or []
-    if isinstance(expect, str):
-        expect = [expect]
-    variants = current.get("variants") or []
 
-    client = client_id(request)
     grade = meta.get("grade", "三年级")
+    total_rounds = max(1, min(20, int(meta.get("totalRounds") or DIALOGUE_TURNS)))
+    rounds = int(meta.get("rounds") or 0)  # 已完成的学生发言轮数
 
-    # 第一层：代码预检（快、免费）
-    if _precheck(text, expect, variants):
-        verdict = {"verdict": "correct", "feedbackZh": "听起来很棒！"}
-    else:
-        # 第二层：LLM 精判（深思考）
-        verdict = await _judge(text, expect, variants,
-                               current.get("aiEn", ""), grade)
+    if rounds >= total_rounds:
+        return ok(request, {
+            "verdict": "correct", "feedbackZh": "这一轮练完啦，你真棒！",
+            "stars": 0, "finished": True, "step": rounds,
+            "total": total_rounds, "round": rounds,
+            "totalRounds": total_rounds,
+            "nextEn": "", "nextZh": "", "tip": "",
+        })
+
+    is_last = rounds + 1 >= total_rounds
+
+    # 组装 LLM 上下文：system（场景+规则）+ 会话记忆（最近若干条）+ 本轮发言
+    history = await sessions.get_history(body.sessionId)
+    msgs: List[dict] = [{
+        "role": "system",
+        "content": _dialogue_system(scene["name"], scene["zhDesc"], grade,
+                                    total_rounds),
+    }]
+    for item in history[-12:]:
+        content = item.get("content")
+        if not isinstance(content, str):
+            content = json.dumps(content, ensure_ascii=False)
+        msgs.append({"role": item.get("role") or "user", "content": content})
+    user_content = f"（学生第 {rounds + 1}/{total_rounds} 轮发言，ASR 转写）：{text}"
+    if is_last:
+        user_content += ("\n这是最后一轮：请先在 feedbackZh 里收尾夸奖，"
+                         "nextEn 给一句英文道别，continue=false。")
+    msgs.append({"role": "user", "content": user_content})
+
+    data = await chat_json(msgs, deep_think=True)
+
+    verdict = data.get("verdict")
+    if verdict not in ("correct", "wrong", "uncertain"):
+        verdict = "uncertain"
+    feedback_zh = str(data.get("feedbackZh") or "").strip() or "说得不错，继续加油！"
+    next_en = str(data.get("nextEn") or "").strip()
+    next_zh = str(data.get("nextZh") or "").strip()
+    if not next_en:  # AI 漏给下一句时兜底，保证对话不断流
+        next_en = "Nice try! Let's talk more, okay?"
+        next_zh = "说得棒！我们继续聊，好吗？"
+
+    finished = is_last or data.get("continue") is False
+    rounds += 1
+    await sessions.append_message(body.sessionId, "user", text)
+    await sessions.append_message(
+        body.sessionId, "assistant", f"{next_en}（中文：{next_zh}）")
+    await sessions.set_meta(body.sessionId, {**meta, "rounds": rounds})
 
     stars_awarded = 0
-    if verdict["verdict"] == "correct":
+    if verdict == "correct":
         stars_awarded = 10
+        client = client_id(request)
         await rds().incrby(f"abc:{client}:stars", 10)
         await rds().expire(f"abc:{client}:stars", 30 * 86400)
-        index += 1
-        finished = index >= len(units)
-        await sessions.set_meta(body.sessionId, {**meta, "index": index})
-        data = {"verdict": "correct", "feedbackZh": verdict["feedbackZh"],
-                "stars": stars_awarded, "finished": finished,
-                "step": index, "total": len(units)}
-        if not finished:
-            nxt = units[index]
-            data["nextEn"] = nxt.get("aiEn") or ""
-            data["nextZh"] = nxt.get("aiZh") or ""
-            data["tip"] = nxt.get("tip") or ""
-            # 三年级对话：AI 在学生答对后接 followUp 再抛下一问
-            follow = nxt.get("followUp")
-            if follow and meta.get("mode") == "turns":
-                data["nextEn"] = f"{follow} {nxt.get('aiEn') or ''}".strip()
-        return ok(request, data)
 
-    # wrong / uncertain：留在当前轮次，可重说
     return ok(request, {
-        "verdict": verdict["verdict"],
-        "feedbackZh": verdict["feedbackZh"],
-        "stars": 0,
-        "finished": False,
-        "step": index,
-        "total": len(units),
+        "verdict": verdict,
+        "feedbackZh": feedback_zh,
+        "stars": stars_awarded,
+        "finished": finished,
+        "step": rounds,            # 兼容旧契约：当前完成轮数
+        "total": total_rounds,     # 兼容旧契约
+        "round": rounds,
+        "totalRounds": total_rounds,
+        "nextEn": next_en,         # 收尾时为 AI 的道别夸奖句
+        "nextZh": next_zh,
+        "tip": "",
     })
+
+
+@router.post("/abc/dialogue/hint")
+async def abc_hint(request: Request, body: AbcHintBody):
+    """提示文字由 AI 实时生成（不再使用固定文案）。"""
+    meta = await sessions.get_meta(body.sessionId) if body.sessionId else None
+    scene_id = (meta or {}).get("sceneId") or (body.sceneId or "")
+    if not scene_id:
+        raise ApiError(40001, "缺少场景信息，请先选择场景")
+    scene = _scene(scene_id)
+    if not scene:
+        raise ApiError(40401, "场景不存在")
+    grade = (meta or {}).get("grade") or grade_of(request, body.grade)
+
+    current_en = ""
+    if body.sessionId and meta:
+        current_en = await _last_assistant_en(body.sessionId)
+    if not current_en:
+        current_en = _first_line_en(scene)
+
+    data = await chat_json(
+        [{"role": "system",
+          "content": _hint_system(scene["name"], scene["zhDesc"], grade)},
+         {"role": "user",
+          "content": f"AI 刚说的英文：{current_en or '（对话还没开始）'}"}],
+        deep_think=False)
+    hint = str(data.get("hintZh") or "").strip()
+    if not hint:
+        hint = "先听 AI 的句子，再大声跟读一遍吧！"
+    return ok(request, {"hintZh": hint, "sceneId": scene_id})
 
 
 @router.post("/abc/progress")

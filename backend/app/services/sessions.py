@@ -15,7 +15,7 @@ logger = logging.getLogger("kidspark.sessions")
 
 HISTORY_KEY = "chat:{sid}"
 META_KEY = "chatmeta:{sid}"
-MAX_TURNS = 12
+MAX_TURNS = 24  # 保留最近 24 条消息（约 10+ 轮对话记忆）
 TTL_SECONDS = 2 * 3600
 
 
