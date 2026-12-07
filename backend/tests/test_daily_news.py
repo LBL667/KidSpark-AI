@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""知天下每日凌晨 04:00 定时生成、跨天去重、3+5 不重复与 SSE 实时推送测试。"""
+"""知天下每日 09:00 定时生成、跨天去重、3+5 不重复与 SSE 实时推送测试。"""
 import asyncio
 import json
 import sys
@@ -663,7 +663,7 @@ class DailyNewsTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(r_empty.status_code, 200)
             d_empty = r_empty.json()["data"]
             self.assertFalse(d_empty["ready"])
-            self.assertEqual(d_empty["publishHour"], 4)
+            self.assertEqual(d_empty["publishHour"], 9)
             self.assertEqual(d_empty["timezone"], "Asia/Shanghai")
 
             await news_pipeline.seed_default_news_if_empty()
@@ -671,7 +671,7 @@ class DailyNewsTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(r_ready.status_code, 200)
             d_ready = r_ready.json()["data"]
             self.assertTrue(d_ready["ready"])
-            self.assertEqual(d_ready["publishHour"], 4)
+            self.assertEqual(d_ready["publishHour"], 9)
             self.assertEqual(d_ready["timezone"], "Asia/Shanghai")
 
 

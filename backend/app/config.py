@@ -27,14 +27,14 @@ class Settings(BaseSettings):
 
     rss_sources: str = ""
 
-    # 知天下每日凌晨自动生成配置
+    # 知天下每日定时生成配置（默认每天早上 9 点）
     news_history_days: int = 30
     news_feed_ttl_hours: int = 72
     news_image_retention_days: int = 14
     news_cron_retry_count: int = 3
     news_cron_retry_delay: int = 300
     news_timezone: str = "Asia/Shanghai"
-    news_publish_hour: int = 4
+    news_publish_hour: int = 9
     news_auto_schedule: bool = True
 
     static_dir: str = "static"

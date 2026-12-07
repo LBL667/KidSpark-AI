@@ -2,7 +2,7 @@
 """知天下当日新闻生成工作流（核心）。
 
 支持两条链路：
-1. 凌晨 04:00 独立 Cron 容器全量任务 `run_daily_news_job`：
+1. 每天 09:00 独立 Cron 容器全量任务 `run_daily_news_job`：
    - 三个年级（一年级 / 二年级 / 三年级）共用一套每日新闻，按 4 个分类（科技 / 自然 / 艺术 / 体育）生成；
    - 每个分类固定 8 条互不重复新闻：轮播 3 条 + 底部卡片 5 条（每日共 32 条与 32 张配图）；
    - 结合 Redis 30 天历史标题/链接黑名单 + Prompt 语义避重 + 主题轮换种子，确保每日与类目间不重样；
@@ -290,7 +290,7 @@ def _find_article_in_feed(feed: Optional[dict], story_id: str) -> Optional[dict]
 
 
 async def load_story_by_id(grade: Optional[str], story_id: str) -> Optional[dict]:
-    """按 storyId 查询详情：先查当前生效期次，再兜底今/昨两日缓存以平滑跨 4 点切换。"""
+    """按 storyId 查询详情：先查当前生效期次，再兜底今/昨两日缓存以平滑跨 9 点切换。"""
     active = await load_active_feed(grade)
     hit = _find_article_in_feed(active, story_id)
     if hit is not None:
@@ -699,7 +699,7 @@ def _build_feed(
     return feed
 
 
-# ---------------- 每日凌晨定时生成核心 ----------------
+# ---------------- 每日定时生成核心 ----------------
 async def generate_daily_shared_feed(
     date_str: str,
     raw_rss_items: List[dict],
@@ -817,7 +817,7 @@ async def run_daily_news_job(
     force: bool = False,
     target_date: Optional[str] = None,
 ) -> dict:
-    """凌晨 04:00 批处理入口：加锁 -> 抓取公共 RSS -> 生成一套全年级共用新闻 -> 清理旧图。"""
+    """每天 09:00 批处理入口：加锁 -> 抓取公共 RSS -> 生成一套全年级共用新闻 -> 清理旧图。"""
     date_str = target_date or _today_str()
     r = rds()
     lock_key = CRON_LOCK_KEY.format(date=date_str)
@@ -959,7 +959,7 @@ def seconds_until_next_publish(
     now_dt: Optional[datetime] = None,
     publish_hour: Optional[int] = None,
 ) -> float:
-    """计算距离下一次每日发布时刻（默认 Asia/Shanghai 04:00）的剩余秒数。"""
+    """计算距离下一次每日发布时刻（默认 Asia/Shanghai 09:00）的剩余秒数。"""
     current = now_dt or _now_dt()
     hour = settings.news_publish_hour if publish_hour is None else publish_hour
     hour = max(0, min(23, int(hour)))
@@ -970,7 +970,7 @@ def seconds_until_next_publish(
 
 
 async def daily_news_scheduler_loop(stop_event: asyncio.Event) -> None:
-    """单进程运行时的凌晨定时调度循环；到点执行当日新闻生成并推送更新。"""
+    """单进程运行时的每日定时调度循环；到点执行当日新闻生成并推送更新。"""
     while not stop_event.is_set():
         wait_sec = seconds_until_next_publish()
         logger.info(
@@ -987,7 +987,7 @@ async def daily_news_scheduler_loop(stop_event: asyncio.Event) -> None:
         try:
             await run_daily_news_job()
         except Exception:  # noqa: BLE001
-            logger.exception("内置凌晨新闻调度执行失败，将在下一周期重试")
+            logger.exception("每日新闻内置调度执行失败，将在下一周期重试")
 
 
 # ---------------- 兼容原有手动触发 / 补齐任务 ----------------

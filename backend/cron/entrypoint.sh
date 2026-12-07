@@ -15,7 +15,7 @@ PY
 chmod 600 /app/.cron.env
 
 CRON_TZ_VAL="${TZ:-Asia/Shanghai}"
-CRON_SCHED_VAL="${NEWS_CRON_SCHEDULE:-0 4 * * *}"
+CRON_SCHED_VAL="${NEWS_CRON_SCHEDULE:-0 9 * * *}"
 
 cat > /etc/cron.d/kidspark-news <<EOF
 SHELL=/bin/bash

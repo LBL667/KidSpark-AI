@@ -147,7 +147,7 @@ async def news_feed(
             "emptyState": {
                 "icon": "🛰️",
                 "title": "今日新闻正在准备中",
-                "description": "AI 小编辑每天凌晨 4 点准时整理，请稍后再来看看！",
+                "description": "AI 小编辑每天早上 9 点准时整理，请稍后再来看看！",
             },
             "hasMore": False,
             "ready": False,
