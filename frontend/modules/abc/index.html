@@ -262,30 +262,45 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
     }catch(e){toast('对话启动失败，请稍后再试');speechLeft.hidden=true;aiText.textContent='';setPhase('idle');}
   }
 
-  // Web Speech（en-US）一次性录音
+  // Web Speech（en-US）：持续监听，说话中不断重置计时器；静音 3 秒才停止并发送
   const SRClass=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+  const SILENCE_MS=3000;
   function startCapture(){
     if(listening)return;
     if(!SRClass){toast('当前浏览器不支持语音识别，建议用 Chrome / Edge');return;}
     const recog=new SRClass();
-    recog.lang='en-US';recog.interimResults=false;recog.maxAlternatives=3;
-    let got='';
+    recog.lang='en-US';recog.interimResults=true;recog.maxAlternatives=3;
+    let finalText='',interimText='',alts=[],silenceTimer=null,ended=false;
+    const armSilence=()=>{
+      clearTimeout(silenceTimer);
+      silenceTimer=setTimeout(()=>{try{recog.stop();}catch(e){}},SILENCE_MS);
+    };
     listening=true;setPhase('capture');
     recog.onresult=e=>{
-      got=e.results[0][0].transcript;
-      const alts=[...e.results[0]].map(a=>a.transcript);
-      sendReply(got,alts);
+      let interim='';
+      finalText='';
+      for(let i=0;i<e.results.length;i++){
+        const r=e.results[i];
+        if(r.isFinal){finalText+=r[0].transcript;alts=[...r].map(a=>a.transcript);}
+        else interim+=r[0].transcript;
+      }
+      interimText=interim;
+      if(finalText||interimText)armSilence();  // 有人正在说话：不终止，只重置静音计时
     };
     recog.onerror=e=>{
-      listening=false;setPhase('listen');
+      ended=true;listening=false;clearTimeout(silenceTimer);setPhase('listen');
       if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('请允许使用麦克风后再试');
-      else toast('没听清，再点一次麦克风试试');
+      else if(e.error!=='aborted'&&e.error!=='no-speech')toast('没听清，再点一次麦克风试试');
     };
     recog.onend=()=>{
-      listening=false;
-      if(phase==='capture'&&!got){setPhase('listen');toast('没听清，再点一次麦克风试试');}
+      if(ended)return;
+      ended=true;listening=false;clearTimeout(silenceTimer);
+      const text=(finalText||interimText||'').trim();
+      if(text){sendReply(text,alts);}
+      else{setPhase('listen');toast('没听清，再点一次麦克风试试');}
     };
-    try{recog.start();}catch(e){listening=false;}
+    try{recog.start();armSilence();}
+    catch(e){listening=false;clearTimeout(silenceTimer);}
   }
 
   async function sendReply(text,alts){
