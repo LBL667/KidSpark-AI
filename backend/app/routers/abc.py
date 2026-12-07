@@ -124,18 +124,26 @@ async def abc_start(request: Request, body: AbcStartBody):
         "total": len(units), "rounds": 0, "totalRounds": DIALOGUE_TURNS})
     first = units[0]
     first_en = first.get("aiEn") or first.get("expect", [""])[0] or ""
+    first_zh = first.get("aiZh") or ""
+    # 一年级单词跟读：开场白包装成完整引导句，避免 AI 一上来就蹦一个孤零零的单词
+    if mode == "steps":
+        opener_en = f"Welcome! Look and listen. Say: {first_en}"
+        opener_zh = (f"欢迎来到「{scene['name']}」！认真听，跟我读：{first_zh}"
+                     if first_zh else f"跟我读：{first_en}")
+    else:
+        opener_en, opener_zh = first_en, first_zh
     # AI 第一句写入会话记忆，后续轮次 LLM 能看到完整上下文
     await sessions.append_message(
         session_id, "assistant",
-        f"{first_en}（中文：{first.get('aiZh') or ''}）")
+        f"{opener_en}（中文：{opener_zh}）")
     return ok(request, {
         "sessionId": session_id,
         "step": 0,
         "total": len(units),
         "round": 0,
         "totalRounds": DIALOGUE_TURNS,
-        "en": first_en,
-        "aiZh": first.get("aiZh") or "",
+        "en": opener_en,
+        "aiZh": opener_zh,
         "tip": first.get("tip") or "",
         "zhDesc": scene["zhDesc"],
         "sceneName": scene["name"],

@@ -94,7 +94,10 @@
   .poem-card{position:relative;margin-top:4cqw;border-radius:5cqw;padding:1.6cqw;border:2px solid #ffffffd9;box-shadow:0 1.4cqw 3.2cqw #8aa1ce4d;color:#243a76}
   .poem-head{display:flex;align-items:center;justify-content:space-between;gap:2cqw;margin:1.6cqw .8cqw 0}
   .poem-eyebrow{display:inline-flex;align-items:center;min-width:0;margin:0;font-size:2.9cqw;font-weight:800;letter-spacing:.15cqw;color:#fff;background:#00000028;padding:.8cqw 3cqw;border-radius:3cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .poem-fav{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:1.1cqw;padding:.8cqw 2.8cqw;border:0;border-radius:3cqw;background:#00000028;color:#fff;font-size:2.9cqw;font-weight:800;letter-spacing:.1cqw;white-space:nowrap;transition:transform .14s ease,background .18s ease}
+  .poem-fav{flex:0 0 auto;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:1.1cqw;padding:.8cqw 2.8cqw;border:0;border-radius:3cqw;background:#00000028;color:#fff;font-size:2.9cqw;font-weight:800;letter-spacing:.1cqw;white-space:nowrap;transition:transform .14s ease,background .18s ease}
+  .poem-fav.is-fav{background:linear-gradient(160deg,#ffb428,#ff9d12);box-shadow:0 .4cqw 1.4cqw #ff9d1255}
+  .poem-fav.pop .fav-star{animation:starPop .55s cubic-bezier(.34,1.8,.64,1)}
+  @keyframes starPop{0%{transform:scale(.4) rotate(-24deg)}52%{transform:scale(1.55) rotate(12deg)}78%{transform:scale(.88) rotate(-3deg)}100%{transform:scale(1.12) rotate(0)}}
   .poem-fav:active{transform:scale(.94)}
   .poem-fav .fav-star{width:3.8cqw;height:3.8cqw;display:block;flex:0 0 auto;transition:transform .2s cubic-bezier(.22,1,.36,1)}
   .poem-fav .fav-star path{fill:#fff;stroke:#ffffffcc;stroke-width:1.2;stroke-linejoin:round;transition:fill .2s ease,stroke .2s ease}
@@ -124,13 +127,30 @@
   .q-feedback{margin:1.5cqw 0 0;font-size:3.5cqw;line-height:1.6;color:#54617f;min-height:4.5cqw}
   .next-q{width:100%;margin-top:2.5cqw;padding:3.2cqw;border:0;border-radius:100px;background:linear-gradient(#3f9bff,#1878f7);color:#fff;font-size:4.1cqw;font-weight:800}
   .next-q[hidden]{display:none}
-  /* 答题特效浮层：答对 👍 鼓励 / 答错 加油 */
-  .quiz-pop{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%) scale(.5);z-index:70;display:flex;flex-direction:column;align-items:center;gap:1.4cqw;padding:4.2cqw 7.5cqw;border-radius:6cqw;background:#fffffff5;border:1px solid #fff;box-shadow:0 2cqw 6cqw #173d7738;opacity:0;pointer-events:none}
-  .quiz-pop .qp-emoji{font-size:16cqw;line-height:1.15;filter:drop-shadow(0 1cqw 2cqw #00000022)}
-  .quiz-pop .qp-text{font-size:5.2cqw;font-weight:900;color:#1878f7;letter-spacing:.1cqw;white-space:nowrap}
-  .quiz-pop.is-wrong .qp-text{color:#e0862f}
-  .quiz-pop.show{animation:quizPop 1.3s ease forwards}
-  @keyframes quizPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}16%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}28%{transform:translate(-50%,-50%) scale(1)}76%{opacity:1}100%{opacity:0;transform:translate(-50%,-58%) scale(.96)}}
+  /* 答题特效：透明背景，答对弹性放大 + 黄色粒子迸发；答错柔和缩小 */
+  .quiz-pop{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%);z-index:70;display:flex;flex-direction:column;align-items:center;gap:1.2cqw;opacity:0;pointer-events:none}
+  .quiz-pop .qp-emoji{font-size:19cqw;line-height:1.12;filter:drop-shadow(0 1.4cqw 2.6cqw #0a2a6636)}
+  .quiz-pop .qp-text{font-size:5.4cqw;font-weight:900;letter-spacing:.14cqw;white-space:nowrap;color:#ffb428;text-shadow:0 .35cqw 0 #e28a00,0 .8cqw 2.4cqw #ffffffd9}
+  .quiz-pop.is-wrong .qp-text{color:#6c86ad;text-shadow:0 .35cqw 0 #52719c,0 .8cqw 2.4cqw #ffffffd9}
+  .quiz-pop.show{animation:quizPopGreat 1.45s cubic-bezier(.22,1,.36,1) forwards}
+  .quiz-pop.is-wrong.show{animation:quizPopShrink 1.35s ease forwards}
+  @keyframes quizPopGreat{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}
+    20%{opacity:1;transform:translate(-50%,-50%) scale(1.28)}
+    32%{transform:translate(-50%,-50%) scale(.94)}
+    44%{transform:translate(-50%,-50%) scale(1.08)}
+    56%{transform:translate(-50%,-50%) scale(1)}
+    80%{opacity:1}
+    100%{opacity:0;transform:translate(-50%,-64%) scale(1.03)}}
+  @keyframes quizPopShrink{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(1.55)}
+    26%{opacity:1;transform:translate(-50%,-50%) scale(.88)}
+    70%{opacity:1;transform:translate(-50%,-50%) scale(.94)}
+    100%{opacity:0;transform:translate(-50%,-44%) scale(.78)}}
+  /* 迸发粒子（收藏星 / 闯关金色粒子共用） */
+  .spark-p{position:fixed;border-radius:50%;pointer-events:none;z-index:80;animation:sparkFly .65s cubic-bezier(.16,.84,.44,1) forwards}
+  @keyframes sparkFly{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.35)}}
+  @media(prefers-reduced-motion:reduce){.quiz-pop.show,.quiz-pop.is-wrong.show{animation:none;opacity:1}.spark-p{display:none}}
 
   /* 诗笺右上角朗读按钮（生成结果） */
   .poem-read{position:absolute;top:2cqw;right:2cqw;z-index:3;width:12.5cqw;height:12.5cqw;display:grid;place-items:center;border:0;border-radius:50%;background:linear-gradient(160deg,#4aa0ff,#1878f7);color:#fff;box-shadow:0 .9cqw 2.2cqw #1878f766,0 .3cqw .8cqw #1878f740;transition:transform .14s,background .18s}
@@ -239,6 +259,26 @@
   const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   const toastEl=document.getElementById('toast');let toastTimer;
   function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),1300);}
+
+  /* 迸发一圈粒子：从视口坐标 (x,y) 向四周飞散淡出 */
+  function burstSparks(x,y,colors,count,dist){
+    const n=count||14,d=dist||95,rect=document.body.getBoundingClientRect();
+    for(let i=0;i<n;i++){
+      const p=document.createElement('span');
+      p.className='spark-p';
+      const ang=(Math.PI*2*i)/n+Math.random()*.55;
+      const dd=d*(.68+Math.random()*.6);
+      const size=(4+Math.random()*8);
+      p.style.left=x+'px';p.style.top=y+'px';
+      p.style.width=size+'px';p.style.height=size+'px';
+      p.style.background=colors[i%colors.length];
+      p.style.setProperty('--dx',Math.cos(ang)*dd+'px');
+      p.style.setProperty('--dy',Math.sin(ang)*dd+'px');
+      document.body.appendChild(p);
+      setTimeout(()=>p.remove(),720);
+    }
+  }
+  const GOLD=['#ffd43b','#ffb428','#fff3bf','#ffe08a','#ffab2e'];
 
   /* ==== 三入口：页内视图切换（无弹窗） ==== */
   const segBtns=[...document.querySelectorAll('.seg [data-view]')];
@@ -524,6 +564,11 @@
           favBtn.setAttribute('aria-pressed',String(isFav));
           if(favLabel)favLabel.textContent=isFav?'已收藏':'收藏';
           if(isFav){
+            favBtn.classList.remove('pop');
+            void favBtn.offsetWidth;              // 弹性放大重放
+            favBtn.classList.add('pop');
+            const r=favBtn.getBoundingClientRect();  // 金色粒子从星星迸发
+            burstSparks(r.left+r.width/2,r.top+r.height/2,GOLD,12,80);
             const favItem={
               favoriteId:favId,
               type:'poem',
@@ -563,8 +608,12 @@
     quizPopEl.classList.remove('show');
     void quizPopEl.offsetWidth;  // 强制回流，确保动画可重复触发
     quizPopEl.classList.add('show');
+    if(correct){
+      const r=qpEmoji.getBoundingClientRect();  // 答对：金色粒子从大拇指迸发
+      burstSparks(r.left+r.width/2,r.top+r.height/2,GOLD,16,115);
+    }
     clearTimeout(quizPopTimer);
-    quizPopTimer=setTimeout(()=>quizPopEl.classList.remove('show'),1350);
+    quizPopTimer=setTimeout(()=>quizPopEl.classList.remove('show'),1500);
   }
   const qTitle=document.getElementById('q-title'),optionsEl=document.getElementById('options'),
         feedbackEl=document.getElementById('q-feedback'),nextBtn=document.getElementById('next-q'),

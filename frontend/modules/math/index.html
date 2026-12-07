@@ -40,6 +40,21 @@
   .bubble.user img{border-radius:8cqw;margin-top:1.4cqw}
   .bot-row{display:flex;align-items:flex-start;gap:1.6cqw;width:100%}
   .bot-row .avatar{width:14%}
+  /* AI 头像动效：待机呼吸浮动 + 虚线光环旋转 + 柔光；思考/说话时增强 */
+  .avatar{position:relative}
+  .avatar img{position:relative;z-index:1;animation:botFloat 3.2s ease-in-out infinite;filter:drop-shadow(0 .5cqw 1cqw #5ba6f545)}
+  .avatar::before{content:"";position:absolute;inset:-7%;border-radius:50%;border:.35cqw dashed #7ab5ff;opacity:.45;animation:botSpin 10s linear infinite;pointer-events:none}
+  .avatar::after{content:"";position:absolute;inset:-16%;border-radius:50%;background:radial-gradient(circle,#9fd0ff42 0,transparent 68%);animation:botGlow 3.2s ease-in-out infinite;pointer-events:none}
+  @keyframes botFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6%)}}
+  @keyframes botSpin{to{transform:rotate(360deg)}}
+  @keyframes botGlow{0%,100%{opacity:.3;transform:scale(1)}50%{opacity:.75;transform:scale(1.08)}}
+  .avatar.is-thinking::before{animation-duration:2s;opacity:.9;border-color:#4a9dff}
+  .avatar.is-thinking img{animation:botBob .55s ease-in-out infinite}
+  .avatar.is-talking::before{animation-duration:1.4s;opacity:.95;border-color:#3f8dff}
+  .avatar.is-talking::after{animation-duration:1.6s;opacity:.85}
+  .avatar.is-talking img{animation:botBob .42s ease-in-out infinite}
+  @keyframes botBob{0%,100%{transform:translateY(-2%) scale(1)}50%{transform:translateY(-10%) scale(1.06)}}
+  @media(prefers-reduced-motion:reduce){.avatar img,.avatar::before,.avatar::after{animation:none!important}}
   .bubble.bot{position:relative;flex:1;min-width:0;padding:3.2cqw 4.2cqw 3.6cqw;border:2px solid #d1e2ff;border-radius:5cqw;background:linear-gradient(145deg,#f9fbff,#eef5ff);box-shadow:0 2px 6px #b8d2f060}
   .bot-title{font-size:3.5cqw;font-weight:800;color:#1878f7;margin-bottom:1.4cqw}
   .actions{display:flex;justify-content:flex-end;width:92%;margin:2.6cqw auto .6cqw}
@@ -121,10 +136,18 @@
   }
   // 等待 AI 回复时的占位气泡；“换个思路”按钮跟随最新 AI 回复底部
   function thinking(){
+    // 上一条机器人停止"说话"动效
+    conversation.querySelectorAll('.avatar.is-talking').forEach(a=>a.classList.remove('is-talking'));
     const el=bubble('AI 正在思考，请稍等…','bot');
+    const av=el.parentElement&&el.parentElement.querySelector('.avatar');
+    if(av)av.classList.add('is-thinking');  // 思考中：光环加速 + 头像轻跳
     conversation.appendChild(actionsEl);
-    return {el,done(text){el.querySelector('div:nth-child(2)').textContent=text;scrollBottom();},
-            fail(text){el.querySelector('div:nth-child(2)').textContent=text;}};
+    return {el,done(text){
+        if(av){av.classList.remove('is-thinking');av.classList.add('is-talking');}
+        el.querySelector('div:nth-child(2)').textContent=text;scrollBottom();},
+        fail(text){
+        if(av)av.classList.remove('is-thinking');
+        el.querySelector('div:nth-child(2)').textContent=text;}};
   }
   function welcome(){
     bubble('你好呀，我是你的数学辅导小伙伴！可以把不会的题目拍照发给我，或者按住说话告诉我哪里不会，我们一起把它弄明白～','bot',null,'小数岛助教');
