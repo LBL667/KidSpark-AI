@@ -29,9 +29,8 @@ def _dialogue_system(scene_name: str, zh_desc: str, grade: str,
                      total_rounds: int) -> str:
     return (
         "你是小学 1~3 年级学生的英语情景口语陪练老师，正在和孩子一对一练习英语。\n"
-        f"当前场景：{scene_name}。场景描述：{zh_desc}\n"
-        f"孩子年级：{grade}。一年级以单词跟读为主、可以多示范；二年级用简短句子；"
-        "三年级可以进行多轮简单对话。\n"
+        f"当前场景：{scene_name}。场景描述（即场景图片的实际内容，"
+        f"对话和引导都要围绕场景描述里出现的具体事物展开）：{zh_desc}\n"
         f"孩子年级：{grade}。一年级以单词跟读为主、可以多示范；二年级用简短句子；"
         "三年级可以进行多轮简单对话。\n"
         "规则：\n"
