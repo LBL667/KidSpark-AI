@@ -1,13 +1,14 @@
 # -*- coding: utf-8 -*-
 """我的 / 年级 / 家长控制 / 设置 / 关于。数据存 Redis（演示单用户模式）。"""
 import json
+import uuid
 from datetime import datetime
 from typing import Optional
 
 from fastapi import APIRouter, Request
 
 from ..deps import ApiError, client_id, grade_of, ok, rds
-from ..schemas import GradeBody, PoemSaveBody
+from ..schemas import FavoriteAddBody, FavoriteDeleteBody, GradeBody, PoemSaveBody
 
 router = APIRouter(prefix="/api/v1", tags=["user"])
 
@@ -87,12 +88,87 @@ async def save_poem(request: Request, body: PoemSaveBody):
     return ok(request, {"saved": True}, message="已收藏到我的诗集")
 
 
+async def _load_favorites(client: str) -> list:
+    raw = await rds().get(f"user:{client}:favorites")
+    if not raw:
+        return []
+    try:
+        data = json.loads(raw)
+        return data if isinstance(data, list) else []
+    except json.JSONDecodeError:
+        return []
+
+
+async def _save_favorites(client: str, items: list) -> None:
+    await rds().set(
+        f"user:{client}:favorites",
+        json.dumps(items[:100], ensure_ascii=False),
+        ex=30 * 86400,
+    )
+
+
 @router.get("/user/favorites")
 async def user_favorites(request: Request, type: str = "all",
-                         page: int = 1, pageSize: int = 20):
+                         page: int = 1, pageSize: int = 50):
     if type not in ("all", "news", "poem", "word"):
         raise ApiError(40001, "type 参数非法")
-    return ok(request, {"items": [], "total": 0})
+    if page < 1 or not (1 <= pageSize <= 100):
+        raise ApiError(40001, "分页参数非法")
+    client = client_id(request)
+    items = await _load_favorites(client)
+    if type != "all":
+        items = [it for it in items if it.get("type") == type]
+    total = len(items)
+    start = (page - 1) * pageSize
+    return ok(request, {"items": items[start:start + pageSize], "total": total})
+
+
+@router.post("/user/favorites")
+async def add_user_favorite(request: Request, body: FavoriteAddBody):
+    if body.type not in ("news", "poem", "word"):
+        raise ApiError(40001, "type 参数非法")
+    title = body.title.strip()
+    if not title:
+        raise ApiError(40001, "title 不能为空")
+    client = client_id(request)
+    favorite_id = (body.favoriteId or "").strip() or (
+        f"fav-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6]}"
+    )
+    created_at = (body.createdAt or "").strip() or datetime.now().isoformat(timespec="seconds")
+    item = {
+        "favoriteId": favorite_id,
+        "type": body.type,
+        "title": title,
+        "content": body.content,
+        "genre": (body.genre or "").strip(),
+        "createdAt": created_at,
+    }
+    items = await _load_favorites(client)
+    items = [it for it in items if it.get("favoriteId") != favorite_id]
+    items.insert(0, item)
+    await _save_favorites(client, items)
+    return ok(request, {"saved": True, "item": item}, message="已收藏到我的收藏")
+
+
+@router.delete("/user/favorites/{favorite_id}")
+async def remove_user_favorite(request: Request, favorite_id: str):
+    client = client_id(request)
+    items = await _load_favorites(client)
+    remaining = [it for it in items if it.get("favoriteId") != favorite_id]
+    removed = len(items) - len(remaining)
+    await _save_favorites(client, remaining)
+    return ok(request, {"removed": removed, "favoriteId": favorite_id}, message="已取消收藏")
+
+
+@router.post("/user/favorites/batch-delete")
+async def batch_remove_user_favorites(request: Request, body: FavoriteDeleteBody):
+    client = client_id(request)
+    id_set = set(body.ids)
+    items = await _load_favorites(client)
+    remaining = [it for it in items if it.get("favoriteId") not in id_set]
+    removed = len(items) - len(remaining)
+    await _save_favorites(client, remaining)
+    return ok(request, {"removed": removed, "remaining": len(remaining)}, message="已取消收藏")
 
 
 @router.get("/user/report")

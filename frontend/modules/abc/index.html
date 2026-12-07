@@ -13,21 +13,22 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
 
 /* === 情景对话主体 === */
 .scene-wrap{position:relative;margin:-2cqw 2.5cqw 3cqw;padding:3cqw;background:#fff;border:1px solid #fff;border-radius:6cqw;box-shadow:0 1cqw 2.6cqw #8aa1ce38}
-.scene-bar{display:flex;align-items:center;justify-content:space-between;gap:2cqw;background:#fdf6e0;border:1px solid #fff;border-radius:4cqw;padding:1.5cqw 2.2cqw;box-shadow:inset 0 .3cqw 1cqw #fff}
-.scene-title{display:inline-flex;align-items:center;gap:1.8cqw;min-width:0;padding:1.6cqw 3.2cqw;border:1px solid #f0e6cb;border-radius:100px;background:#fff;color:#22315e;font-size:3.7cqw;font-weight:800;white-space:nowrap;box-shadow:0 .4cqw 1cqw #d9cfae55}
-.scene-title .ic-svg{width:4.8cqw;height:4.8cqw;display:block}
+.scene-bar{display:grid;grid-template-columns:minmax(12cqw,1fr) auto minmax(12cqw,1fr);align-items:center;gap:2cqw;background:#fdf6e0;border:1px solid #fff;border-radius:4cqw;padding:1.5cqw 2.8cqw;box-shadow:inset 0 .3cqw 1cqw #fff}
+.scene-title{grid-column:2;justify-self:center;display:inline-flex;align-items:center;justify-content:center;gap:1.8cqw;min-width:0;max-width:100%;padding:1.6cqw 3.6cqw;border:1px solid #f0e6cb;border-radius:100px;background:#fff;color:#22315e;font-size:3.7cqw;font-weight:800;line-height:1.2;text-align:center;white-space:nowrap;box-shadow:0 .4cqw 1cqw #d9cfae55}
+.scene-title .ic-svg{flex:0 0 auto;width:4.8cqw;height:4.8cqw;display:block}
 .scene-title .ic-svg svg{width:100%;height:100%;display:block}
-.scene-title span+span{overflow:hidden;text-overflow:ellipsis}
-.scene-count{flex:0 0 auto;color:#8a94ab;font-size:3.4cqw;font-weight:700}
-.scene-title .caret{display:flex;align-items:center}
-.scene-title .caret svg{width:3cqw;height:3cqw;display:block}
+.scene-title span+span{overflow:hidden;text-overflow:ellipsis;text-align:center}
+.scene-count{grid-column:3;justify-self:end;color:#8a94ab;font-size:3.4cqw;font-weight:700;white-space:nowrap}
 
-.stage{position:relative;margin-top:2.6cqw;aspect-ratio:4/3.1;border-radius:5cqw;overflow:hidden;border:1px solid #fff;box-shadow:inset 0 0 0 2px #ffffff80,0 .8cqw 2cqw #9cb6eb40;background:linear-gradient(165deg,#aee0ff,#cdeeb0 62%,#8fd472);transition:background .3s ease}
+.stage{position:relative;margin-top:2.6cqw;aspect-ratio:4/3;border-radius:5cqw;overflow:hidden;border:1px solid #fff;box-shadow:inset 0 0 0 2px #ffffff80,0 .8cqw 2cqw #9cb6eb40;background:linear-gradient(165deg,#aee0ff,#cdeeb0 62%,#8fd472);transition:background .3s ease}
+.stage-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:0;pointer-events:none}
+.stage-bg[hidden]{display:none}
+.stage.has-img .char{display:none}
 .char{position:absolute;bottom:2cqw;font-size:17cqw;line-height:1;filter:drop-shadow(0 1.2cqw 1.6cqw #00000030)}
 .char.left{left:5cqw}.char.right{right:5cqw}
-.speech{position:absolute;z-index:2;display:flex;align-items:center;gap:1.6cqw;max-width:74%;padding:2.2cqw 3cqw;border:2px solid #fff;border-radius:4.5cqw;background:#ffffffee;color:#17305e;font-size:4cqw;font-weight:800;line-height:1.45;box-shadow:0 .7cqw 1.8cqw #23406e2e;animation:speechIn .3s ease}
-.speech.left{left:3cqw;top:5cqw;border-bottom-left-radius:2cqw}
-.speech.right{right:3cqw;top:16.5cqw;border-bottom-right-radius:2cqw}
+.speech{position:absolute;z-index:2;display:flex;align-items:center;gap:1.6cqw;max-width:74%;padding:2.2cqw 3cqw;border:2px solid #fff;border-radius:4.5cqw;background:#ffffffee;backdrop-filter:blur(4px);color:#17305e;font-size:4cqw;font-weight:800;line-height:1.45;box-shadow:0 .7cqw 1.8cqw #23406e2e;animation:speechIn .3s ease}
+.speech.left{left:3cqw;top:3cqw;border-bottom-left-radius:2cqw}
+.speech.right{right:3cqw;top:15cqw;border-bottom-right-radius:2cqw}
 .speech[hidden]{display:none}
 .speech .say{flex:0 0 auto;display:grid;place-items:center;width:7.4cqw;height:7.4cqw;border:0;border-radius:50%;background:#eaf3ff;box-shadow:0 .3cqw .9cqw #1878f72e}
 .speech .say svg{width:4.2cqw;height:4.2cqw;display:block}
@@ -61,15 +62,6 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
 .op .ic-svg{width:4.6cqw;height:4.6cqw;display:block}
 .op .ic-svg svg{width:100%;height:100%;display:block}
 
-.stars{display:flex;align-items:center;gap:2cqw;margin-top:3.2cqw;padding:2.2cqw 3.4cqw;border:1px solid #f4e8c8;border-radius:100px;background:#fdf6e0}
-.stars .star-ic{display:flex}
-.stars .star-ic svg{width:4.8cqw;height:4.8cqw;display:block}
-.star-num{flex:0 0 auto;color:#6b5a2b;font-size:3.4cqw;font-weight:700}
-.stars .bar{flex:1;height:2.2cqw;border-radius:2cqw;background:#eaddb8;overflow:hidden}
-.stars .bar i{display:block;height:100%;width:0;border-radius:2cqw;background:linear-gradient(90deg,#ffc14d,#ff9d12);transition:width .4s ease}
-.stars .gift{display:flex}
-.stars .gift svg{width:5cqw;height:5cqw;display:block}
-
 .toast{position:fixed;left:50%;bottom:16vh;transform:translateX(-50%);padding:1.7cqw 3.6cqw;background:#142d5ed9;color:#fff;font-size:3.2cqw;font-weight:600;border-radius:3.4cqw;box-shadow:0 .5cqw 1.6cqw #0b1d4640;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;z-index:60}
 .toast.show{opacity:1}
 @media(prefers-reduced-motion:reduce){.mic-btn:before,.mic-btn:after,.mic-btn.is-listening{animation:none!important}.speech{animation:none!important}}
@@ -79,17 +71,18 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
 <header><img class="hero" src="../../assets/Wonder_ABC_UI_assets/header_scene.png" alt="Wonder ABC，AI情景对话，开口说英语！"></header>
 <main class="scene-wrap">
   <div class="scene-bar">
-    <button class="scene-title" id="scene-title" type="button" aria-label="当前情景，点击切换">
-      <span class="ic-svg" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="5" fill="#2f7df6"/><path d="M10 9.3v5.4l4.7-2.7z" fill="#fff"/></svg></span><span id="scene-name">情景对话 · 在公园</span><span class="caret" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="#9aa3ba" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.25 6 7.75l3.5-3.5"/></svg></span>
+    <button class="scene-title" id="scene-title" type="button" aria-label="当前情景">
+      <span class="ic-svg" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="5" fill="#2f7df6"/><path d="M10 9.3v5.4l4.7-2.7z" fill="#fff"/></svg></span><span id="scene-name">在公园</span>
     </button>
-    <span class="scene-count" id="scene-count">1 / 5</span>
+    <span class="scene-count" id="scene-count">1 / 10</span>
   </div>
 
   <div class="stage" id="stage" aria-live="polite">
+    <img class="stage-bg" id="stage-img" alt="" hidden>
     <span class="char left" id="char-left" aria-hidden="true">🐶</span>
     <span class="char right" id="char-right" aria-hidden="true">👦</span>
-    <div class="speech left" id="speech-left">
-      <span class="text" id="ai-text">Hi! What's your name?</span>
+    <div class="speech left" id="speech-left" hidden>
+      <span class="text" id="ai-text"></span>
       <button class="say" id="say-ai" type="button" aria-label="播放 AI 的句子"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.2v5.6h3.6l4.9 3.9V5.3L7.6 9.2H4z" fill="#1878f7"/><path d="M15.8 8.6a4.6 4.6 0 0 1 0 6.8M18.2 6.4a7.8 7.8 0 0 1 0 11.2" stroke="#1878f7" stroke-width="1.9" fill="none" stroke-linecap="round"/></svg></button>
     </div>
     <div class="speech right" id="speech-right" hidden>
@@ -112,34 +105,62 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
     <button class="op" id="switch-scene" type="button"><span class="ic-svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#1878f7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 7.5A9 9 0 0 0 4.8 6M3.5 16.5a9 9 0 0 0 15.7 1.5"/><path d="M20.5 2.8v4.7h-4.7M3.5 21.2v-4.7h4.7"/></svg></span>换场景</button>
     <button class="op" id="hint" type="button"><span class="ic-svg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#1878f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 18h5"/><path d="M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.4 10.9c.8.6 1.3 1.4 1.4 2.1h4c.1-.7.6-1.5 1.4-2.1A6 6 0 0 0 12 3z"/></svg></span>提示</button>
   </div>
-
-  <div class="stars">
-    <span class="star-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z" fill="#ffb428" stroke="#f6921e" stroke-width="1"/></svg></span>
-    <span class="star-num"><b id="star-num">0</b> / 100</span>
-    <span class="bar" id="star-bar-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="对话练习进度"><i id="star-bar"></i></span>
-    <span class="gift" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="9.5" width="18" height="4" rx="1.2" fill="#ff8b3d"/><rect x="5" y="14" width="14" height="7" rx="1.5" fill="#ff6b3d"/><rect x="10.7" y="9.5" width="2.6" height="11.5" fill="#ffd23e"/><path d="M12 9.5C9.2 9.5 6.6 8 7.1 6 7.5 4.3 10 4.5 12 9.5c2-5 4.5-5.2 4.9-3.5.5 2-2.1 3.5-4.9 3.5z" fill="#ffd23e"/></svg></span>
-  </div>
 </main>
 <nav data-shared-nav="Wonder ABC"></nav>
 </div><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="../../shared/navigation.js"></script>
-<script src="../../shared/api.js"></script>
+<script src="../../shared/api.js?v=20261206d"></script>
 <script>
 (()=>{
   // BACKEND_DEV_DOC.md 七：分年级情景口语 + 两层 ASR 容错判定（预检 + LLM 精判在后端）
   const apiLive=()=>window.KidSparkAPI&&window.KidSparkAPI.config&&window.KidSparkAPI.config.USE_MOCK===false;
   const savedGrade=()=>{try{return localStorage.getItem('kidspark:grade')||''}catch(e){return ''}};
-  let scenes=[],sIdx=0,stars=0,phase='idle',sessionId=null,curStep=null,lastReply='';
+  let scenes=[],sIdx=0,phase='idle',sessionId=null,curStep=null,lastReply='',loadedGrade='';
   let listening=false;
 
   const $=id=>document.getElementById(id);
-  const stageEl=$('stage'),aiText=$('ai-text'),replyText=$('reply-text'),
+  const stageEl=$('stage'),stageImg=$('stage-img'),aiText=$('ai-text'),replyText=$('reply-text'),
         speechLeft=$('speech-left'),speechRight=$('speech-right'),
         feedback=$('feedback'),fbTitle=$('fb-title'),fbDesc=$('fb-desc'),
         micBtn=$('mic'),micHint=$('mic-hint'),sceneName=$('scene-name'),
         sceneCount=$('scene-count'),charLeft=$('char-left'),charRight=$('char-right'),
-        starNum=$('star-num'),starBar=$('star-bar'),barWrap=$('star-bar-wrap'),
         toastEl=$('toast');
+  const SCENE_IMAGES={
+    g1_park:'../../assets/Wonder_ABC_UI_assets/scenes/g3_park_fun.jpg',
+    g1_zoo:'../../assets/Wonder_ABC_UI_assets/scenes/g3_zoo_trip.jpg',
+    g1_fruit:'../../assets/Wonder_ABC_UI_assets/scenes/g3_picnic.jpg',
+    g1_family:'../../assets/Wonder_ABC_UI_assets/scenes/g3_music.jpg',
+    g1_classroom:'../../assets/Wonder_ABC_UI_assets/scenes/g3_bookstore.jpg',
+    g1_colors:'../../assets/Wonder_ABC_UI_assets/scenes/g3_museum.jpg',
+    g1_farm:'../../assets/Wonder_ABC_UI_assets/scenes/g3_garden.jpg',
+    g1_toys:'../../assets/Wonder_ABC_UI_assets/scenes/g3_sports.jpg',
+    g1_weather:'../../assets/Wonder_ABC_UI_assets/scenes/g3_beach.jpg',
+    g1_food:'../../assets/Wonder_ABC_UI_assets/scenes/g3_bakery.jpg',
+    g2_school:'../../assets/Wonder_ABC_UI_assets/scenes/g3_music.jpg',
+    g2_supermarket:'../../assets/Wonder_ABC_UI_assets/scenes/g3_bakery.jpg',
+    g2_home:'../../assets/Wonder_ABC_UI_assets/scenes/g3_garden.jpg',
+    g2_library:'../../assets/Wonder_ABC_UI_assets/scenes/g3_bookstore.jpg',
+    g2_playground:'../../assets/Wonder_ABC_UI_assets/scenes/g3_sports.jpg',
+    g2_birthday:'../../assets/Wonder_ABC_UI_assets/scenes/g3_park_fun.jpg',
+    g2_dining:'../../assets/Wonder_ABC_UI_assets/scenes/g3_picnic.jpg',
+    g2_pets:'../../assets/Wonder_ABC_UI_assets/scenes/g3_zoo_trip.jpg',
+    g2_bedtime:'../../assets/Wonder_ABC_UI_assets/scenes/g3_museum.jpg',
+    g2_art:'../../assets/Wonder_ABC_UI_assets/scenes/g3_beach.jpg',
+    g3_garden:'../../assets/Wonder_ABC_UI_assets/scenes/g3_garden.jpg',
+    g3_park_fun:'../../assets/Wonder_ABC_UI_assets/scenes/g3_park_fun.jpg',
+    g3_zoo_trip:'../../assets/Wonder_ABC_UI_assets/scenes/g3_zoo_trip.jpg',
+    g3_bookstore:'../../assets/Wonder_ABC_UI_assets/scenes/g3_bookstore.jpg',
+    g3_bakery:'../../assets/Wonder_ABC_UI_assets/scenes/g3_bakery.jpg',
+    g3_beach:'../../assets/Wonder_ABC_UI_assets/scenes/g3_beach.jpg',
+    g3_picnic:'../../assets/Wonder_ABC_UI_assets/scenes/g3_picnic.jpg',
+    g3_music:'../../assets/Wonder_ABC_UI_assets/scenes/g3_music.jpg',
+    g3_sports:'../../assets/Wonder_ABC_UI_assets/scenes/g3_sports.jpg',
+    g3_museum:'../../assets/Wonder_ABC_UI_assets/scenes/g3_museum.jpg'
+  };
+  stageImg.addEventListener('error',()=>{
+    stageImg.hidden=true;
+    stageEl.classList.remove('has-img');
+  });
   let toastTimer;
   function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),1500);}
   function tts(text,cb){
@@ -149,11 +170,6 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
     u.lang='en-US';u.rate=.85;
     if(cb)u.onend=cb;
     speechSynthesis.speak(u);
-  }
-  function renderStars(){
-    starNum.textContent=stars;
-    starBar.style.width=Math.min(100,stars)+'%';
-    barWrap.setAttribute('aria-valuenow',String(Math.min(100,stars)));
   }
   function setPhase(p){
     phase=p;
@@ -165,27 +181,41 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
   }
   function renderScene(){
     const s=scenes[sIdx];
+    const imgSrc=(s&&(s.image||SCENE_IMAGES[s.sceneId]))||'';
     stageEl.style.background=(s&&s.bg)||'';
+    if(imgSrc){
+      stageImg.src=imgSrc;
+      stageImg.alt=(s&&s.name)?(s.name+'情景插画'):'';
+      stageImg.hidden=false;
+      stageEl.classList.add('has-img');
+    }else{
+      stageImg.removeAttribute('src');
+      stageImg.alt='';
+      stageImg.hidden=true;
+      stageEl.classList.remove('has-img');
+    }
     charLeft.textContent=(s&&s.chars&&s.chars[0])||'🌟';
     charRight.textContent=(s&&s.chars&&s.chars[1])||'👦';
-    sceneName.textContent='情景对话 · '+((s&&s.name)||'');
+    sceneName.textContent=(s&&s.name)||'';
     sceneCount.textContent=scenes.length?((sIdx+1)+' / '+scenes.length):'';
-    aiText.textContent='点击下方麦克风开始对话';
+    aiText.textContent='';
     replyText.textContent='';
-    speechLeft.hidden=false;speechRight.hidden=true;feedback.hidden=true;
+    speechLeft.hidden=true;speechRight.hidden=true;feedback.hidden=true;
     sessionId=null;curStep=null;lastReply='';
     setPhase('idle');
   }
 
   async function loadScenes(){
     if(!apiLive()){
-      sceneName.textContent='情景对话 · 后端未连接';
+      sceneName.textContent='后端未连接';
       toast('后端未连接，启动后端后自动加载情景');
       return;
     }
+    const g=savedGrade();
     try{
-      const res=await window.KidSparkAPI.getAbcScenes(savedGrade()||undefined);
+      const res=await window.KidSparkAPI.getAbcScenes(g?{grade:g}:undefined);
       if(res&&res.code===0&&res.data&&res.data.scenes&&res.data.scenes.length){
+        loadedGrade=g;
         scenes=res.data.scenes;sIdx=0;renderScene();
       }else toast('情景加载失败');
     }catch(e){toast('情景加载失败，请确认后端已启动');}
@@ -202,18 +232,19 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
     const s=scenes[sIdx];
     if(!s){toast('场景还在加载中…');return;}
     if(!apiLive()){toast('后端未连接，无法开始对话');return;}
-    speechRight.hidden=true;feedback.hidden=true;
+    speechLeft.hidden=false;speechRight.hidden=true;feedback.hidden=true;
     aiText.textContent='…';
     setPhase('ai');
     try{
       const res=await window.KidSparkAPI.abcDialogueStart({sceneId:s.sceneId,grade:savedGrade()||undefined});
-      if(res.code!==0||!res.data){toast((res&&res.message)||'对话启动失败');setPhase('idle');return;}
+      if(res.code!==0||!res.data){toast((res&&res.message)||'对话启动失败');speechLeft.hidden=true;aiText.textContent='';setPhase('idle');return;}
       sessionId=res.data.sessionId;curStep=res.data;
+      speechLeft.hidden=false;
       aiText.textContent=res.data.en;
       if(res.data.aiZh)toast(res.data.aiZh+(res.data.tip?'：'+res.data.tip:''));
       setPhase('ai');
       tts(res.data.en,()=>{if(phase==='ai')setPhase('listen');});
-    }catch(e){toast('对话启动失败，请稍后再试');setPhase('idle');}
+    }catch(e){toast('对话启动失败，请稍后再试');speechLeft.hidden=true;aiText.textContent='';setPhase('idle');}
   }
 
   // Web Speech（en-US）一次性录音
@@ -253,7 +284,6 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
       feedback.hidden=false;
       fbTitle.textContent=d.verdict==='correct'?'Great!':d.verdict==='wrong'?'再试一次':'没听清';
       fbDesc.textContent=d.feedbackZh||'';
-      if(d.stars){stars=Math.min(100,stars+d.stars);renderStars();toast('+'+d.stars+' ⭐');}
       if(d.verdict==='correct'){
         if(d.finished){setPhase('done');toast('本场景完成，太棒啦！换个场景继续练吧');}
         else{
@@ -284,7 +314,18 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
   sceneName.parentElement.addEventListener('click',()=>{
     toast('点左下角 🔄 换场景，切换情景对话');
   });
-  renderStars();
+  function syncGrade(){
+    if(savedGrade()!==loadedGrade){
+      if('speechSynthesis' in window)speechSynthesis.cancel();
+      loadScenes();
+    }
+  }
+  window.addEventListener('message',e=>{
+    if(e&&e.data&&e.data.type==='kidspark:activated')syncGrade();
+  });
+  window.addEventListener('storage',e=>{
+    if(e.key==='kidspark:grade')syncGrade();
+  });
   loadScenes();
 })();
 </script></body></html>

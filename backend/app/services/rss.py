@@ -4,13 +4,23 @@ import difflib
 import hashlib
 import logging
 import time
-from datetime import date
-from typing import List
+from datetime import date, datetime
+from typing import List, Optional
+from zoneinfo import ZoneInfo
 
 import feedparser
 import httpx
 
+from ..config import settings
+
 logger = logging.getLogger("kidspark.rss")
+
+
+def _today_str() -> str:
+    try:
+        return datetime.now(ZoneInfo(settings.news_timezone)).date().isoformat()
+    except Exception:  # noqa: BLE001
+        return date.today().isoformat()
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/126.0 Safari/537.36")
@@ -86,9 +96,17 @@ async def fetch_source(client: httpx.AsyncClient, url: str) -> List[dict]:
     return items
 
 
-async def fetch_today_items(sources: List[str]) -> List[dict]:
-    """并发抓取全部源，取当天的条目；全部源失败时返回空列表（由补齐兜底）。"""
-    today_str = date.today().isoformat()
+async def fetch_today_items(
+    sources: List[str],
+    *,
+    exclude_links: Optional[set[str]] = None,
+    exclude_titles: Optional[List[str]] = None,
+    similarity_threshold: float = 0.65,
+) -> List[dict]:
+    """并发抓取全部源，取当天的条目并剔除历史已发内容；全部源失败时返回空列表。"""
+    if not sources:
+        return []
+    today_str = _today_str()
     all_items: List[dict] = []
     async with httpx.AsyncClient() as client:
         results = await __import__("asyncio").gather(
@@ -102,5 +120,21 @@ async def fetch_today_items(sources: List[str]) -> List[dict]:
     # 当天条目不足 10 条时放宽为全部条目（很多源更新慢）
     pool = today_items if len(today_items) >= 10 else all_items
     pool = dedupe(pool)
+    if exclude_links or exclude_titles:
+        blocked_links = exclude_links or set()
+        blocked_titles = exclude_titles or []
+        filtered: List[dict] = []
+        for it in pool:
+            link = (it.get("link") or "").strip()
+            title = it.get("title") or ""
+            if link and link in blocked_links:
+                continue
+            if blocked_titles and any(
+                difflib.SequenceMatcher(None, title, h_title).ratio() > similarity_threshold
+                for h_title in blocked_titles
+            ):
+                continue
+            filtered.append(it)
+        pool = filtered
     pool.sort(key=lambda it: it.get("published") or "", reverse=True)
     return pool[:40]

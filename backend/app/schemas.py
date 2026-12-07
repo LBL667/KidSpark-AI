@@ -73,3 +73,16 @@ class GradeBody(BaseModel):
 class PoemSaveBody(BaseModel):
     title: str = Field(min_length=1, max_length=60)
     content: str = Field(min_length=1, max_length=2000)
+
+
+class FavoriteAddBody(BaseModel):
+    favoriteId: Optional[str] = Field(default=None, max_length=64)
+    type: str = Field(default="poem", max_length=16)
+    title: str = Field(min_length=1, max_length=80)
+    content: str = Field(default="", max_length=2000)
+    genre: Optional[str] = Field(default=None, max_length=32)
+    createdAt: Optional[str] = Field(default=None, max_length=32)
+
+
+class FavoriteDeleteBody(BaseModel):
+    ids: List[str] = Field(min_length=1, max_length=100)

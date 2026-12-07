@@ -20,12 +20,12 @@
   .seg button{flex:1;min-width:0;padding:2.4cqw 0;border:0;border-radius:3cqw;background:transparent;color:#5a6280;font-size:3.6cqw;font-weight:700;white-space:nowrap;transition:background .2s,color .2s,box-shadow .2s}
   .seg button[aria-selected="true"]{background:linear-gradient(#3f9bff,#1878f7);color:#fff;box-shadow:0 .6cqw 1.4cqw #1878f766}
   .panels{padding:0 3cqw 4cqw}
-  .panel[data-panel="create"]{padding-bottom:26cqw}
+  .panel[data-panel="create"]{padding-bottom:34cqw}
   .panel[data-panel="explain"]{padding-bottom:26cqw}
   .panel{display:block;animation:panelIn .24s ease}
   .panel[hidden]{display:none!important}
   @keyframes panelIn{from{opacity:0}to{opacity:1}}
-  @media(prefers-reduced-motion:reduce){.panel{animation:none}}
+  @media(prefers-reduced-motion:reduce){.panel{animation:none}.chip,.chip::before,.chip::after{transition:none!important}}
   .block-title{margin:2.5cqw .5cqw;font-size:4.1cqw;font-weight:800;color:#243a76}
 
   /* === 换诗入口 === */
@@ -55,17 +55,35 @@
   /* AI讲解悬浮按钮：与“按住说话”同款悬浮 dock */
   .play-dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18cqw + env(safe-area-inset-bottom));z-index:40;width:min(88%,430px)}
   .story-hint{margin:2.2cqw 0 0;text-align:center;color:#7b87a6;font-size:3cqw}
-  /* 诗文原文容器（轮播下方） */
-  .poem-text{margin-top:3cqw;background:linear-gradient(168deg,#fffef9,#faf3e4);border:1px solid #fff;border-radius:4.5cqw;padding:4.4cqw 4.6cqw 5cqw;text-align:center;box-shadow:inset 0 .4cqw 1.6cqw #ffffffcc,inset 0 -.3cqw 1cqw #e8dcc055,0 .8cqw 2cqw #8aa1ce26}
-  .poem-text h3{margin:0;font-size:4.4cqw;color:#5a4632;font-weight:800;letter-spacing:.2cqw}
-  .poem-text .meta{margin:.9cqw 0 2.2cqw;font-size:3.2cqw;color:#8a7a5a}
-  .poem-text p{margin:.5cqw 0;font-size:4cqw;line-height:1.9;color:#3d3428;font-family:"Noto Serif SC","STSong","SimSun",serif;letter-spacing:.3cqw}
+  /* 诗文原文容器（轮播下方）与诗词创作诗笺共用统一水墨画窗口 */
+  .poem-text,.poem-sheet{position:relative;width:100%;aspect-ratio:3/4;height:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12cqw 5cqw 14cqw;text-align:center;overflow:hidden;background-color:#f8f3e6;background-image:linear-gradient(180deg,rgba(252,248,239,.14) 0%,rgba(252,248,239,.46) 24%,rgba(252,248,239,.38) 44%,rgba(252,248,239,.14) 72%,rgba(252,248,239,.05) 100%),url('ink-bg.jpg');background-position:center bottom;background-size:cover;background-repeat:no-repeat}
+  .poem-text{margin-top:3cqw;border:1px solid #fff;border-radius:4.5cqw;box-shadow:inset 0 .4cqw 1.6cqw #ffffffcc,inset 0 -.3cqw 1cqw #e8dcc055,0 .8cqw 2cqw #8aa1ce26}
+  .poem-text h3,.poem-sheet h3{margin:0;font-size:6.2cqw;color:#3f2f1e;font-weight:800;line-height:1.45;letter-spacing:.24cqw;text-shadow:0 0 1.4cqw #fffcf5f2,0 0 .5cqw #fffcf5e6}
+  .poem-text .meta{margin:1cqw 0 2.6cqw;font-size:4.1cqw;color:#6e5c42;text-shadow:0 0 1.2cqw #fffcf5f2}
+  .poem-text p,.poem-body p{margin:.6cqw 0;font-size:5.5cqw;line-height:1.78;color:#2f2419;font-family:"Noto Serif SC","STSong","SimSun",serif;letter-spacing:.26cqw;text-shadow:0 0 1.4cqw #fffcf5f2,0 0 .5cqw #fffcf5e6}
+  .poem-text.is-long,.poem-sheet.is-long{padding:9cqw 4.5cqw 11cqw}
+  .poem-text.is-long h3,.poem-sheet.is-long h3{font-size:5.4cqw}
+  .poem-text.is-long .meta{margin:.6cqw 0 1.4cqw;font-size:3.6cqw}
+  .poem-text.is-long p,.poem-sheet.is-long .poem-body p{margin:.3cqw 0;font-size:4.8cqw;line-height:1.62;letter-spacing:.2cqw}
 
   /* === 诗画创作：题材 + 长按说话 + 生成诗 === */
-  .chips{display:flex;flex-wrap:wrap;gap:2cqw;margin-bottom:3cqw}
-  .chip{padding:1.9cqw 3.8cqw;border-radius:100px;border:1.5px solid #dbe6fb;background:#fff;color:#3a4b74;font-size:3.5cqw;font-weight:700;transition:.18s}
-  .chip[aria-pressed="true"]{border-color:#1878f7;background:#eaf3ff;color:#1878f7;box-shadow:0 .4cqw 1cqw #1878f733}
-  .transcript{min-height:20cqw;border:1.5px dashed #cfddf6;border-radius:4cqw;background:#f8fbff;padding:3.4cqw;font-size:3.7cqw;line-height:1.75;color:#54617f;white-space:pre-wrap}
+  .create-stage{position:relative;padding-top:.8cqw}
+  .create-bamboo{position:absolute;top:-1.6cqw;right:-3cqw;width:21cqw;height:auto;pointer-events:none;user-select:none;z-index:0;opacity:.78}
+  .create-title{position:relative;z-index:1;display:inline-flex;align-items:center;gap:1.8cqw;margin:1.4cqw 0 3.2cqw .2cqw;font-size:4.8cqw;font-weight:800;color:#162a5a;letter-spacing:.04em}
+  .create-title-icon{flex:0 0 auto;width:6.4cqw;height:6.4cqw;display:block;filter:drop-shadow(0 .3cqw .6cqw rgba(120,86,40,.22))}
+  .chips{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3cqw 2.6cqw;margin:0 0 5cqw;padding:1.6cqw 1.6cqw 0 0}
+  .chip{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:246/164;padding:0 1.8cqw;border:0;border-radius:3.4cqw;background:transparent;color:#162a5a;font-size:4.1cqw;font-weight:800;letter-spacing:.04em;line-height:1.2;white-space:nowrap;overflow:visible;filter:drop-shadow(0 .7cqw 1.3cqw rgba(128,152,198,.26));transition:transform .16s cubic-bezier(.22,1,.36,1),color .18s ease,filter .18s ease}
+  .chip:active{transform:scale(.97)}
+  .chip::before{content:"";position:absolute;inset:0;background:url('../../assets/Poetry_Create_UI_Assets/card-unselected.png') center/100% 100% no-repeat;pointer-events:none;z-index:0;transition:opacity .18s ease}
+  .chip::after{content:"";position:absolute;left:0;bottom:0;width:calc(258/246*100%);height:calc(176/164*100%);background:url('../../assets/Poetry_Create_UI_Assets/card-selected.png') center/100% 100% no-repeat;pointer-events:none;z-index:1;opacity:0;transform:scale(.96);transform-origin:center bottom;transition:opacity .18s ease,transform .22s cubic-bezier(.22,1,.36,1)}
+  .chip .chip-label{position:relative;z-index:2}
+  .chip[aria-pressed="true"]{color:#fff;text-shadow:0 .35cqw .9cqw rgba(16,78,178,.42);filter:drop-shadow(0 1cqw 2cqw rgba(24,120,247,.32))}
+  .chip[aria-pressed="true"]::before{opacity:0}
+  .chip[aria-pressed="true"]::after{opacity:1;transform:scale(1)}
+  .scroll-stage{position:relative;z-index:1;margin:1.5cqw 0 4.2cqw;min-height:39cqw}
+  .scroll-box{position:relative;margin-left:11.5cqw;width:82.5cqw;aspect-ratio:685/302;display:flex;align-items:center;padding:6.2cqw 10cqw 7.4cqw 18.8cqw;background:url('../../assets/Poetry_Create_UI_Assets/scroll-bg.png') center/100% 100% no-repeat;filter:drop-shadow(0 1cqw 2cqw rgba(122,98,62,.16))}
+  .transcript{width:100%;max-height:100%;overflow-y:auto;border:0;border-radius:0;background:transparent;padding:0;font-size:4.05cqw;font-weight:600;line-height:1.66;letter-spacing:.04em;color:#2f2419;white-space:pre-wrap;word-break:break-word;scrollbar-width:thin}
+  .scholar-boy{position:absolute;left:-1cqw;bottom:-2.6cqw;width:30.5cqw;height:auto;pointer-events:none;user-select:none;z-index:2;filter:drop-shadow(0 .8cqw 1.4cqw rgba(60,48,30,.14));-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 72%,rgba(0,0,0,.55) 85%,transparent 99%);mask-image:linear-gradient(to bottom,#000 0%,#000 72%,rgba(0,0,0,.55) 85%,transparent 99%)}
   .talk-dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18cqw + env(safe-area-inset-bottom));z-index:40;width:min(88%,430px);display:flex;flex-direction:column;align-items:center}
   .talk-btn{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:2.6cqw;width:100%;height:14.5cqw;border:0;border-radius:100px;background:linear-gradient(160deg,#4aa0ff,#1878f7);color:#fff;box-shadow:0 1.8cqw 4cqw #1878f770,0 .5cqw 1.2cqw #1878f740;transition:transform .12s}
   .talk-btn:active{transform:scale(.98)}
@@ -74,11 +92,17 @@
   .talk-btn.is-live{background:linear-gradient(160deg,#ff7a7a,#e23b3b);animation:pulse 1s infinite}
   @keyframes pulse{0%,100%{box-shadow:0 0 0 0 #e23b3b55}50%{box-shadow:0 0 0 4cqw #e23b3b00}}
   .poem-card{position:relative;margin-top:4cqw;border-radius:5cqw;padding:1.6cqw;border:2px solid #ffffffd9;box-shadow:0 1.4cqw 3.2cqw #8aa1ce4d;color:#243a76}
-  .poem-eyebrow{display:inline-block;margin:2.4cqw 0 0;font-size:2.9cqw;font-weight:800;letter-spacing:.15cqw;color:#fff;background:#00000028;padding:.8cqw 3cqw;border-radius:3cqw}
-  .poem-sheet{margin-top:2.6cqw;background:linear-gradient(168deg,#fffef9,#faf3e4);border-radius:3.8cqw;padding:4.4cqw 4.6cqw 5cqw;text-align:center;box-shadow:inset 0 .4cqw 1.6cqw #ffffffcc,inset 0 -.3cqw 1cqw #e8dcc055}
-  .poem-sheet h3{margin:0;font-size:4cqw;color:#5a4632;font-weight:800;line-height:1.5}
-  .poem-divider{font-size:3cqw;color:#c9a86a;letter-spacing:1cqw;margin:1.2cqw 0 1.8cqw}
-  .poem-body p{margin:.7cqw 0;font-size:4cqw;line-height:1.9;color:#3d3428;font-family:"Noto Serif SC","STSong","SimSun",serif;letter-spacing:.3cqw}
+  .poem-head{display:flex;align-items:center;justify-content:space-between;gap:2cqw;margin:1.6cqw .8cqw 0}
+  .poem-eyebrow{display:inline-flex;align-items:center;min-width:0;margin:0;font-size:2.9cqw;font-weight:800;letter-spacing:.15cqw;color:#fff;background:#00000028;padding:.8cqw 3cqw;border-radius:3cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .poem-fav{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:1.1cqw;padding:.8cqw 2.8cqw;border:0;border-radius:3cqw;background:#00000028;color:#fff;font-size:2.9cqw;font-weight:800;letter-spacing:.1cqw;white-space:nowrap;transition:transform .14s ease,background .18s ease}
+  .poem-fav:active{transform:scale(.94)}
+  .poem-fav .fav-star{width:3.8cqw;height:3.8cqw;display:block;flex:0 0 auto;transition:transform .2s cubic-bezier(.22,1,.36,1)}
+  .poem-fav .fav-star path{fill:#fff;stroke:#ffffffcc;stroke-width:1.2;stroke-linejoin:round;transition:fill .2s ease,stroke .2s ease}
+  .poem-fav.is-fav .fav-star{transform:scale(1.12)}
+  .poem-fav.is-fav .fav-star path{fill:#ffd43b;stroke:#f59f00}
+  .poem-sheet{margin-top:2.6cqw;border-radius:3.8cqw;box-shadow:inset 0 .4cqw 1.6cqw #ffffffcc,inset 0 -.3cqw 1cqw #e8dcc055}
+  .poem-divider{font-size:3.8cqw;color:#b58f4e;letter-spacing:1cqw;margin:1.2cqw 0 2cqw;text-shadow:0 0 1cqw #fffcf5e6}
+  .poem-sheet.is-long .poem-divider{font-size:3.3cqw;margin:.6cqw 0 1.2cqw}
 
   /* === 出题闯关 === */
   .quiz-head{display:flex;align-items:center;justify-content:space-between;gap:1.5cqw;margin:2.5cqw .5cqw}
@@ -89,8 +113,9 @@
   .quiz-next:active{transform:translateY(1px)}
   .q-card{background:#fff;border:1px solid #fff;border-radius:4.5cqw;padding:4cqw;box-shadow:0 .9cqw 2.2cqw #8aa1ce33}
   /* 对应诗句容器（题目上方） */
-  .q-verse{margin:0 .5cqw 2.2cqw;padding:2.6cqw 4cqw;background:linear-gradient(168deg,#fffdf5,#f7efdc);border:1px solid #f0e6c8;border-radius:3.6cqw;color:#5a4632;font-size:3.9cqw;line-height:1.8;font-family:"Noto Serif SC","STSong","SimSun",serif;letter-spacing:.2cqw;text-align:center;box-shadow:inset 0 .3cqw 1cqw #ffffffcc}
-  .q-verse .v-label{display:block;font-size:2.8cqw;color:#a0906a;font-family:"PingFang SC","Microsoft YaHei",sans-serif;margin-bottom:.6cqw;letter-spacing:.1cqw}
+  .q-verse{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:15cqw;margin:0 .5cqw 2.2cqw;padding:3.4cqw 4cqw;background:linear-gradient(168deg,#fffdf5,#f7efdc);border:1px solid #f0e6c8;border-radius:3.6cqw;color:#5a4632;font-size:5.2cqw;font-weight:600;line-height:1.65;font-family:"Noto Serif SC","STSong","SimSun",serif;text-align:center;box-shadow:inset 0 .3cqw 1cqw #ffffffcc}
+  .q-verse[hidden]{display:none}
+  .q-verse .v-text{display:block;letter-spacing:.22cqw;padding-left:.22cqw;text-align:center}
   .q-title{margin:0 0 3cqw;font-size:4.3cqw;font-weight:800;line-height:1.5}
   .option{display:block;width:100%;text-align:left;margin-bottom:2.2cqw;padding:3.2cqw 4cqw;border-radius:3.4cqw;border:1.5px solid #dbe6fb;background:#f8fbff;color:#26324f;font-size:3.8cqw;font-weight:600;transition:.16s}
   .option:active{transform:scale(.99)}
@@ -134,9 +159,32 @@
 
     <!-- 诗画创作 -->
     <section class="panel" data-panel="create">
-      <h3 class="block-title">选择体裁</h3>
-      <div class="chips" id="themes" role="group" aria-label="选择诗歌体裁"></div>
-      <div class="transcript" id="transcript">按住下方按钮，说出你今天的故事，我来把它写成诗～</div>
+      <div class="create-stage">
+        <svg class="create-bamboo" viewBox="0 0 140 96" fill="none" aria-hidden="true">
+          <path d="M138 6C116 20 96 34 74 52" stroke="#6f947c" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M108 26C95 14 78 10 62 16C75 26 92 30 108 26Z" fill="#89ad95"/>
+          <path d="M100 32C82 28 65 32 52 44C70 46 88 42 100 32Z" fill="#769b83"/>
+          <path d="M118 20C114 8 104 2 92 2C98 12 108 18 118 20Z" fill="#95b7a0"/>
+          <path d="M90 40C74 44 62 55 56 69C72 64 84 53 90 40Z" fill="#86aa92"/>
+          <path d="M126 16C119 29 117 44 123 57C130 44 132 30 126 16Z" fill="#7ea38b"/>
+        </svg>
+        <h3 class="block-title create-title">
+          <svg class="create-title-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect x="7" y="4" width="22" height="5" rx="2.5" fill="#d9b27a" stroke="#7c562c" stroke-width="1.6"/>
+            <rect x="8" y="8" width="20" height="20" rx="2.5" fill="#fff4d6" stroke="#7c562c" stroke-width="1.6"/>
+            <rect x="6" y="25" width="24" height="6" rx="3" fill="#e4c087" stroke="#7c562c" stroke-width="1.6"/>
+            <path d="M13 13h10M13 17.5h10M13 22h7" stroke="#a67e4d" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+          <span>选择体裁</span>
+        </h3>
+        <div class="chips" id="themes" role="group" aria-label="选择诗歌体裁"></div>
+        <div class="scroll-stage">
+          <div class="scroll-box">
+            <div class="transcript" id="transcript">按住下方按钮，说出你今天的故事，我来把它写成诗～</div>
+          </div>
+          <img class="scholar-boy" src="../../assets/Poetry_Create_UI_Assets/scholar-boy.png" alt="" aria-hidden="true">
+        </div>
+      </div>
       <div class="talk-dock">
         <button class="talk-btn" id="talk" aria-label="按住说话">
           <span class="mic" aria-hidden="true">🎙</span>
@@ -169,7 +217,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="../../shared/navigation.js"></script>
-<script src="../../shared/api.js"></script>
+<script src="../../shared/api.js?v=20261206d"></script>
 <script>
 (()=>{
   const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -257,7 +305,10 @@
   const themesEl=document.getElementById('themes');
   themes.forEach((t,i)=>{
     const b=document.createElement('button');
-    b.className='chip';b.type='button';b.textContent=t.key;
+    b.className='chip';b.type='button';
+    const label=document.createElement('span');
+    label.className='chip-label';label.textContent=t.key;
+    b.appendChild(label);
     b.setAttribute('aria-pressed',String(i===0));
     b.addEventListener('click',()=>{
       currentTheme=t;
@@ -320,20 +371,98 @@
   window.addEventListener('pointerup',()=>endTalk());
   window.addEventListener('pointercancel',()=>endTalk());
 
+  const FAV_KEY='kidspark:favorites';
+  let currentFavId=null,currentFavBtn=null;
+  const pad2=n=>String(n).padStart(2,'0');
+  function formatLocalIso(d){
+    return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds());
+  }
+  function readLocalFavorites(){
+    try{const raw=localStorage.getItem(FAV_KEY);const arr=raw?JSON.parse(raw):[];return Array.isArray(arr)?arr:[];}catch(e){return[];}
+  }
+  function writeLocalFavorites(items){
+    try{localStorage.setItem(FAV_KEY,JSON.stringify((items||[]).slice(0,100)));}catch(e){}
+  }
+  function upsertLocalFavorite(item){
+    const list=readLocalFavorites().filter(x=>x&&x.favoriteId!==item.favoriteId);
+    list.unshift(item);
+    writeLocalFavorites(list);
+  }
+  function removeLocalFavorite(id){
+    writeLocalFavorites(readLocalFavorites().filter(x=>x&&x.favoriteId!==id));
+  }
+  function syncFavButtonState(){
+    if(!currentFavId||!currentFavBtn)return;
+    const exists=readLocalFavorites().some(x=>x&&x.favoriteId===currentFavId);
+    currentFavBtn.classList.toggle('is-fav',exists);
+    currentFavBtn.setAttribute('aria-pressed',String(exists));
+    const lbl=currentFavBtn.querySelector('span');
+    if(lbl)lbl.textContent=exists?'已收藏':'收藏';
+  }
+  window.addEventListener('storage',e=>{if(e.key===FAV_KEY)syncFavButtonState();});
+  window.addEventListener('message',e=>{
+    if(e.data&&e.data.type==='kidspark:activated'){
+      if(e.data.view&&['explain','create','quiz'].includes(e.data.view)){
+        showView(e.data.view);
+        if(e.data.view!=='explain')stopSpeak();
+      }
+      syncFavButtonState();
+    }
+  });
+
   async function generatePoem(text){
     if(!apiLive()){toast('后端未连接，暂时无法写诗');return;}
+    currentFavId=null;currentFavBtn=null;
     poemCard.hidden=false;
     poemCard.style.background=currentTheme.grad;
-    poemCard.innerHTML='<span class="poem-eyebrow">✒️ AI 正在为你写诗 · '+currentTheme.key+'</span>'+
+    poemCard.innerHTML='<div class="poem-head"><span class="poem-eyebrow">✒️ AI 正在为你写诗 · '+currentTheme.key+'</span></div>'+
       '<div class="poem-sheet"><h3>构思中，请稍等…</h3></div>';
     try{
       const res=await window.KidSparkAPI.createPoetry({grade:savedGrade()||undefined,genre:currentTheme.key,text});
       if(res.code!==0){poemCard.hidden=true;toast(res.message||'写诗失败，请再试一次');return;}
       const d=res.data;
-      poemCard.innerHTML='<span class="poem-eyebrow">✒️ AI 为你写的小诗 · '+currentTheme.key+'</span>'+
-        '<div class="poem-sheet"><h3>'+(d.title||'我的小诗')+'</h3>'+
+      const title=String(d.title||'我的小诗').trim()||'我的小诗';
+      const lines=(d.lines||[]).map(l=>String(l));
+      const content=lines.join('\n')||title;
+      const favId='fav-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
+      poemCard.innerHTML='<div class="poem-head"><span class="poem-eyebrow">✒️ AI 为你写的小诗 · '+currentTheme.key+'</span>'+
+        '<button class="poem-fav" type="button" aria-pressed="false" aria-label="收藏这首诗">'+
+        '<svg class="fav-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z"/></svg>'+
+        '<span>收藏</span></button></div>'+
+        '<div class="poem-sheet'+(lines.length>=6?' is-long':'')+'"><h3>'+title.replace(/</g,'&lt;')+'</h3>'+
         '<div class="poem-divider" aria-hidden="true">❝ ❞</div>'+
-        '<div class="poem-body">'+(d.lines||[]).map(l=>'<p>'+String(l).replace(/</g,'&lt;')+'</p>').join('')+'</div></div>';
+        '<div class="poem-body">'+lines.map(l=>'<p>'+l.replace(/</g,'&lt;')+'</p>').join('')+'</div></div>';
+      const favBtn=poemCard.querySelector('.poem-fav');
+      currentFavId=favId;currentFavBtn=favBtn;
+      if(favBtn){
+        const favLabel=favBtn.querySelector('span');
+        favBtn.addEventListener('click',()=>{
+          const isFav=favBtn.classList.toggle('is-fav');
+          favBtn.setAttribute('aria-pressed',String(isFav));
+          if(favLabel)favLabel.textContent=isFav?'已收藏':'收藏';
+          if(isFav){
+            const favItem={
+              favoriteId:favId,
+              type:'poem',
+              title,
+              content,
+              genre:currentTheme.key,
+              createdAt:formatLocalIso(new Date())
+            };
+            upsertLocalFavorite(favItem);
+            if(apiLive()&&window.KidSparkAPI&&window.KidSparkAPI.addUserFavorite){
+              window.KidSparkAPI.addUserFavorite(favItem).catch(()=>{});
+            }
+            toast('已收藏到我的收藏');
+          }else{
+            removeLocalFavorite(favId);
+            if(apiLive()&&window.KidSparkAPI&&window.KidSparkAPI.removeUserFavorite){
+              window.KidSparkAPI.removeUserFavorite(favId).catch(()=>{});
+            }
+            toast('已取消收藏');
+          }
+        });
+      }
       toast('小诗生成好啦！');
     }catch(e){poemCard.hidden=true;toast('写诗失败，请稍后再试');}
   }
@@ -365,11 +494,14 @@
     progressEl.textContent='第 '+(qi+1)+' 关 / 共 '+quizData.length+' 关';
     scoreEl.textContent='得分 '+score;
     qTitle.textContent=q.question;
-    // 该题对应的诗句（后端题库数据附带）
+    // 该题对应的诗句（后端题库数据附带，去掉每行末尾标点并居中显示）
     const verseEl=document.getElementById('q-verse');
     if(q.verse){
-      verseEl.hidden=false;
-      verseEl.innerHTML='<span class="v-label">📖 对应诗句</span>'+q.verse;
+      const lines=String(q.verse).split(/\r?\n/).map(s=>s.replace(/[，。！？；：、,.!?;:\s]+$/g,'')).filter(Boolean);
+      if(lines.length){
+        verseEl.hidden=false;
+        verseEl.innerHTML=lines.map(l=>'<span class="v-text">'+l.replace(/</g,'&lt;')+'</span>').join('');
+      }else verseEl.hidden=true;
     }else verseEl.hidden=true;
     feedbackEl.textContent='';
     optionsEl.dataset.done='';
@@ -415,6 +547,7 @@
     // 诗文原文容器（题目 + 作者 + 全文）
     const textEl=document.getElementById('poem-text');
     if(textEl){
+      textEl.classList.toggle('is-long',(p.lines||[]).length>=6);
       textEl.innerHTML='<h3>'+((p.displayTitle||p.title).replace(/</g,'&lt;'))+'</h3>'
         +'<div class="meta">'+(p.dynasty||'')+' · '+(p.author||'')+'</div>'
         +(p.lines||[]).map(l=>'<p>'+String(l).replace(/</g,'&lt;')+'</p>').join('');

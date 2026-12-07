@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dce5ff">
+<title>我的收藏 · KidSpark AI</title>
+<link rel="stylesheet" href="../../shared/app-shell.css">
+<link rel="stylesheet" href="../../shared/navigation.css">
+<style>
+  html{background:#e8efff}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:#101a57}
+  button{font:inherit;cursor:pointer;touch-action:manipulation}
+  button:focus-visible{outline:3px solid #ffbd36;outline-offset:3px}
+  .app{background:linear-gradient(165deg,#cbd6fa 0%,#e0e8ff 34%,#edf3ff 100%)}
+
+  /* === 顶部标题栏：返回 + 星标我的收藏 + 管理 === */
+  .fav-header{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:2.5cqw;padding:4.6cqw 4cqw 3.4cqw;background:linear-gradient(180deg,#cfd9fbeb 0%,#dce5ffdb 76%,rgba(220,229,255,0) 100%);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .head-left{display:flex;align-items:center;gap:2.4cqw;min-width:0}
+  .back-btn{flex:0 0 auto;display:grid;place-items:center;width:9.4cqw;height:9.4cqw;border:1.5px solid rgba(255,255,255,.92);border-radius:50%;background:rgba(255,255,255,.78);color:#18337a;box-shadow:0 .6cqw 1.8cqw rgba(92,116,184,.18);transition:transform .14s ease,background .18s ease}
+  .back-btn:active{transform:scale(.93)}
+  .back-btn svg{width:4.8cqw;height:4.8cqw;display:block}
+  .title-wrap{display:flex;align-items:center;gap:1.8cqw;min-width:0}
+  .title-star{flex:0 0 auto;width:6.4cqw;height:6.4cqw;filter:drop-shadow(0 .4cqw .9cqw rgba(245,159,0,.28))}
+  .title-wrap h1{margin:0;font-size:5.6cqw;font-weight:800;letter-spacing:.04em;color:#101a57;white-space:nowrap}
+  .manage-btn{flex:0 0 auto;min-width:16.5cqw;padding:1.8cqw 4.2cqw;border:1.5px solid rgba(255,255,255,.95);border-radius:999px;background:rgba(255,255,255,.86);color:#1878f7;font-size:3.8cqw;font-weight:800;box-shadow:0 .6cqw 1.8cqw rgba(92,116,184,.16);transition:background .18s ease,color .18s ease,transform .14s ease,opacity .18s ease}
+  .manage-btn:active:not(:disabled){transform:scale(.95)}
+  .manage-btn:disabled{opacity:.42;cursor:not-allowed}
+  .app.is-managing .manage-btn{background:linear-gradient(180deg,#3f9bff,#1878f7);border-color:transparent;color:#fff;box-shadow:0 .8cqw 2cqw rgba(24,120,247,.36)}
+
+  /* === 主体列表区 === */
+  .content{flex:1 1 auto;padding:1cqw 4cqw 22cqw;transition:padding-bottom .25s ease}
+  .app.is-managing .content{padding-bottom:36cqw}
+  .fav-meta{display:flex;align-items:center;justify-content:space-between;margin:0 .8cqw 2.8cqw;font-size:3.3cqw;font-weight:600;color:#5d6a96}
+  .fav-list{display:flex;flex-direction:column;gap:3.2cqw}
+
+  /* === 单条收藏行：左圆圈勾选 + 卡片滑移 + 右侧三点 === */
+  .fav-row{position:relative;overflow:visible;--rail:10.5cqw;z-index:1}
+  .fav-row.is-menu-open{z-index:25}
+
+  .fav-check-btn{position:absolute;left:0;top:50%;transform:translateY(-50%) scale(.75);width:8.6cqw;height:8.6cqw;padding:0;border:0;background:transparent;display:grid;place-items:center;opacity:0;pointer-events:none;z-index:1;transition:opacity .22s ease,transform .24s cubic-bezier(.22,1,.36,1)}
+  .fav-check-circle{width:6.2cqw;height:6.2cqw;border-radius:50%;border:2px solid #96abdc;background:#fff;display:grid;place-items:center;box-shadow:0 .3cqw .9cqw rgba(92,116,184,.16);transition:background .18s ease,border-color .18s ease,transform .16s ease}
+  .fav-check-circle svg{width:3.6cqw;height:3.6cqw;color:#fff;opacity:0;transform:scale(.6);transition:opacity .16s ease,transform .18s ease}
+  .fav-row.is-selected .fav-check-circle{background:#1878f7;border-color:#1878f7}
+  .fav-row.is-selected .fav-check-circle svg{opacity:1;transform:scale(1)}
+  .app.is-managing .fav-check-btn{opacity:1;transform:translateY(-50%) scale(1);pointer-events:auto}
+
+  .fav-more-btn{position:absolute;right:0;top:50%;transform:translateY(-50%);width:8.8cqw;height:8.8cqw;padding:0;border:1px solid rgba(255,255,255,.85);border-radius:50%;background:rgba(255,255,255,.72);color:#5f6f9d;display:grid;place-items:center;z-index:1;box-shadow:0 .4cqw 1.2cqw rgba(102,124,186,.16);transition:opacity .2s ease,background .18s ease,transform .14s ease}
+  .fav-more-btn:hover{background:#fff;color:#1878f7}
+  .fav-more-btn:active{transform:translateY(-50%) scale(.92)}
+  .fav-more-btn svg{width:5cqw;height:5cqw;display:block}
+  .app.is-managing .fav-more-btn{opacity:0;pointer-events:none}
+
+  /* 三点操作气泡菜单 */
+  .more-menu{position:absolute;right:0;top:calc(50% + 5.6cqw);z-index:30;min-width:29cqw;padding:1.4cqw;border-radius:3.6cqw;border:1.5px solid rgba(255,255,255,.96);background:rgba(255,255,255,.97);box-shadow:0 2.4cqw 5.5cqw rgba(24,44,104,.2),0 .5cqw 1.5cqw rgba(24,44,104,.08);transform-origin:top right;animation:menuPop .16s cubic-bezier(.22,1,.36,1)}
+  .more-menu.flip-up{top:auto;bottom:calc(50% + 5.6cqw);transform-origin:bottom right}
+  .more-menu[hidden]{display:none}
+  @keyframes menuPop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+  .more-action{display:flex;align-items:center;justify-content:center;gap:1.6cqw;width:100%;padding:2.3cqw 3.2cqw;border:0;border-radius:2.6cqw;background:transparent;color:#d63939;font-size:3.6cqw;font-weight:700;white-space:nowrap;transition:background .14s ease}
+  .more-action:hover{background:#fff1f1}
+  .more-action:active{background:#ffe3e3}
+  .more-action svg{width:4.2cqw;height:4.2cqw;flex:0 0 auto}
+
+  /* 收藏内容卡片：常态靠左占满 (100% - rail)，管理态右移 rail 遮住三个点 */
+  .fav-card{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:3cqw;width:calc(100% - var(--rail));min-height:19.5cqw;padding:3.4cqw 4.2cqw;border:2px solid #fff;border-radius:4.6cqw;background:#f8faff;text-align:left;color:#101a57;box-shadow:0 1cqw 2.4cqw rgba(155,176,227,.26);transform:translateX(0);transition:transform .3s cubic-bezier(.22,1,.36,1),border-color .18s ease,box-shadow .18s ease}
+  .fav-card:active{box-shadow:0 .5cqw 1.4cqw rgba(155,176,227,.22)}
+  .app.is-managing .fav-card{transform:translateX(var(--rail))}
+  .fav-row.is-selected .fav-card{border-color:#5fa8ff;background:#f4f8ff;box-shadow:0 1cqw 2.6cqw rgba(24,120,247,.18)}
+
+  .fav-time{display:flex;flex-direction:column;gap:.8cqw;min-width:0;flex:0 0 auto}
+  .fav-date{font-size:3.6cqw;font-weight:700;color:#455380;letter-spacing:.02em;white-space:nowrap}
+  .fav-clock{font-size:3.1cqw;font-weight:600;color:#7f8bb0;white-space:nowrap}
+
+  .fav-poem-pill{min-width:0;max-width:58%;display:inline-flex;align-items:center;justify-content:center;gap:1.2cqw;padding:2.1cqw 4.2cqw;border-radius:999px;border:1.5px solid #cfe0ff;background:linear-gradient(135deg,#eef5ff 0%,#e2eeff 100%);color:#173782;font-size:4cqw;font-weight:800;box-shadow:inset 0 .2cqw .6cqw rgba(255,255,255,.9)}
+  .fav-poem-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* === 空状态 === */
+  .empty-card{margin-top:8cqw;padding:10cqw 6cqw;border:2px solid rgba(255,255,255,.92);border-radius:5.4cqw;background:rgba(248,250,255,.88);text-align:center;box-shadow:0 1.2cqw 2.8cqw rgba(155,176,227,.24)}
+  .empty-card[hidden]{display:none}
+  .empty-icon{width:16cqw;height:16cqw;margin:0 auto 3.5cqw;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#fff7dc,#ffeab3);box-shadow:0 .8cqw 2cqw rgba(245,159,0,.18)}
+  .empty-icon svg{width:9cqw;height:9cqw}
+  .empty-card h2{margin:0 0 1.8cqw;font-size:4.6cqw;color:#1b2a62}
+  .empty-card p{margin:0 0 5cqw;font-size:3.5cqw;line-height:1.65;color:#68749c}
+  .go-create-btn{display:inline-flex;align-items:center;justify-content:center;padding:2.8cqw 6.8cqw;border:0;border-radius:999px;background:linear-gradient(180deg,#3f9bff,#1878f7);color:#fff;font-size:3.9cqw;font-weight:800;box-shadow:0 .9cqw 2.2cqw rgba(24,120,247,.34)}
+  .go-create-btn:active{transform:scale(.97)}
+
+  /* === 管理态底部固定批量取消收藏栏 === */
+  .batch-dock{position:fixed;left:50%;bottom:calc(18cqw + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(18px);width:min(88%,430px);z-index:40;display:flex;align-items:center;gap:2.6cqw;padding:2.2cqw 2.4cqw;border:1.5px solid rgba(255,255,255,.95);border-radius:999px;background:rgba(255,255,255,.94);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 2cqw 5cqw rgba(22,46,108,.22);opacity:0;pointer-events:none;transition:opacity .22s ease,transform .26s cubic-bezier(.22,1,.36,1)}
+  .app.is-managing .batch-dock{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+  .select-all-btn{flex:0 0 auto;padding:3cqw 4.2cqw;border:1.5px solid #d5e2fb;border-radius:999px;background:#f4f8ff;color:#27448f;font-size:3.6cqw;font-weight:800;white-space:nowrap}
+  .select-all-btn:active{transform:scale(.96)}
+  .batch-remove-btn{flex:1 1 auto;padding:3.2cqw 4cqw;border:0;border-radius:999px;background:linear-gradient(180deg,#ff7070,#e63b3b);color:#fff;font-size:4cqw;font-weight:800;box-shadow:0 .8cqw 2cqw rgba(230,59,59,.35);transition:opacity .18s ease,transform .14s ease}
+  .batch-remove-btn:active:not(:disabled){transform:scale(.98)}
+  .batch-remove-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+
+  /* === 诗文详情弹窗 === */
+  .poem-modal{position:fixed;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;padding:5cqw;background:rgba(16,26,87,.34);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .2s ease}
+  .poem-modal.is-open{opacity:1;pointer-events:auto}
+  .poem-modal[hidden]{display:none}
+  .modal-card{position:relative;width:100%;max-width:420px;border-radius:5.2cqw;padding:2cqw;border:2px solid #ffffffeb;background:linear-gradient(145deg,#eaf2ff,#d9e7ff);box-shadow:0 3cqw 7cqw rgba(16,26,87,.26);transform:scale(.95);transition:transform .22s cubic-bezier(.22,1,.36,1)}
+  .poem-modal.is-open .modal-card{transform:scale(1)}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;gap:2cqw;padding:1cqw 1.6cqw 2cqw}
+  .modal-meta{display:flex;align-items:center;gap:1.8cqw;flex-wrap:wrap}
+  .modal-badge{padding:.8cqw 2.8cqw;border-radius:999px;background:#1878f7;color:#fff;font-size:3cqw;font-weight:800}
+  .modal-time{font-size:3cqw;font-weight:600;color:#51608d}
+  .modal-close{width:8cqw;height:8cqw;border:0;border-radius:50%;background:rgba(255,255,255,.85);color:#26376b;font-size:4.8cqw;line-height:1;display:grid;place-items:center}
+  .modal-sheet{position:relative;border-radius:4cqw;padding:8cqw 6cqw 10cqw;text-align:center;min-height:66cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;background-color:#f8f3e6;background-image:linear-gradient(180deg,rgba(252,248,239,.18) 0%,rgba(252,248,239,.48) 28%,rgba(252,248,239,.38) 54%,rgba(252,248,239,.16) 100%),url('../poetry/ink-bg.jpg');background-position:center bottom;background-size:cover;background-repeat:no-repeat;box-shadow:inset 0 .4cqw 1.4cqw rgba(255,255,255,.85)}
+  .modal-sheet h3{margin:0;font-size:5cqw;color:#3f2f1e;font-weight:800;text-shadow:0 0 1.2cqw #fffcf5f2}
+  .modal-divider{margin:1.8cqw 0 2.2cqw;font-size:3cqw;color:#b58f4e;letter-spacing:.8cqw}
+  .modal-lines p{margin:.6cqw 0;font-size:4.1cqw;line-height:1.85;color:#2f2419;font-family:"Noto Serif SC","STSong","SimSun",serif;letter-spacing:.25cqw;text-shadow:0 0 1.2cqw #fffcf5f2}
+
+  .toast{position:fixed;z-index:70;left:50%;bottom:24vh;transform:translateX(-50%);padding:1.8cqw 4cqw;background:#142d5ed9;color:#fff;font-size:3.3cqw;font-weight:600;border-radius:3.6cqw;box-shadow:0 .5cqw 1.6cqw #0b1d4640;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
+  .toast.show{opacity:1}
+
+  @media(prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="fav-header">
+    <div class="head-left">
+      <button class="back-btn" id="back-btn" type="button" aria-label="返回个人中心">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="title-wrap">
+        <svg class="title-star" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2.4l2.95 5.98 6.6.96-4.78 4.66 1.13 6.57L12 17.46l-5.9 3.11 1.13-6.57L2.45 9.34l6.6-.96z" fill="#ffd43b" stroke="#f59f00" stroke-width="1.3" stroke-linejoin="round"/>
+        </svg>
+        <h1>我的收藏</h1>
+      </div>
+    </div>
+    <button class="manage-btn" id="manage-btn" type="button" disabled>管理</button>
+  </header>
+
+  <main class="content">
+    <div class="fav-meta" id="fav-meta" hidden>
+      <span id="fav-count-text">共 0 项收藏</span>
+      <span id="fav-mode-hint">点击卡片可查看完整内容</span>
+    </div>
+    <section class="fav-list" id="fav-list" aria-label="收藏内容列表"></section>
+
+    <section class="empty-card" id="empty-card" hidden>
+      <div class="empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 2.4l2.95 5.98 6.6.96-4.78 4.66 1.13 6.57L12 17.46l-5.9 3.11 1.13-6.57L2.45 9.34l6.6-.96z" fill="#ffd43b" stroke="#f59f00" stroke-width="1.3" stroke-linejoin="round"/></svg>
+      </div>
+      <h2>还没有收藏内容</h2>
+      <p>去「诗意园 · 诗词创作」写出你的小诗，点击右上角小星星就能收藏到这里啦～</p>
+      <button class="go-create-btn" id="go-create-btn" type="button">去诗词创作</button>
+    </section>
+  </main>
+
+  <div class="batch-dock" id="batch-dock" aria-hidden="true">
+    <button class="select-all-btn" id="select-all-btn" type="button">全选</button>
+    <button class="batch-remove-btn" id="batch-remove-btn" type="button" disabled>取消收藏</button>
+  </div>
+
+  <div class="poem-modal" id="poem-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-meta">
+          <span class="modal-badge" id="modal-genre">诗歌创作</span>
+          <span class="modal-time" id="modal-time"></span>
+        </div>
+        <button class="modal-close" id="modal-close" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-sheet">
+        <h3 id="modal-title"></h3>
+        <div class="modal-divider" aria-hidden="true">❝ ❞</div>
+        <div class="modal-lines" id="modal-lines"></div>
+      </div>
+    </div>
+  </div>
+
+  <nav data-shared-nav="我的"></nav>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../shared/navigation.js"></script>
+<script src="../../shared/api.js?v=20261206d"></script>
+<script>
+(() => {
+  'use strict';
+
+  const FAV_KEY = 'kidspark:favorites';
+  const appEl = document.getElementById('app');
+  const backBtn = document.getElementById('back-btn');
+  const manageBtn = document.getElementById('manage-btn');
+  const favMeta = document.getElementById('fav-meta');
+  const favCountText = document.getElementById('fav-count-text');
+  const favModeHint = document.getElementById('fav-mode-hint');
+  const favListEl = document.getElementById('fav-list');
+  const emptyCard = document.getElementById('empty-card');
+  const goCreateBtn = document.getElementById('go-create-btn');
+  const batchDock = document.getElementById('batch-dock');
+  const selectAllBtn = document.getElementById('select-all-btn');
+  const batchRemoveBtn = document.getElementById('batch-remove-btn');
+  const poemModal = document.getElementById('poem-modal');
+  const modalGenre = document.getElementById('modal-genre');
+  const modalTime = document.getElementById('modal-time');
+  const modalTitle = document.getElementById('modal-title');
+  const modalLines = document.getElementById('modal-lines');
+  const modalClose = document.getElementById('modal-close');
+  const toastEl = document.getElementById('toast');
+
+  let favorites = [];
+  let isManaging = false;
+  let openMenuId = null;
+  const selectedIds = new Set();
+  let toastTimer = null;
+
+  const apiLive = () => window.KidSparkAPI && window.KidSparkAPI.config && window.KidSparkAPI.config.USE_MOCK === false;
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1400);
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function readLocalFavorites() {
+    try {
+      const raw = localStorage.getItem(FAV_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter(x => x && x.favoriteId) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function writeLocalFavorites(items) {
+    try {
+      localStorage.setItem(FAV_KEY, JSON.stringify((items || []).slice(0, 100)));
+    } catch (e) {}
+  }
+
+  function formatTimeParts(isoStr) {
+    if (!isoStr) return { date: '刚刚', clock: '' };
+    const m = String(isoStr).match(/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):(\d{2})/);
+    if (m) return { date: `${m[2]}月${m[3]}日`, clock: `${m[4]}:${m[5]}` };
+    const d = new Date(isoStr);
+    if (!Number.isNaN(d.getTime())) {
+      const pad = n => String(n).padStart(2, '0');
+      return { date: `${pad(d.getMonth() + 1)}月${pad(d.getDate())}日`, clock: `${pad(d.getHours())}:${pad(d.getMinutes())}` };
+    }
+    return { date: String(isoStr), clock: '' };
+  }
+
+  function updateControls() {
+    const hasItems = favorites.length > 0;
+    manageBtn.disabled = !hasItems;
+    if (!hasItems && isManaging) isManaging = false;
+
+    appEl.classList.toggle('is-managing', isManaging);
+    manageBtn.textContent = isManaging ? '完成' : '管理';
+    batchDock.setAttribute('aria-hidden', String(!isManaging));
+    favMeta.hidden = !hasItems;
+    emptyCard.hidden = hasItems;
+
+    if (hasItems) {
+      favCountText.textContent = `共 ${favorites.length} 项收藏`;
+      favModeHint.textContent = isManaging ? '勾选左侧圆圈批量取消收藏' : '点击卡片查看诗词';
+    }
+
+    const selCount = selectedIds.size;
+    const allSelected = hasItems && selCount === favorites.length;
+    selectAllBtn.textContent = allSelected ? '取消全选' : '全选';
+    batchRemoveBtn.disabled = selCount === 0;
+    batchRemoveBtn.textContent = selCount > 0 ? `取消收藏 (${selCount})` : '取消收藏';
+  }
+
+  function closeMenus() {
+    if (!openMenuId) return;
+    openMenuId = null;
+    favListEl.querySelectorAll('.fav-row.is-menu-open').forEach(row => {
+      row.classList.remove('is-menu-open');
+      const btn = row.querySelector('.fav-more-btn');
+      const menu = row.querySelector('.more-menu');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      if (menu) {
+        menu.hidden = true;
+        menu.classList.remove('flip-up');
+      }
+    });
+  }
+
+  function openMenuForRow(row, id) {
+    const wasOpen = openMenuId === id;
+    closeMenus();
+    if (wasOpen) return;
+    openMenuId = id;
+    row.classList.add('is-menu-open');
+    const btn = row.querySelector('.fav-more-btn');
+    const menu = row.querySelector('.more-menu');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    if (menu) {
+      menu.hidden = false;
+      const rect = row.getBoundingClientRect();
+      if (rect.bottom + 84 > window.innerHeight - 90) {
+        menu.classList.add('flip-up');
+      }
+    }
+  }
+
+  function renderList() {
+    const validSet = new Set(favorites.map(it => it.favoriteId));
+    [...selectedIds].forEach(id => {
+      if (!validSet.has(id)) selectedIds.delete(id);
+    });
+    if (openMenuId && !validSet.has(openMenuId)) openMenuId = null;
+
+    favListEl.innerHTML = favorites.map(item => {
+      const id = escapeHtml(item.favoriteId);
+      const title = escapeHtml(item.title || '未命名小诗');
+      const parts = formatTimeParts(item.createdAt);
+      const isSelected = selectedIds.has(item.favoriteId);
+      return (
+        `<article class="fav-row${isSelected ? ' is-selected' : ''}" data-id="${id}">` +
+          `<button class="fav-check-btn" type="button" aria-label="选择 ${title}" aria-pressed="${isSelected}">` +
+            `<span class="fav-check-circle" aria-hidden="true">` +
+              `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.4 11.6 12.8 4.8"/></svg>` +
+            `</span>` +
+          `</button>` +
+          `<button class="fav-card" type="button">` +
+            `<div class="fav-time">` +
+              `<span class="fav-date">${escapeHtml(parts.date)}</span>` +
+              (parts.clock ? `<span class="fav-clock">${escapeHtml(parts.clock)}</span>` : '') +
+            `</div>` +
+            `<div class="fav-poem-pill"><span class="fav-poem-title">${title}</span></div>` +
+          `</button>` +
+          `<button class="fav-more-btn" type="button" aria-label="更多操作" aria-haspopup="menu" aria-expanded="false">` +
+            `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/></svg>` +
+          `</button>` +
+          `<div class="more-menu" role="menu" hidden>` +
+            `<button class="more-action" type="button" role="menuitem" data-action="unfav">` +
+              `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 16.8l-5.6 2.9 1.1-6.2L3 9.1l6.2-.9z"/><path d="M4 4l16 16"/></svg>` +
+              `<span>取消收藏</span>` +
+            `</button>` +
+          `</div>` +
+        `</article>`
+      );
+    }).join('');
+
+    updateControls();
+  }
+
+  function toggleSelection(id, row) {
+    if (selectedIds.has(id)) selectedIds.delete(id);
+    else selectedIds.add(id);
+    const isSel = selectedIds.has(id);
+    row.classList.toggle('is-selected', isSel);
+    const checkBtn = row.querySelector('.fav-check-btn');
+    if (checkBtn) checkBtn.setAttribute('aria-pressed', String(isSel));
+    updateControls();
+  }
+
+  function openPoemDetail(item) {
+    const parts = formatTimeParts(item.createdAt);
+    modalGenre.textContent = item.genre || '诗歌创作';
+    modalTime.textContent = parts.clock ? `${parts.date} ${parts.clock}` : parts.date;
+    modalTitle.textContent = item.title || '我的小诗';
+    const lines = String(item.content || '').split(/\r?\n/).filter(Boolean);
+    modalLines.innerHTML = (lines.length ? lines : ['暂无诗文内容']).map(l => `<p>${escapeHtml(l)}</p>`).join('');
+    poemModal.hidden = false;
+    requestAnimationFrame(() => poemModal.classList.add('is-open'));
+  }
+
+  function closePoemDetail() {
+    if (poemModal.hidden) return;
+    poemModal.classList.remove('is-open');
+    setTimeout(() => {
+      if (!poemModal.classList.contains('is-open')) poemModal.hidden = true;
+    }, 200);
+  }
+
+  async function removeOneFavorite(id) {
+    closeMenus();
+    favorites = favorites.filter(it => it.favoriteId !== id);
+    selectedIds.delete(id);
+    writeLocalFavorites(favorites);
+    renderList();
+    toast('已取消收藏');
+    if (apiLive() && window.KidSparkAPI.removeUserFavorite) {
+      window.KidSparkAPI.removeUserFavorite(id).catch(() => {});
+    }
+  }
+
+  async function removeBatchFavorites() {
+    const ids = [...selectedIds];
+    if (!ids.length) return;
+    const idSet = new Set(ids);
+    favorites = favorites.filter(it => !idSet.has(it.favoriteId));
+    selectedIds.clear();
+    writeLocalFavorites(favorites);
+    if (!favorites.length) isManaging = false;
+    renderList();
+    toast(`已取消收藏 ${ids.length} 项`);
+    if (apiLive() && window.KidSparkAPI.batchRemoveUserFavorites) {
+      window.KidSparkAPI.batchRemoveUserFavorites(ids).catch(() => {});
+    }
+  }
+
+  async function loadFavorites() {
+    favorites = readLocalFavorites();
+    renderList();
+    if (!apiLive() || !window.KidSparkAPI.getUserFavorites) return;
+    try {
+      const res = await window.KidSparkAPI.getUserFavorites({ page: 1, pageSize: 50 });
+      if (res && res.code === 0 && res.data && Array.isArray(res.data.items)) {
+        favorites = res.data.items;
+        writeLocalFavorites(favorites);
+        renderList();
+      }
+    } catch (e) {
+      // 保留本地数据兜底
+    }
+  }
+
+  backBtn.addEventListener('click', () => {
+    location.href = 'index.html';
+  });
+
+  manageBtn.addEventListener('click', () => {
+    if (!favorites.length) return;
+    closeMenus();
+    isManaging = !isManaging;
+    if (!isManaging) selectedIds.clear();
+    renderList();
+  });
+
+  selectAllBtn.addEventListener('click', () => {
+    if (!favorites.length) return;
+    if (selectedIds.size === favorites.length) {
+      selectedIds.clear();
+    } else {
+      favorites.forEach(it => selectedIds.add(it.favoriteId));
+    }
+    renderList();
+  });
+
+  batchRemoveBtn.addEventListener('click', removeBatchFavorites);
+
+  goCreateBtn.addEventListener('click', () => {
+    if (window.parent && window.parent !== window) {
+      try {
+        window.parent.postMessage({ type: 'kidspark:navigate', route: '诗意园', view: 'create' }, '*');
+        return;
+      } catch (e) {}
+    }
+    location.href = '../poetry/index.html?view=create';
+  });
+
+  favListEl.addEventListener('click', e => {
+    const row = e.target.closest('.fav-row');
+    if (!row) return;
+    const id = row.dataset.id;
+
+    if (e.target.closest('.more-action[data-action="unfav"]')) {
+      removeOneFavorite(id);
+      return;
+    }
+
+    if (e.target.closest('.fav-more-btn')) {
+      if (isManaging) return;
+      openMenuForRow(row, id);
+      return;
+    }
+
+    if (e.target.closest('.fav-check-btn')) {
+      if (!isManaging) return;
+      toggleSelection(id, row);
+      return;
+    }
+
+    if (e.target.closest('.fav-card')) {
+      if (isManaging) {
+        toggleSelection(id, row);
+        return;
+      }
+      if (openMenuId) {
+        closeMenus();
+        return;
+      }
+      const item = favorites.find(it => it.favoriteId === id);
+      if (item) openPoemDetail(item);
+    }
+  });
+
+  document.addEventListener('click', e => {
+    if (openMenuId && !e.target.closest('.fav-row.is-menu-open')) {
+      closeMenus();
+    }
+  });
+
+  modalClose.addEventListener('click', closePoemDetail);
+  poemModal.addEventListener('click', e => {
+    if (e.target === poemModal) closePoemDetail();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closeMenus();
+      closePoemDetail();
+    }
+  });
+
+  window.addEventListener('storage', e => {
+    if (e.key === FAV_KEY) {
+      favorites = readLocalFavorites();
+      renderList();
+    }
+  });
+
+  window.addEventListener('message', e => {
+    if (e.data && e.data.type === 'kidspark:activated') {
+      loadFavorites();
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) loadFavorites();
+  });
+
+  loadFavorites();
+})();
+</script>
+</body>
+</html>

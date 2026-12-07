@@ -89,6 +89,7 @@ async def abc_scenes(request: Request, grade: Optional[str] = None):
     grade = grade_of(request, grade)
     scenes = poetry_bank.abc_scenes().get(GRADE_KEY.get(grade, "grade3")) or []
     out = [{"sceneId": s["sceneId"], "name": s["name"], "bg": s.get("bg"),
+            "image": s.get("image"),
             "chars": s.get("chars") or [], "zhDesc": s["zhDesc"],
             "totalSteps": len(s.get("steps") or s.get("turns") or [])}
            for s in scenes]

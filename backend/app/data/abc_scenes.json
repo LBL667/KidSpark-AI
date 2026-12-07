@@ -4,6 +4,7 @@
       "sceneId": "g1_park",
       "name": "在公园",
       "bg": "linear-gradient(165deg,#aee0ff 0,#cdeeb0 62%,#8fd472 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_park_fun.jpg",
       "chars": ["🐶", "👦"],
       "zhDesc": "小朋友来到公园散步，草地上有一只可爱的小狗，天上飞着小鸟，旁边还开着一朵花。",
       "steps": [
@@ -16,6 +17,7 @@
       "sceneId": "g1_zoo",
       "name": "在动物园",
       "bg": "linear-gradient(165deg,#ffe3b8 0,#d8f3d0 55%,#a8e6a0 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_zoo_trip.jpg",
       "chars": ["🐼", "👦"],
       "zhDesc": "动物园里，熊猫抱着竹子吃得津津有味，大象在喷水，狮子在晒太阳。",
       "steps": [
@@ -28,12 +30,104 @@
       "sceneId": "g1_fruit",
       "name": "在水果店",
       "bg": "linear-gradient(165deg,#ffd9d0 0,#ffeec8 60%,#ffe2a8 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_picnic.jpg",
       "chars": ["🍎", "👩"],
       "zhDesc": "水果店里摆满了红苹果、黄香蕉和甜甜的橙子，小朋友跟妈妈来买水果。",
       "steps": [
         {"aiEn": "apple", "aiZh": "苹果", "tip": "跟我读：apple（红红的苹果）", "expect": "apple", "variants": ["an apple", "apples"]},
         {"aiEn": "banana", "aiZh": "香蕉", "tip": "跟我读：banana（弯弯的香蕉）", "expect": "banana", "variants": ["a banana", "bananas"]},
         {"aiEn": "orange", "aiZh": "橙子", "tip": "跟我读：orange（甜甜的橙子）", "expect": "orange", "variants": ["an orange", "oranges"]}
+      ]
+    },
+    {
+      "sceneId": "g1_family",
+      "name": "在家里",
+      "bg": "linear-gradient(165deg,#ffe9d6 0,#fff6df 60%,#ffdcb8 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_music.jpg",
+      "chars": ["🐱", "👧"],
+      "zhDesc": "温馨的客厅里，妈妈在泡茶，爸爸在看报纸，小猫咪趴在沙发旁打盹。",
+      "steps": [
+        {"aiEn": "mom", "aiZh": "妈妈", "tip": "跟我读：mom（亲爱的妈妈）", "expect": "mom", "variants": ["mum", "mother", "my mom"]},
+        {"aiEn": "dad", "aiZh": "爸爸", "tip": "跟我读：dad（温暖的爸爸）", "expect": "dad", "variants": ["father", "my dad"]},
+        {"aiEn": "cat", "aiZh": "小猫", "tip": "跟我读：cat（喵喵叫的小猫）", "expect": "cat", "variants": ["a cat", "cats"]}
+      ]
+    },
+    {
+      "sceneId": "g1_classroom",
+      "name": "在教室",
+      "bg": "linear-gradient(165deg,#d8e8ff 0,#eef6ff 60%,#cde2ff 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_bookstore.jpg",
+      "chars": ["📚", "🧒"],
+      "zhDesc": "明亮的教室里，课桌上放着打开的课本和一支钢笔，准备开始新的一天学习啦。",
+      "steps": [
+        {"aiEn": "book", "aiZh": "书本", "tip": "跟我读：book（有趣的书本）", "expect": "book", "variants": ["a book", "books"]},
+        {"aiEn": "pen", "aiZh": "钢笔", "tip": "跟我读：pen（写字用的钢笔）", "expect": "pen", "variants": ["a pen", "pens"]},
+        {"aiEn": "desk", "aiZh": "课桌", "tip": "跟我读：desk（整洁的课桌）", "expect": "desk", "variants": ["a desk", "desks"]}
+      ]
+    },
+    {
+      "sceneId": "g1_colors",
+      "name": "彩虹世界",
+      "bg": "linear-gradient(165deg,#ffd6e7 0,#fff2c6 52%,#cbeaff 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_museum.jpg",
+      "chars": ["🌈", "👧"],
+      "zhDesc": "雨过天晴，天空挂起漂亮的彩虹，有红彤彤、蓝澄澄和金灿灿的颜色。",
+      "steps": [
+        {"aiEn": "red", "aiZh": "红色", "tip": "跟我读：red（红红的颜色）", "expect": "red", "variants": ["it is red", "the color red"]},
+        {"aiEn": "blue", "aiZh": "蓝色", "tip": "跟我读：blue（像天空一样的蓝色）", "expect": "blue", "variants": ["it is blue", "the color blue"]},
+        {"aiEn": "yellow", "aiZh": "黄色", "tip": "跟我读：yellow（像太阳一样的黄色）", "expect": "yellow", "variants": ["it is yellow", "the color yellow"]}
+      ]
+    },
+    {
+      "sceneId": "g1_farm",
+      "name": "在农场",
+      "bg": "linear-gradient(165deg,#d8f5c8 0,#f4f8c4 60%,#b8e59a 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_garden.jpg",
+      "chars": ["🐄", "👦"],
+      "zhDesc": "绿油油的农场里，奶牛在吃草，小鸭子在池塘游水，小猪在太阳下打滚。",
+      "steps": [
+        {"aiEn": "cow", "aiZh": "奶牛", "tip": "跟我读：cow（哞哞叫的奶牛）", "expect": "cow", "variants": ["a cow", "cows"]},
+        {"aiEn": "duck", "aiZh": "鸭子", "tip": "跟我读：duck（嘎嘎叫的小鸭子）", "expect": "duck", "variants": ["a duck", "ducks"]},
+        {"aiEn": "pig", "aiZh": "小猪", "tip": "跟我读：pig（胖乎乎的小猪）", "expect": "pig", "variants": ["a pig", "pigs"]}
+      ]
+    },
+    {
+      "sceneId": "g1_toys",
+      "name": "玩具屋",
+      "bg": "linear-gradient(165deg,#e2dcff 0,#ffe5f0 60%,#ffd7e8 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_sports.jpg",
+      "chars": ["⚽", "🧒"],
+      "zhDesc": "玩具架上摆满了圆圆的皮球、可爱的洋娃娃和酷酷的小汽车，你想先玩哪一个？",
+      "steps": [
+        {"aiEn": "ball", "aiZh": "皮球", "tip": "跟我读：ball（圆圆的皮球）", "expect": "ball", "variants": ["a ball", "balls"]},
+        {"aiEn": "doll", "aiZh": "洋娃娃", "tip": "跟我读：doll（可爱的洋娃娃）", "expect": "doll", "variants": ["a doll", "dolls"]},
+        {"aiEn": "car", "aiZh": "小汽车", "tip": "跟我读：car（跑得快的小汽车）", "expect": "car", "variants": ["a car", "cars", "toy car"]}
+      ]
+    },
+    {
+      "sceneId": "g1_weather",
+      "name": "看天气",
+      "bg": "linear-gradient(165deg,#9fd8ff 0,#dff4ff 62%,#c7ecff 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_beach.jpg",
+      "chars": ["☀️", "👧"],
+      "zhDesc": "站在窗前看看外面的天空，有暖暖的太阳、凉爽的小雨和白白的云朵。",
+      "steps": [
+        {"aiEn": "sun", "aiZh": "太阳", "tip": "跟我读：sun（暖洋洋的太阳）", "expect": "sun", "variants": ["the sun", "sunny"]},
+        {"aiEn": "rain", "aiZh": "下雨", "tip": "跟我读：rain（哗啦啦的雨滴）", "expect": "rain", "variants": ["rainy", "the rain"]},
+        {"aiEn": "cloud", "aiZh": "云朵", "tip": "跟我读：cloud（软绵绵的云朵）", "expect": "cloud", "variants": ["a cloud", "clouds"]}
+      ]
+    },
+    {
+      "sceneId": "g1_food",
+      "name": "早餐桌",
+      "bg": "linear-gradient(165deg,#fff0c8 0,#fff9e6 58%,#ffe4a6 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_bakery.jpg",
+      "chars": ["🥛", "👦"],
+      "zhDesc": "早上起床啦，餐桌上准备了香浓的牛奶、热乎乎的鸡蛋和松软的面包。",
+      "steps": [
+        {"aiEn": "milk", "aiZh": "牛奶", "tip": "跟我读：milk（香香的白牛奶）", "expect": "milk", "variants": ["some milk", "a glass of milk"]},
+        {"aiEn": "egg", "aiZh": "鸡蛋", "tip": "跟我读：egg（圆圆的鸡蛋）", "expect": "egg", "variants": ["an egg", "eggs"]},
+        {"aiEn": "bread", "aiZh": "面包", "tip": "跟我读：bread（松软的面包）", "expect": "bread", "variants": ["some bread", "a bread"]}
       ]
     }
   ],
@@ -42,6 +136,7 @@
       "sceneId": "g2_school",
       "name": "在学校",
       "bg": "linear-gradient(165deg,#d6d9ff 0,#c4e4ff 60%,#a9d4ff 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_music.jpg",
       "chars": ["👩‍🏫", "👧"],
       "zhDesc": "早上到了学校，你遇见了老师，要跟老师打招呼问好。",
       "steps": [
@@ -53,11 +148,108 @@
       "sceneId": "g2_supermarket",
       "name": "在超市",
       "bg": "linear-gradient(165deg,#fff1c9 0,#ffe6e0 55%,#ffd9d0 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_bakery.jpg",
       "chars": ["🛒", "🧒"],
       "zhDesc": "你推着购物车在超市里，想买两个苹果和一把香蕉，要礼貌地对店员说。",
       "steps": [
         {"aiEn": "Two apples, please.", "aiZh": "请给我两个苹果。", "tip": "跟我读，结尾要说 please 才有礼貌", "expect": "two apples please", "variants": ["apples please", "i want two apples please", "two apples"]},
         {"aiEn": "Thank you!", "aiZh": "谢谢！", "tip": "得到帮助要说 Thank you!", "expect": "thank you", "variants": ["thanks", "thank you very much"]}
+      ]
+    },
+    {
+      "sceneId": "g2_home",
+      "name": "回家啦",
+      "bg": "linear-gradient(165deg,#ffe4cb 0,#fff5df 60%,#ffd7b2 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_garden.jpg",
+      "chars": ["🏠", "👦"],
+      "zhDesc": "放学回到家，爸爸妈妈正在客厅迎接你，你要主动打招呼并告诉他们你的心情。",
+      "steps": [
+        {"aiEn": "I am home!", "aiZh": "我回来啦！", "tip": "跟我读：I am home!（回到家开心打招呼）", "expect": "i am home", "variants": ["i'm home", "im home"]},
+        {"aiEn": "How are you today?", "aiZh": "你今天怎么样呀？", "tip": "回答：I am happy! 或 I am fine, thank you!", "expect": "i am happy", "variants": ["i'm happy", "i am fine", "i'm fine", "i am good"]}
+      ]
+    },
+    {
+      "sceneId": "g2_library",
+      "name": "在图书馆",
+      "bg": "linear-gradient(165deg,#d8f0ff 0,#edf7ff 60%,#c6e3ff 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_bookstore.jpg",
+      "chars": ["📖", "👧"],
+      "zhDesc": "图书馆里非常安静，你想向管理员阿姨借一本故事书，说话要轻声又有礼貌。",
+      "steps": [
+        {"aiEn": "Please be quiet.", "aiZh": "请保持安静。", "tip": "跟我读：Please be quiet.（在图书馆要轻声说话）", "expect": "please be quiet", "variants": ["be quiet please", "be quiet"]},
+        {"aiEn": "I like this book.", "aiZh": "我喜欢这本书。", "tip": "跟我读：I like this book.（表达自己喜欢这本书）", "expect": "i like this book", "variants": ["like this book", "i like the book"]}
+      ]
+    },
+    {
+      "sceneId": "g2_playground",
+      "name": "在操场",
+      "bg": "linear-gradient(165deg,#c9f2d8 0,#e9fad8 58%,#a9e4b8 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_sports.jpg",
+      "chars": ["🏃", "👦"],
+      "zhDesc": "下课铃响了，大家一起来到操场跳绳、踢球，快邀请好朋友一起玩吧。",
+      "steps": [
+        {"aiEn": "Let's play together!", "aiZh": "我们一起玩吧！", "tip": "跟我读：Let's play together!（邀请朋友一起玩）", "expect": "let's play together", "variants": ["lets play together", "let's play", "play together"]},
+        {"aiEn": "Pass the ball, please.", "aiZh": "请把球传给我。", "tip": "跟我读：Pass the ball, please.（球场上礼貌要球）", "expect": "pass the ball please", "variants": ["pass the ball", "pass me the ball"]}
+      ]
+    },
+    {
+      "sceneId": "g2_birthday",
+      "name": "生日派对",
+      "bg": "linear-gradient(165deg,#ffe0f0 0,#fff2d9 60%,#ffd0e6 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_park_fun.jpg",
+      "chars": ["🎂", "👧"],
+      "zhDesc": "好朋友今天过生日，桌子上摆着插满蜡烛的蛋糕，大家一起为他送上祝福。",
+      "steps": [
+        {"aiEn": "Happy birthday!", "aiZh": "生日快乐！", "tip": "跟我读：Happy birthday!（祝朋友生日快乐）", "expect": "happy birthday", "variants": ["happy birthday to you"]},
+        {"aiEn": "This gift is for you.", "aiZh": "这个礼物送给你。", "tip": "跟我读：This gift is for you.（送上小礼物）", "expect": "this gift is for you", "variants": ["this is for you", "gift for you"]}
+      ]
+    },
+    {
+      "sceneId": "g2_dining",
+      "name": "吃午饭",
+      "bg": "linear-gradient(165deg,#ffe9c4 0,#fff6df 60%,#ffd79a 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_picnic.jpg",
+      "chars": ["🍚", "🧒"],
+      "zhDesc": "中午吃饭时间到了，桌上有热腾腾的米饭和青菜，先礼貌地说想喝点水吧。",
+      "steps": [
+        {"aiEn": "Some water, please.", "aiZh": "请给我一点水。", "tip": "跟我读：Some water, please.（礼貌地要水喝）", "expect": "some water please", "variants": ["water please", "i want some water"]},
+        {"aiEn": "It is delicious!", "aiZh": "真好吃！", "tip": "跟我读：It is delicious!（夸赞饭菜香甜美味）", "expect": "it is delicious", "variants": ["it's delicious", "delicious", "very delicious"]}
+      ]
+    },
+    {
+      "sceneId": "g2_pets",
+      "name": "小宠物店",
+      "bg": "linear-gradient(165deg,#dff6ea 0,#f4fbe4 60%,#c4ebcf 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_zoo_trip.jpg",
+      "chars": ["🐰", "👧"],
+      "zhDesc": "宠物店里有毛茸茸的小白兔和跳来跳去的小狗，你忍不住赞叹它们真可爱。",
+      "steps": [
+        {"aiEn": "Look at the rabbit!", "aiZh": "看那只小兔子！", "tip": "跟我读：Look at the rabbit!（指着可爱的小兔子）", "expect": "look at the rabbit", "variants": ["look at rabbit", "a cute rabbit"]},
+        {"aiEn": "It is so cute!", "aiZh": "它太可爱啦！", "tip": "跟我读：It is so cute!（夸小动物很可爱）", "expect": "it is so cute", "variants": ["it's so cute", "so cute", "it is cute"]}
+      ]
+    },
+    {
+      "sceneId": "g2_bedtime",
+      "name": "晚安时光",
+      "bg": "linear-gradient(165deg,#c9d6ff 0,#e3e9ff 60%,#b4c6ff 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_museum.jpg",
+      "chars": ["🌙", "👦"],
+      "zhDesc": "夜深了，月亮挂在天空，小星星眨眼睛，该收拾好书包上床睡觉了。",
+      "steps": [
+        {"aiEn": "Time for bed!", "aiZh": "该睡觉啦！", "tip": "跟我读：Time for bed!（准备上床休息）", "expect": "time for bed", "variants": ["it is time for bed", "go to bed"]},
+        {"aiEn": "Good night!", "aiZh": "晚安！", "tip": "跟我读：Good night!（跟爸爸妈妈道晚安）", "expect": "good night", "variants": ["night", "good night mom", "good night dad"]}
+      ]
+    },
+    {
+      "sceneId": "g2_art",
+      "name": "美术课",
+      "bg": "linear-gradient(165deg,#ffdcf4 0,#e6e8ff 58%,#cbe6ff 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_beach.jpg",
+      "chars": ["🎨", "👧"],
+      "zhDesc": "美术课上，大家在用彩色蜡笔画画，你想向同桌借一支蓝色的蜡笔。",
+      "steps": [
+        {"aiEn": "I like drawing!", "aiZh": "我喜欢画画！", "tip": "跟我读：I like drawing!（表达喜欢画画）", "expect": "i like drawing", "variants": ["like drawing", "i love drawing"]},
+        {"aiEn": "Here you are.", "aiZh": "给你。", "tip": "跟我读：Here you are.（把东西递给朋友时说）", "expect": "here you are", "variants": ["here it is", "for you"]}
       ]
     }
   ],
@@ -66,6 +258,7 @@
       "sceneId": "g3_garden",
       "name": "在菜园",
       "bg": "linear-gradient(165deg,#d9f2d0 0,#bfe8a8 55%,#9fd98a 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_garden.jpg",
       "chars": ["🥕", "🧑‍🌾"],
       "zhDesc": "你跟着爷爷来到菜园帮忙。菜园里种着胡萝卜、土豆和西红柿。爷爷想知道你最喜欢吃什么蔬菜，他用英语问你，你要用英语回答你喜欢的蔬菜。",
       "turns": [
@@ -81,6 +274,7 @@
       "sceneId": "g3_park_fun",
       "name": "在游乐园",
       "bg": "linear-gradient(165deg,#c9f0ff 0,#dbe6ff 55%,#ffd6ec 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_park_fun.jpg",
       "chars": ["🎠", "🧒"],
       "zhDesc": "你和好朋友来到游乐园，这里有旋转木马、过山车和棉花糖。好朋友兴奋地用英语邀请你一起玩，你要回应他的邀请。",
       "turns": [
@@ -90,6 +284,134 @@
         {"aiEn": "Do you want cotton candy?", "aiZh": "你想吃棉花糖吗？",
          "expect": ["yes please", "yes", "no thanks"], "variants": ["yes i want cotton candy", "sure", "no thank you"],
          "followUp": "It's sweet and fluffy!"}
+      ]
+    },
+    {
+      "sceneId": "g3_zoo_trip",
+      "name": "逛动物园",
+      "bg": "linear-gradient(165deg,#d6f4cc 0,#fff1c9 55%,#b8e5aa 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_zoo_trip.jpg",
+      "chars": ["🦒", "👧"],
+      "zhDesc": "周末你和朋友一起逛动物园，看见了高高的长颈鹿、胖胖的大熊猫和调皮的小猴子，聊一聊你最喜欢的动物吧。",
+      "turns": [
+        {"aiEn": "Look at the tall giraffe! What is your favorite animal?", "aiZh": "看那只高高的长颈鹿！你最喜欢什么动物？",
+         "expect": ["i like", "my favorite animal is"], "variants": ["i like pandas", "i like monkeys", "my favorite animal is the panda", "i like giraffes"],
+         "followUp": "Awesome! Animals are our good friends."},
+        {"aiEn": "Look, the panda is eating bamboo. Is it cute?", "aiZh": "看，大熊猫正在吃竹子。它可爱吗？",
+         "expect": ["yes it is", "so cute", "yes"], "variants": ["yes it is very cute", "it's so cute", "yes cute"],
+         "followUp": "Let's take a nice photo!"}
+      ]
+    },
+    {
+      "sceneId": "g3_bookstore",
+      "name": "在书店",
+      "bg": "linear-gradient(165deg,#dcecff 0,#f3f7ff 58%,#c6dcfb 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_bookstore.jpg",
+      "chars": ["📚", "🧒"],
+      "zhDesc": "你在儿童书店挑选新书，店员姐姐热情地问你想找哪一类图书，快来用英语告诉她吧。",
+      "turns": [
+        {"aiEn": "Welcome to the bookstore! What book do you want?", "aiZh": "欢迎光临书店！你想找什么书呢？",
+         "expect": ["i want", "story book", "picture book"], "variants": ["i want a story book", "i want a science book", "i like comic books", "a picture book please"],
+         "followUp": "Great choice! Reading makes us smart."},
+        {"aiEn": "This storybook has colorful pictures. Do you like it?", "aiZh": "这本故事书有很多彩色插图，你喜欢吗？",
+         "expect": ["yes i do", "i like it", "yes"], "variants": ["yes i like it very much", "yes please", "it is great"],
+         "followUp": "Enjoy your reading time!"}
+      ]
+    },
+    {
+      "sceneId": "g3_bakery",
+      "name": "在面包店",
+      "bg": "linear-gradient(165deg,#ffe5c8 0,#fff5e4 58%,#ffd5a8 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_bakery.jpg",
+      "chars": ["🥐", "👩‍🍳"],
+      "zhDesc": "路过街角香喷喷的面包店，里面刚出炉了牛角包、小蛋糕和饼干，用英语向烘焙师点一份喜欢的点心吧。",
+      "turns": [
+        {"aiEn": "Everything smells yummy! What would you like?", "aiZh": "这里闻起来真香！你想吃点什么？",
+         "expect": ["i would like", "i want", "cake", "bread"], "variants": ["i would like a cake", "i want some bread", "two cookies please", "a small cake please"],
+         "followUp": "Coming right up! It is fresh and warm."},
+        {"aiEn": "Would you like a cup of milk with it?", "aiZh": "需要再来一杯牛奶搭配吗？",
+         "expect": ["yes please", "no thank you", "yes"], "variants": ["yes please thank you", "sure", "no thanks"],
+         "followUp": "Here is your treat. Enjoy!"}
+      ]
+    },
+    {
+      "sceneId": "g3_beach",
+      "name": "在海边",
+      "bg": "linear-gradient(165deg,#9fe2ff 0,#d9f4ff 55%,#ffe8ba 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_beach.jpg",
+      "chars": ["🏖️", "👦"],
+      "zhDesc": "晴朗的夏日，你和小伙伴来到金色的沙滩，吹着海风、捡贝壳，一起说说你想在海边做什么吧。",
+      "turns": [
+        {"aiEn": "The sea is so blue! What do you want to do?", "aiZh": "大海真蓝呀！你想在海边玩什么？",
+         "expect": ["swim", "sandcastle", "shells", "play"], "variants": ["i want to swim", "let's build a sandcastle", "pick up shells", "play on the beach"],
+         "followUp": "That sounds like so much fun!"},
+        {"aiEn": "Look! I found a pretty shell. What color is it?", "aiZh": "快看！我捡到一个漂亮的贝壳，它是什么颜色的？",
+         "expect": ["it is white", "pink", "yellow", "blue"], "variants": ["it is pink", "it's white", "it is yellow", "white and pink"],
+         "followUp": "What a lovely treasure from the sea!"}
+      ]
+    },
+    {
+      "sceneId": "g3_picnic",
+      "name": "草地野餐",
+      "bg": "linear-gradient(165deg,#ccefc8 0,#eef9d6 60%,#b0e0aa 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_picnic.jpg",
+      "chars": ["🧺", "👧"],
+      "zhDesc": "周末全家人在绿草地上野餐，野餐垫上摆满了三明治、水果和果汁，和家人一起分享美味吧。",
+      "turns": [
+        {"aiEn": "The grass is soft and green! Are you hungry?", "aiZh": "草地软软的、绿油油的！你饿了吗？",
+         "expect": ["yes i am", "a little", "yes"], "variants": ["yes i am hungry", "yes very hungry", "a little bit"],
+         "followUp": "Let's open our picnic basket!"},
+        {"aiEn": "We have sandwiches and juice. Which one do you want first?", "aiZh": "我们有三明治和果汁，你想先吃哪一个？",
+         "expect": ["sandwich", "juice", "i want"], "variants": ["a sandwich please", "i want juice", "sandwiches please", "juice first"],
+         "followUp": "Picnics with family are the best!"}
+      ]
+    },
+    {
+      "sceneId": "g3_music",
+      "name": "音乐教室",
+      "bg": "linear-gradient(165deg,#e4d8ff 0,#f4eaff 58%,#ffd8eb 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_music.jpg",
+      "chars": ["🎹", "🧒"],
+      "zhDesc": "叮咚叮咚，音乐教室里传出好听的旋律！老师想了解你喜欢唱歌还是弹琴，用英语聊聊吧。",
+      "turns": [
+        {"aiEn": "Welcome to the music room! Can you sing a song?", "aiZh": "欢迎来到音乐教室！你会唱歌吗？",
+         "expect": ["yes i can", "i can sing", "yes"], "variants": ["yes i love singing", "yes a little", "sure i can"],
+         "followUp": "Wonderful! Singing makes us cheerful."},
+        {"aiEn": "Do you like playing the piano or the drum?", "aiZh": "你更喜欢弹钢琴还是打鼓呀？",
+         "expect": ["piano", "drum", "i like"], "variants": ["i like the piano", "i like playing the piano", "i like the drum", "both"],
+         "followUp": "Let's play a happy tune together!"}
+      ]
+    },
+    {
+      "sceneId": "g3_sports",
+      "name": "运动会",
+      "bg": "linear-gradient(165deg,#ffdfba 0,#fff5d6 58%,#c9ebff 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_sports.jpg",
+      "chars": ["🏅", "👦"],
+      "zhDesc": "校园运动会开始啦，跑道上热闹极了！同学们都在为比赛加油，来说说你最拿手的运动项目吧。",
+      "turns": [
+        {"aiEn": "Sports Day is here! What sport are you good at?", "aiZh": "运动会开始啦！你最擅长什么运动？",
+         "expect": ["running", "jumping", "swimming", "football", "basketball"], "variants": ["i am good at running", "i like running", "i like basketball", "i can run fast"],
+         "followUp": "Way to go! Keep practicing every day."},
+        {"aiEn": "Ready, set, go! Can we cheer for our team?", "aiZh": "各就各位，预备，跑！我们能一起为队伍加油吗？",
+         "expect": ["yes", "go team", "come on", "let's cheer"], "variants": ["come on", "go go go", "yes let's go"],
+         "followUp": "Hooray! Teamwork makes us strong!"}
+      ]
+    },
+    {
+      "sceneId": "g3_museum",
+      "name": "科技馆",
+      "bg": "linear-gradient(165deg,#cbe5ff 0,#e5f2ff 58%,#d6d9ff 100%)",
+      "image": "../../assets/Wonder_ABC_UI_assets/scenes/g3_museum.jpg",
+      "chars": ["🚀", "👧"],
+      "zhDesc": "你来参观有趣的科学科技馆，展厅里有酷酷的机器人、太阳系模型和飞船，和机器人小导游聊几句吧。",
+      "turns": [
+        {"aiEn": "Hello explorer! Look at the rocket model. Is it cool?", "aiZh": "你好小探险家！看那个火箭模型，酷不酷？",
+         "expect": ["yes it is", "so cool", "very cool", "yes"], "variants": ["yes it is super cool", "yes very cool", "i love rockets"],
+         "followUp": "One day rockets can take us far into space!"},
+        {"aiEn": "What do you want to explore next: robots or stars?", "aiZh": "接下来你想探索机器人还是星星呀？",
+         "expect": ["robots", "stars", "i want"], "variants": ["i want to see robots", "robots please", "stars please", "i like stars"],
+         "followUp": "Follow me to the next discovery!"}
       ]
     }
   ]

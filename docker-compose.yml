@@ -1,0 +1,81 @@
+name: kidspark-ai
+
+services:
+  redis:
+    image: redis:alpine
+    container_name: kidspark-redis
+    command: redis-server --appendonly yes
+    volumes:
+      - kidspark_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    container_name: kidspark-backend
+    ports:
+      - "8001:8001"
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      TZ: Asia/Shanghai
+    volumes:
+      - kidspark_backend_static:/app/static
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "uv",
+          "run",
+          "--no-sync",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/api/v1/health')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: kidspark-frontend
+    ports:
+      - "8000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  news-cron:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.cron
+    container_name: kidspark-news-cron
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      TZ: Asia/Shanghai
+      NEWS_CRON_SCHEDULE: "0 4 * * *"
+    volumes:
+      - kidspark_backend_static:/app/static
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  kidspark_redis_data:
+  kidspark_backend_static:

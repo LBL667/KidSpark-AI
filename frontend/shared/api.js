@@ -24,7 +24,9 @@
     news: {
       feed: '/news/feed',                          // GET    资讯流
       story: '/news/stories/{storyId}',            // GET    新闻详情
-      generate: '/news/generate'                    // POST   生成今日新闻
+      generate: '/news/generate',                  // POST   生成今日新闻
+      version: '/news/version',                    // GET    当前生效期次与版本号
+      stream: '/news/stream'                       // GET    SSE 实时更新推送
     },
     poetry: {
       plan: '/poetry/plan',                        // GET    按年级诗单 + 场景图 + 解说 + 朗读稿
@@ -55,7 +57,8 @@
       profile: '/user/profile',                    // GET    个人资料
       grade: '/user/grade',                        // PATCH  切换年级
       poems: '/user/poems',                        // GET    我的诗集
-      favorites: '/user/favorites',                // GET    我的收藏
+      favorites: '/user/favorites',                // GET/POST/DELETE 我的收藏
+      favoritesBatchDelete: '/user/favorites/batch-delete', // POST 批量取消收藏
       report: '/user/report',                      // GET    学习报告
       parentalControl: '/user/parental-control',   // GET/PUT 家长控制
       settings: '/user/settings',                  // GET/PUT 设置
@@ -193,6 +196,36 @@
       }
       return request('GET', ENDPOINTS.news.generate + '/' + encodeURIComponent(taskId));
     },
+    getNewsVersion: function (params) {
+      if (USE_MOCK) {
+        return mock({ code: 0, data: { grade: currentGrade() || '三年级', date: null, version: null, ready: false } });
+      }
+      return request('GET', ENDPOINTS.news.version, { params: params });
+    },
+    subscribeNewsUpdates: function (opts) {
+      opts = opts || {};
+      if (USE_MOCK || typeof EventSource === 'undefined') {
+        return { close: function () {}, source: null };
+      }
+      var grade = opts.grade || currentGrade() || '三年级';
+      var url = buildUrl(ENDPOINTS.news.stream, { grade: grade });
+      var source = new EventSource(url);
+      source.addEventListener('hello', function (e) {
+        if (!opts.onHello) return;
+        try { opts.onHello(JSON.parse(e.data || '{}')); } catch (err) {}
+      });
+      source.addEventListener('news_updated', function (e) {
+        if (!opts.onUpdate) return;
+        try { opts.onUpdate(JSON.parse(e.data || '{}')); } catch (err) {}
+      });
+      source.onerror = function (err) {
+        if (opts.onError) opts.onError(err);
+      };
+      return {
+        source: source,
+        close: function () { try { source.close(); } catch (e) {} }
+      };
+    },
 
     // ---- 诗意园 ----
     getPoetryPlan: function (params) {
@@ -296,9 +329,25 @@
       if (USE_MOCK) return mock({ items: [], total: 0 });
       return request('GET', ENDPOINTS.user.poems, { params: params });
     },
+    saveUserPoem: function (body) {
+      if (USE_MOCK) return mock({ saved: true });
+      return request('POST', ENDPOINTS.user.poems, { body: body });
+    },
     getUserFavorites: function (params) {
       if (USE_MOCK) return mock({ items: [], total: 0 });
       return request('GET', ENDPOINTS.user.favorites, { params: params });
+    },
+    addUserFavorite: function (body) {
+      if (USE_MOCK) return mock({ code: 0, data: { saved: true, item: body } });
+      return request('POST', ENDPOINTS.user.favorites, { body: body });
+    },
+    removeUserFavorite: function (favoriteId) {
+      if (USE_MOCK) return mock({ code: 0, data: { removed: 1, favoriteId: favoriteId } });
+      return request('DELETE', ENDPOINTS.user.favorites + '/' + encodeURIComponent(favoriteId));
+    },
+    batchRemoveUserFavorites: function (ids) {
+      if (USE_MOCK) return mock({ code: 0, data: { removed: (ids || []).length } });
+      return request('POST', ENDPOINTS.user.favoritesBatchDelete, { body: { ids: ids } });
     },
     getUserReport: function (params) {
       if (USE_MOCK) return mock({ studyMinutes: 0, completedTasks: 0, subjectBreakdown: {} });

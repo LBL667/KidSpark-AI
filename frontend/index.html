@@ -51,11 +51,11 @@
 
   // 五个视图映射：导航名 -> { key(hash), src(iframe 路径) }
   var ROUTES = {
-    '知天下':     { key: 'news',    src: 'modules/news/index.html?v=20261204a' },
-    '诗意园':     { key: 'poetry',  src: 'modules/poetry/index.html?v=20261204a' },
+    '知天下':     { key: 'news',    src: 'modules/news/index.html?v=20261206d' },
+    '诗意园':     { key: 'poetry',  src: 'modules/poetry/index.html?v=20261206h' },
     '小数岛':     { key: 'math',    src: 'modules/math/index.html?v=20261204a' },
-    'Wonder ABC': { key: 'abc',     src: 'modules/abc/index.html?v=20261204a' },
-    '我的':       { key: 'profile', src: 'modules/profile/index.html?v=20261204a' }
+    'Wonder ABC': { key: 'abc',     src: 'modules/abc/index.html?v=20261206g' },
+    '我的':       { key: 'profile', src: 'modules/profile/index.html?v=20261206e' }
   };
   var HASH_TO_NAME = { news: '知天下', poetry: '诗意园', math: '小数岛', abc: 'Wonder ABC', profile: '我的' };
   var ORDER = ['知天下', '诗意园', '小数岛', 'Wonder ABC', '我的'];
@@ -100,7 +100,7 @@
     }
   }
 
-  function activate(name) {
+  function activate(name, view) {
     var next = frames[name];
     var prev = current && current !== name ? frames[current] : null;
 
@@ -118,6 +118,11 @@
     current = name;
     setHash(name);
     if (window.KidSparkNav) window.KidSparkNav.setActive(name, true);
+    try {
+      if (next.contentWindow) {
+        next.contentWindow.postMessage({ type: 'kidspark:activated', route: name, view: view || null }, '*');
+      }
+    } catch (e) {}
 
     if (!firstShown) {
       firstShown = true;
@@ -130,19 +135,28 @@
   function show(name, opts) {
     opts = opts || {};
     if (!frames[name]) return;
-    if (current === name && frames[name].classList.contains('is-active')) return;
+    if (current === name && frames[name].classList.contains('is-active')) {
+      if (opts.view) {
+        try {
+          if (frames[name].contentWindow) {
+            frames[name].contentWindow.postMessage({ type: 'kidspark:activated', route: name, view: opts.view }, '*');
+          }
+        } catch (e) {}
+      }
+      return;
+    }
 
     var myToken = ++showToken;
     ensureLoaded(name);
     var next = frames[name];
 
     if (next.dataset.ready) {
-      activate(name);
+      activate(name, opts.view);
     } else {
       // 首次加载：等 load 后再切换，避免白屏闪烁；token 防竞态
       var onLoad = function () {
         next.removeEventListener('load', onLoad);
-        if (myToken === showToken) activate(name);
+        if (myToken === showToken) activate(name, opts.view);
       };
       next.addEventListener('load', onLoad);
     }
@@ -152,7 +166,7 @@
   window.addEventListener('message', function (e) {
     var d = e.data;
     if (!d || d.type !== 'kidspark:navigate') return;
-    if (ROUTES[d.route]) show(d.route);
+    if (ROUTES[d.route]) show(d.route, d.view ? { view: d.view } : undefined);
   });
 
   // 接收常驻导航坞的切换请求（shared/navigation.js 派发）

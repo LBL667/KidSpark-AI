@@ -12,19 +12,11 @@
     .app{position:relative;width:100%;max-width:480px;margin:auto;overflow:clip;background:#edf5ff;container-type:inline-size;box-shadow:0 16px 65px #173d7725}
     .sky{height:39.6cqw;position:relative;isolation:isolate;overflow:clip;background:radial-gradient(ellipse at 76% 100%,#8de0ff 0,transparent 43%),radial-gradient(ellipse at 17% 90%,#39b4ff 0,transparent 54%),linear-gradient(155deg,#0050c9 4%,#0872ed 55%,#39b6ff);color:white}
     .brand{position:absolute;z-index:2;top:5.1cqw;left:6.3cqw;display:flex;align-items:center;gap:3.9cqw}.earth{width:12.4cqw;height:12.4cqw;border-radius:50%;object-fit:cover;filter:drop-shadow(0 .7cqw .6cqw #0052a555)}h1{font-size:9.2cqw;line-height:1.1;letter-spacing:.8cqw;margin:0;font-weight:900;text-shadow:0 .7cqw .2cqw #003c9160,0 .25cqw 0 white}.tagline{position:absolute;z-index:3;left:9.1cqw;top:16.6cqw;margin:0;font-size:4.05cqw;letter-spacing:.12cqw;font-weight:550;white-space:nowrap;text-shadow:0 .45cqw .6cqw #0751b9}.robot{position:absolute;width:34.5cqw;right:1.2cqw;top:3.1cqw;z-index:1;filter:drop-shadow(0 1cqw 1.2cqw #147ad533)}
-    .generate{position:absolute;z-index:5;top:24.6cqw;left:24.6cqw;width:51cqw;background:none;padding:0;border-radius:999px;isolation:isolate;box-shadow:inset 0 0 0 .35cqw rgba(255,255,255,.55);filter:drop-shadow(0 .65cqw .6cqw #0866ce66);transition:filter .2s,transform .2s}.generate:hover{filter:drop-shadow(0 .8cqw 1cqw #004baaaa) brightness(1.04)}.generate img{width:100%}.generate.loading img{visibility:hidden}
-    .generate-halo{position:absolute;inset:-9%;z-index:-1;border-radius:inherit;pointer-events:none;background:radial-gradient(closest-side,rgba(126,192,255,.5),rgba(126,192,255,0) 72%);animation:generateHalo 2.8s ease-in-out infinite}
-    .generate-beam{position:absolute;inset:0;z-index:2;border-radius:inherit;padding:.7cqw;pointer-events:none;background:conic-gradient(from var(--beam-angle,0deg),transparent 0 74%,rgba(190,232,255,0) 74%,#a6dcff 83%,#fff 89%,#2ea6ff 95%,rgba(190,232,255,0) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:generateBeam 2.8s linear infinite}
-    .generate.loading .generate-beam{animation-duration:1.1s}
-    @property --beam-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
-    @keyframes generateBeam{to{--beam-angle:360deg}}
-    @keyframes generateHalo{0%,100%{opacity:.5;transform:scale(.94)}50%{opacity:.95;transform:scale(1.03)}}
-    @media(prefers-reduced-motion:reduce){.generate-beam,.generate-halo{display:none!important}}.generate-label{display:none;position:absolute;inset:.9cqw 1.1cqw 1.9cqw;border-radius:7cqw;border:.35cqw solid #f8feff;background:linear-gradient(#edfaff,#bde5ff);box-shadow:inset 0 .5cqw 1cqw #fff,0 .4cqw .7cqw #1265c966;align-items:center;justify-content:center;font-size:3.6cqw;font-weight:800;color:#083c92}.loading .generate-label{display:flex}.spinner{width:4cqw;height:4cqw;margin-right:1.5cqw;border:.6cqw solid #aacfff;border-top-color:#006eff;border-radius:50%;animation:spin .75s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
     .spark{position:absolute;font-size:3.1cqw;color:#fff8ac;text-shadow:0 0 2cqw #fff;z-index:2}.s1{top:3cqw;left:4cqw}.s2{top:23cqw;left:18cqw}.s3{top:3.5cqw;left:59cqw;font-size:2cqw}.s4{top:5cqw;right:4.5cqw;font-size:2.1cqw}.cloud{position:absolute;pointer-events:none;z-index:0;filter:brightness(1.12) drop-shadow(0 0 1cqw #b4eeff)}.cloud-a{width:41cqw;left:-13cqw;bottom:-1cqw;opacity:.85}.cloud-b{width:53cqw;right:-11cqw;bottom:-3cqw}.cloud-c{width:15cqw;right:23cqw;top:3cqw;opacity:.2}.cloud-d{width:20cqw;right:-10cqw;top:1cqw;opacity:.75}.small-earth{position:absolute;width:19cqw;height:19cqw;left:-1.5cqw;bottom:-3cqw;border-radius:50%;opacity:.75;transform:rotate(-18deg);z-index:-1}
     main{position:relative;z-index:2;margin-top:-.9cqw;padding:2.8cqw 2.6cqw 2.8cqw;border-radius:6cqw 6cqw 0 0;border-top:.3cqw solid white;background:linear-gradient(140deg,#e6f0ff,#f3f8ff 60%,#eaf4ff);min-height:130cqw;box-shadow:inset 0 1cqw 2cqw #ffffffa0}
-    .categories{display:flex;gap:2.2cqw;padding:0 2cqw;margin-bottom:2.5cqw}.category{flex:1;min-width:0;padding:1.3cqw 0 1.5cqw;border-radius:6cqw;font-size:4cqw;line-height:1.3;font-weight:650;white-space:nowrap;background:linear-gradient(#f7faff,#e6eeff);box-shadow:inset 0 .35cqw .3cqw #fff,inset 0 -.4cqw 1cqw #cbdcfa80;transition:background .2s,color .2s,box-shadow .2s}.category[aria-selected="true"]{color:#fff;background:linear-gradient(#249aff,#0071ff);text-shadow:0 .2cqw .2cqw #0065d4;box-shadow:inset 0 .3cqw .5cqw #77caff,inset 0 -.45cqw .65cqw #0058ed,0 .6cqw 1.2cqw #b5d3ff}
-    .hero{position:relative;width:100%;padding:0;border-radius:4cqw;background:#2187e4;overflow:hidden;display:block;box-shadow:0 .5cqw 1cqw #bdd6f160}.hero img{width:100%;aspect-ratio:2.697;object-fit:cover}.hero:focus-visible{outline-offset:-4px}
-    .carousel{position:relative}.carousel-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:4cqw;overscroll-behavior-x:contain;touch-action:pan-x pan-y;cursor:grab}.carousel-track::-webkit-scrollbar{display:none}.carousel-track.dragging{cursor:grabbing;scroll-snap-type:none}.carousel-track:focus-visible{outline:3px solid #ffbf24;outline-offset:3px}.carousel-slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}.coming-soon{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:2.697;border-radius:4cqw;background:#fff;color:#000;font-size:6cqw;font-weight:700;letter-spacing:.8cqw}.carousel-controls{position:relative;display:flex;justify-content:center;align-items:center;min-height:6.5cqw}.carousel-pages{display:flex;gap:.8cqw}.carousel-page{display:grid;place-items:center;background:none;padding:1cqw .5cqw;min-width:9cqw;min-height:6.5cqw}.carousel-page span{display:block;width:6cqw;height:.7cqw;border-radius:1cqw;background:#c7d7ee;transition:background .2s,width .2s}.carousel-page[aria-current="true"] span{width:8cqw;background:#087dff}.carousel+ .news-list{margin-top:.3cqw}
+    .categories{display:flex;align-items:center;gap:2.2cqw;padding:0 1.6cqw;margin-bottom:2.8cqw}.category{flex:1;min-width:0;padding:1.25cqw 0 1.35cqw;border-radius:6cqw;border:.4cqw solid #9ec2f7;font-size:4cqw;line-height:1.3;font-weight:700;color:#16387c;white-space:nowrap;background:linear-gradient(180deg,#ffffff 0%,#f0f6ff 100%);box-shadow:0 .65cqw 1.4cqw rgba(24,84,186,.18),0 .3cqw 0 #b7d2fb,inset 0 .3cqw .4cqw #ffffff;transition:background .2s,color .2s,border-color .2s,box-shadow .2s,transform .15s}.category:hover:not([aria-selected="true"]){border-color:#69a3ff;background:linear-gradient(180deg,#ffffff 0%,#e5f0ff 100%);box-shadow:0 .85cqw 1.8cqw rgba(24,84,186,.24),0 .3cqw 0 #95bfff,inset 0 .3cqw .4cqw #ffffff}.category[aria-selected="true"]{color:#fff;font-weight:800;border-color:#005ce6;background:linear-gradient(180deg,#30a3ff 0%,#0070ff 100%);text-shadow:0 .2cqw .3cqw rgba(0,74,180,.45);box-shadow:0 .8cqw 1.8cqw rgba(0,108,255,.36),0 .3cqw 0 #0053cf,inset 0 .35cqw .55cqw #8fd5ff}
+    .hero{position:relative;width:100%;padding:0;border-radius:4cqw;background:#e8f2ff;overflow:hidden;display:block;box-shadow:0 .6cqw 1.4cqw #a8c7ea80}.hero img{width:100%;aspect-ratio:16/9;height:auto;object-fit:cover}.hero:focus-visible{outline-offset:-4px}
+    .carousel{position:relative}.carousel-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:4cqw;overscroll-behavior-x:contain;touch-action:pan-x pan-y;cursor:grab}.carousel-track::-webkit-scrollbar{display:none}.carousel-track.dragging{cursor:grabbing;scroll-snap-type:none}.carousel-track:focus-visible{outline:3px solid #ffbf24;outline-offset:3px}.carousel-slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}.coming-soon{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:16/9;border-radius:4cqw;background:#fff;color:#000;font-size:6cqw;font-weight:700;letter-spacing:.8cqw}.carousel-controls{position:relative;display:flex;justify-content:center;align-items:center;min-height:6.5cqw}.carousel-pages{display:flex;gap:.8cqw}.carousel-page{display:grid;place-items:center;background:none;padding:1cqw .5cqw;min-width:9cqw;min-height:6.5cqw}.carousel-page span{display:block;width:6cqw;height:.7cqw;border-radius:1cqw;background:#c7d7ee;transition:background .2s,width .2s}.carousel-page[aria-current="true"] span{width:8cqw;background:#087dff}.carousel+ .news-list{margin-top:.3cqw}
     .news-list{display:grid;gap:2.3cqw;margin-top:2.5cqw}.news-card{display:flex;align-items:center;gap:3.3cqw;width:100%;text-align:left;min-height:23.5cqw;padding:1.8cqw 2cqw;border-radius:4cqw;border:.2cqw solid #fff;background:linear-gradient(115deg,#fff,#fcfdff);box-shadow:0 .65cqw 1.2cqw #b7ceef66;transition:box-shadow .2s,transform .2s}.news-card:hover{box-shadow:0 1cqw 2.1cqw #a9c9efaa}.thumb{width:33%;height:20.5cqw;flex-shrink:0;object-fit:cover;border-radius:2.9cqw}.news-copy{flex:1;min-width:0;align-self:center}.news-copy h2{font-size:4.2cqw;line-height:1.3;letter-spacing:.05cqw;margin:0 0 .8cqw;font-weight:800}.summary{display:flex;align-items:flex-start;gap:1.2cqw;color:#585963;font-size:3.5cqw;line-height:1.42;margin:0}.summary-icon img{width:4.5cqw;height:4.5cqw;object-fit:contain}.summary-icon{font-size:3.8cqw;line-height:1.25;flex-shrink:0}.chevron{width:1.9cqw;height:1.9cqw;border-top:.45cqw solid currentColor;border-right:.45cqw solid currentColor;transform:rotate(45deg);flex-shrink:0;margin-right:1.6cqw;color:#83828d}.sports-empty{text-align:center;padding:8cqw 4cqw;background:#ffffffb0;border:1px solid #fff;border-radius:4cqw;color:#66738a;font-size:3.7cqw;line-height:1.8}.sports-empty strong{display:block;font-size:5cqw;color:#10215c}.sports-empty span{font-size:9cqw;display:block}
     .relation{margin-top:3.2cqw;width:100%;padding:1.1cqw 3.4cqw 1.1cqw 2.6cqw;display:flex;gap:2cqw;align-items:center;text-align:left;border-radius:3.8cqw;background:linear-gradient(125deg,#fff1ac,#fff9d5 60%,#fff0ad);border:.25cqw solid #fff4c3;box-shadow:inset 0 .35cqw .8cqw #fff9e3;color:#62370d;min-height:13.4cqw}.bulb{width:11.6cqw;height:10.6cqw;object-fit:contain}.relation-copy{flex:1;min-width:0}.relation h2{font-size:4cqw;line-height:1.2;margin:0 0 .8cqw;font-weight:800;letter-spacing:.2cqw}.relation p{font-size:3.45cqw;line-height:1.3;margin:0;white-space:nowrap}.relation .chevron{color:#71440d;margin-right:1cqw}
     .bottom-nav{position:sticky;bottom:0;z-index:10;display:flex;align-items:flex-start;justify-content:space-around;padding:1.7cqw 1.7cqw max(2.8cqw,env(safe-area-inset-bottom));border-radius:6cqw 6cqw 0 0;border:.25cqw solid #fff;background:linear-gradient(120deg,#ffffffed,#f8fbfff5);box-shadow:0 -.6cqw 1.3cqw #c5ddf47a;backdrop-filter:blur(18px)}.nav-item{position:relative;width:20%;display:flex;flex-direction:column;align-items:center;gap:.8cqw;background:none;padding:.1cqw .1cqw .6cqw;isolation:isolate;white-space:nowrap;color:#484855;font-weight:550;font-size:3.1cqw;line-height:1.35}.nav-item img{height:5.4cqw;width:7cqw;object-fit:contain}.nav-item:nth-child(4) img{width:8cqw}.nav-item.active{color:#005cf5;font-weight:800}.nav-item.active:before{content:"";position:absolute;inset:4.7cqw .8cqw -.4cqw;border-radius:50%;z-index:-1;background:linear-gradient(#eff9ff,#c7e7ff)}
@@ -34,8 +26,23 @@
     @media(min-width:600px){body{padding:24px 0 32px}.app{border-radius:32px;border:1px solid #fff}.sky{border-radius:31px 31px 0 0}.bottom-nav{border-radius:6cqw 6cqw 31px 31px}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
   
-    .category-hint{background:linear-gradient(150deg,#ffb648,#ff8412);box-shadow:inset 0 .35cqw .5cqw #ffe2ae,inset 0 -.4cqw .6cqw #ef6c00,0 .5cqw 1.4cqw #ffc78a;color:#fff;text-shadow:0 .2cqw .2cqw #c25a05;font-weight:900;font-size:4.5cqw;padding:1.6cqw 3.6cqw 1.8cqw;pointer-events:none;cursor:default;margin-right:3.2cqw;flex:0 0 auto}
-    .news-copy h2,.news-copy .summary span{text-wrap:balance}
+    .category-hint{background:none;box-shadow:none;border-radius:0;color:#000;text-shadow:none;font-weight:900;font-size:4.5cqw;line-height:1.3;white-space:nowrap;padding:0;pointer-events:none;cursor:default;margin-right:1.6cqw;flex:0 0 auto}
+    .news-copy h2,.news-copy .summary span{text-wrap:wrap;overflow-wrap:break-word}
+    .news-copy .summary>span:last-child{flex:1;min-width:0}
+    .news-card{gap:2.6cqw}
+    .news-card .chevron{margin-left:-.6cqw;margin-right:1cqw}
+    #news-panel{position:relative;min-height:112cqw}
+    .news-panel-body{transition:opacity .24s ease}
+    #news-panel.is-loading .news-panel-body{opacity:.22;pointer-events:none}
+    .news-loader{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:34cqw;gap:14px;border-radius:4cqw;background:rgba(235,244,255,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .24s ease,visibility .24s ease}
+    #news-panel.is-loading .news-loader{opacity:1;visibility:visible;pointer-events:auto}
+    .news-loader .brand{position:static;top:auto;left:auto;display:block;font-size:22px;font-weight:800;letter-spacing:.04em;color:#1f56b3}
+    .news-loader .dots{display:flex;gap:8px}
+    .news-loader .dots i{width:10px;height:10px;border-radius:50%;background:#4a86e8;animation:newsPulse 1s infinite ease-in-out}
+    .news-loader .dots i:nth-child(2){animation-delay:.15s}
+    .news-loader .dots i:nth-child(3){animation-delay:.3s}
+    .news-loader .loader-hint{margin:0;font-size:13px;font-weight:600;color:#4f6ea3}
+    @keyframes newsPulse{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.12)}}
   </style>
 <link rel="stylesheet" href="../../shared/app-shell.css">
 <link rel="stylesheet" href="../../shared/navigation.css">
@@ -48,17 +55,17 @@
       <p class="tagline">一起看看，世界在发生什么！</p>
       <img class="robot" data-asset="robot" alt="向你挥手的新闻小机器人">
       <img class="small-earth" data-asset="globe" alt=""><img class="cloud cloud-a" data-asset="cloud" alt=""><img class="cloud cloud-b" data-asset="cloud" alt=""><img class="cloud cloud-c" data-asset="cloud" alt=""><img class="cloud cloud-d" data-asset="cloud" alt="">
-      <button class="generate" id="generate" aria-label="生成今日新闻"><span class="generate-halo" aria-hidden="true"></span><span class="generate-beam" aria-hidden="true"></span><img data-asset="generate" alt="生成今日新闻"><span class="generate-label"><span class="spinner"></span><span class="generate-progress" id="generate-progress">正在整理新闻…</span></span></button>
     </header>
     <main>
       <div class="categories" role="tablist" aria-label="兴趣标签（用于生成今日新闻的提示词模板）">
-        <span class="category category-hint">兴趣标签</span>
+        <span class="category-hint">兴趣标签</span>
         <button class="category" role="tab" id="tab-tech" aria-selected="true" data-category="科技">科技</button>
         <button class="category" role="tab" id="tab-nature" aria-selected="false" data-category="自然">自然</button>
         <button class="category" role="tab" id="tab-art" aria-selected="false" data-category="艺术">艺术</button>
         <button class="category" role="tab" id="tab-sports" aria-selected="false" data-category="体育">体育</button>
       </div>
-      <section id="news-panel" role="tabpanel" aria-labelledby="tab-recommend">
+      <section id="news-panel" role="tabpanel" aria-labelledby="tab-tech">
+        <div class="news-panel-body">
         <div class="carousel" id="hero" role="region" aria-roledescription="轮播" aria-label="焦点新闻">
           <div class="carousel-track" id="carousel-track" tabindex="0" aria-label="新闻轮播，可左右滑动或使用方向键切换">
             <div class="carousel-slide" role="group" aria-roledescription="幻灯片" aria-label="第 1 张，共 3 张">
@@ -87,6 +94,12 @@
           </button>
         </div>
         <div class="sports-empty" id="sports-empty" hidden><span aria-hidden="true">⚽</span><strong>体育新闻正在准备中</strong>先去其他分类，看看世界的新鲜事吧！</div>
+        </div>
+        <div class="news-loader" id="news-loader" aria-hidden="true">
+          <div class="brand">KidSpark AI</div>
+          <div class="dots"><i></i><i></i><i></i></div>
+          <p class="loader-hint" id="news-loader-hint">正在整理精彩内容…</p>
+        </div>
       </section>
     </main>
     <nav data-shared-nav="知天下"></nav>
@@ -137,15 +150,49 @@
     new ResizeObserver(()=>goToSlide(slideIndex,false)).observe(track);
     scheduleCarousel();
     const tabs=[...document.querySelectorAll('[data-category]')];
-    // 兴趣标签仅作为“生成今日新闻”的提示词模板，切换标签不改变下方卡片展示
-    let currentCategory=tabs.length?tabs[0].dataset.category:'航天';
-    function selectCategory(tab){
+    const newsPanel=document.getElementById('news-panel');
+    const loaderEl=document.getElementById('news-loader');
+    const loaderHintEl=document.getElementById('news-loader-hint');
+    let currentCategory=tabs.length?tabs[0].dataset.category:'科技';
+    let lastLoadedCategory='';
+    let loadSeq=0;
+    let currentVersion='';
+    let currentStreamGrade='';
+    let newsStreamHandle=null;
+    function getSavedGrade(){try{return localStorage.getItem('kidspark:grade')||'三年级';}catch(e){return '三年级';}}
+    function setPanelLoading(loading,hint){
+      if(!newsPanel)return;
+      newsPanel.classList.toggle('is-loading',loading);
+      newsPanel.setAttribute('aria-busy',String(loading));
+      if(loaderEl)loaderEl.setAttribute('aria-hidden',String(!loading));
+      if(loading&&hint&&loaderHintEl)loaderHintEl.textContent=hint;
+    }
+    function preloadImages(urls,timeoutMs=1200){
+      const list=[...new Set((urls||[]).filter(Boolean))];
+      if(!list.length)return Promise.resolve();
+      return new Promise(resolve=>{
+        let left=list.length,settled=false;
+        const done=()=>{if(settled)return;settled=true;clearTimeout(timer);resolve();};
+        const onOne=()=>{left-=1;if(left<=0)done();};
+        const timer=setTimeout(done,timeoutMs);
+        list.forEach(src=>{const img=new Image();img.onload=onOne;img.onerror=onOne;img.src=src;});
+      });
+    }
+    function selectCategory(tab,opts){
+      if(!tab)return;
       const category=tab.dataset.category;
+      const fetchOnSwitch=!(opts&&opts.fetch===false);
+      if(fetchOnSwitch&&category===lastLoadedCategory&&!(opts&&opts.force))return;
       currentCategory=category;
       tabs.forEach(item=>{const selected=item===tab;item.setAttribute('aria-selected',String(selected));item.tabIndex=selected?0:-1;});
+      if(newsPanel&&tab.id)newsPanel.setAttribute('aria-labelledby',tab.id);
+      if(fetchOnSwitch){
+        clearTimeout(autoTimer);
+        loadFeed(category,{showLoader:true});
+      }
     }
     tabs.forEach((tab,index)=>{tab.addEventListener('click',()=>selectCategory(tab));tab.addEventListener('keydown',event=>{let next;if(event.key==='ArrowRight')next=(index+1)%tabs.length;else if(event.key==='ArrowLeft')next=(index+tabs.length-1)%tabs.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=tabs.length-1;else return;event.preventDefault();tabs[next].focus();selectCategory(tabs[next]);});});
-    selectCategory(tabs[0]);
+    selectCategory(tabs[0],{fetch:false});
     document.querySelectorAll('[data-nav]').forEach(button=>button.addEventListener('click',()=>{if(button.dataset.nav==='知天下'){selectCategory(tabs[0]);window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}else if(button.dataset.nav==='诗意园'){location.href='../诗意园Demo/index.html';}else if(button.dataset.nav==='小数岛'){location.href='../小数岛Demo/index.html';}else if(button.dataset.nav==='Wonder ABC'){location.href='../Wonder_ABCDemo/index.html';}else showToast('正在制作中');}));
     const dialog=document.getElementById('story-dialog');
     // TODO(API): [GET /api/v1/news/stories/{storyId}] 根据 storyId 拉取完整新闻故事详情并记录阅读
@@ -185,62 +232,22 @@
     document.getElementById('dialog-close').addEventListener('click',()=>dialog.close());document.getElementById('dialog-done').addEventListener('click',()=>dialog.close());
     dialog.addEventListener('click',event=>{if(event.target===dialog){const bounds=dialog.getBoundingClientRect();if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)dialog.close();}});
     dialog.addEventListener('close',scheduleCarousel);
-    const generate=document.getElementById('generate');
-    // 只有点击“生成今日新闻”时才请求后端生成；当前选中的兴趣标签作为提示词模板
-    // BACKEND_DEV_DOC.md 4.1：异步任务 + 轮询（RSS 抓取 + 3 次 LLM + 生图，约 1~3 分钟）
-    // 按钮上实时显示步骤与进度百分比
-    const STEP_LABEL={fetch:'抓取新闻',filter:'AI 筛选',digest:'撰写摘要',fill:'补充条目',image:'绘制插图',pack:'打包排版'};
     function apiLive(){return window.KidSparkAPI&&window.KidSparkAPI.config&&window.KidSparkAPI.config.USE_MOCK===false;}
-    async function pollTask(taskId){
-      const label=document.getElementById('generate-progress');
-      const deadline=Date.now()+300000;
-      while(Date.now()<deadline){
-        await new Promise(r=>setTimeout(r,1200));
-        let st=null;
-        try{st=await window.KidSparkAPI.pollNewsTask(taskId);}catch(e){}
-        if(st&&st.code===0&&st.data){
-          if(st.data.status==='done')return {ok:true,cached:st.data.cached};
-          if(st.data.status==='error')return {ok:false,error:st.data.error||''};
-          if(label)label.textContent=(STEP_LABEL[st.data.step]||'生成中')+' '+st.data.progress+'%';
-        }
-      }
-      return {ok:false,error:'生成超时了'};
-    }
-    generate.addEventListener('click',async()=>{
-      generate.disabled=true;generate.classList.add('loading');generate.setAttribute('aria-busy','true');
-      try{
-        if(apiLive()){
-          const res=await window.KidSparkAPI.generateNewsTask({category:currentCategory});
-          if(res.code!==0||!res.data||!res.data.taskId)throw new Error(res.message||'提交失败');
-          const result=await pollTask(res.data.taskId);
-          if(!result.ok)throw new Error(result.error||'生成失败');
-          showToast(result.cached?'「'+currentCategory+'」新闻已经准备好啦！':'「'+currentCategory+'」新闻整理完成，看看 AI 小编辑带来了什么！');
-          // 生成完成：按所选兴趣标签刷新轮播与卡片（轮播 3 条 + 卡片 5 条）
-          await loadFeed(currentCategory);
-        }else{
-          await new Promise(r=>setTimeout(r,1100));
-          showToast('已根据“'+currentCategory+'”生成今日新闻啦！');
-        }
-      }catch(e){
-        showToast(e&&e.message&&e.message.indexOf('次数')>=0?e.message:'生成失败，请稍后再试');
-      }finally{
-        generate.disabled=false;generate.classList.remove('loading');generate.removeAttribute('aria-busy');
-      }
-    });
     // ===== 后端 feed 渲染：AI 生成的当日新闻（轮播 3 张 + 卡片 5 条，卡片简介为 AI 生成 ≤20 字）=====
+    function escHtml(v){return String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
     function slideHtml(s){
       if(s.type==='story'){
-        return '<div class="carousel-slide" role="group" aria-roledescription="幻灯片"><button class="hero" data-story="'+s.storyId+'" aria-label="阅读：'+s.title+'"><img src="'+absUrl(s.imageUrl)+'" alt="'+(s.alt||s.title)+'"></button></div>';
+        return '<div class="carousel-slide" role="group" aria-roledescription="幻灯片"><button class="hero" data-story="'+escHtml(s.storyId)+'" aria-label="阅读：'+escHtml(s.title)+'"><img src="'+escHtml(absUrl(s.imageUrl))+'" alt="'+escHtml(s.alt||s.title)+'"></button></div>';
       }
-      return '<div class="carousel-slide" role="group" aria-roledescription="幻灯片"><div class="coming-soon">'+(s.text||'敬请期待')+'</div></div>';
+      return '<div class="carousel-slide" role="group" aria-roledescription="幻灯片"><div class="coming-soon">'+escHtml(s.text||'敬请期待')+'</div></div>';
     }
     function cardHtml(a){
-      const icon=a.summaryIcon||'🌟';
+      const icon=a.summaryIcon||a.icon||'🌟';
       const tags=(a.tags||[]).join(' ');
-      return '<button class="news-card" data-story="'+a.storyId+'" data-tags="'+tags+'" aria-label="阅读：'+a.title+'">'
-        +'<img class="thumb" src="'+absUrl(a.imageUrl)+'" alt="'+(a.alt||a.title)+'">'
-        +'<div class="news-copy"><h2>'+a.title+'</h2>'
-        +'<p class="summary"><span class="summary-icon" aria-hidden="true">'+icon+'</span><span>'+((a.summary||a.brief||'').replace(/</g,'&lt;'))+'</span></p></div>'
+      return '<button class="news-card" data-story="'+escHtml(a.storyId)+'" data-tags="'+escHtml(tags)+'" aria-label="阅读：'+escHtml(a.title)+'">'
+        +'<img class="thumb" src="'+escHtml(absUrl(a.imageUrl))+'" alt="'+escHtml(a.alt||a.title)+'">'
+        +'<div class="news-copy"><h2>'+escHtml(a.title)+'</h2>'
+        +'<p class="summary"><span class="summary-icon" aria-hidden="true">'+escHtml(icon)+'</span><span>'+escHtml(a.summary||a.brief||'')+'</span></p></div>'
         +'<span class="chevron" aria-hidden="true"></span></button>';
     }
     function renderFeed(feed){
@@ -255,20 +262,113 @@
         goToSlide(0,false);syncPages();
         track.querySelectorAll('[data-story]').forEach(button=>button.addEventListener('click',()=>openStory(button.dataset.story)));
       }
-      if(feed.articles&&feed.articles.length){
-        const cards=feed.articles.filter(a=>!slideIds.has(a.storyId)).slice(0,5);
-        document.getElementById('news-list').innerHTML=cards.map(cardHtml).join('');
-        document.querySelectorAll('#news-list [data-story]').forEach(card=>card.addEventListener('click',()=>openStory(card.dataset.story)));
+      const listEl=document.getElementById('news-list');
+      const emptyEl=document.getElementById('sports-empty');
+      const cards=(feed.articles||[]).filter(a=>!slideIds.has(a.storyId)).slice(0,5);
+      if(cards.length){
+        listEl.hidden=false;
+        if(emptyEl)emptyEl.hidden=true;
+        listEl.innerHTML=cards.map(cardHtml).join('');
+        listEl.querySelectorAll('[data-story]').forEach(card=>card.addEventListener('click',()=>openStory(card.dataset.story)));
+      }else{
+        listEl.innerHTML='';
+        listEl.hidden=true;
+        if(emptyEl){
+          emptyEl.hidden=false;
+          if(feed.emptyState&&feed.emptyState.title){
+            emptyEl.innerHTML='<span aria-hidden="true">'+escHtml(feed.emptyState.icon||'🛰️')+'</span><strong>'+escHtml(feed.emptyState.title)+'</strong>'+escHtml(feed.emptyState.description||'');
+          }
+        }
+      }
+      currentVersion=feed.version||feed.date||'';
+    }
+    async function loadFeed(category,opts){
+      if(!apiLive())return;
+      const targetCat=category||currentCategory||'科技';
+      const showLoader=Boolean(opts&&opts.showLoader);
+      const seq=++loadSeq;
+      const startTs=showLoader?performance.now():0;
+      let handledClear=false;
+      if(showLoader){
+        clearTimeout(autoTimer);
+        setPanelLoading(true,'正在切换「'+targetCat+'」新鲜事…');
+      }
+      try{
+        const res=await window.KidSparkAPI.getNewsFeed({category:targetCat});
+        if(seq!==loadSeq||targetCat!==currentCategory)return;
+        if(res&&res.code===0&&res.data&&res.data.ready&&((res.data.articles||[]).length||(res.data.carouselSlides||[]).length)){
+          const slides=(res.data.carouselSlides||[]).slice(0,3);
+          const slideIds=new Set(slides.filter(s=>s.type==='story').map(s=>s.storyId));
+          const cards=(res.data.articles||[]).filter(a=>!slideIds.has(a.storyId)).slice(0,5);
+          const urls=[...slides.map(s=>s.type==='story'?absUrl(s.imageUrl):''),...cards.map(a=>absUrl(a.imageUrl))];
+          await preloadImages(urls,1200);
+          if(showLoader){
+            const elapsed=performance.now()-startTs;
+            if(elapsed<280)await new Promise(r=>setTimeout(r,280-elapsed));
+          }
+          if(seq!==loadSeq||targetCat!==currentCategory)return;
+          renderFeed(res.data);
+          lastLoadedCategory=targetCat;
+          if(opts&&opts.notify)showToast('今日新鲜事已更新啦！');
+          handledClear=true;
+          requestAnimationFrame(()=>{
+            if(seq===loadSeq){
+              setPanelLoading(false);
+              scheduleCarousel();
+            }
+          });
+        }
+      }catch(e){/* 后端未就绪时保留内置演示内容 */}
+      finally{
+        if(!handledClear&&seq===loadSeq){
+          setPanelLoading(false);
+          scheduleCarousel();
+        }
       }
     }
-    async function loadFeed(category){
-      if(!apiLive())return;
-      try{
-        const res=await window.KidSparkAPI.getNewsFeed({category:category||'推荐'});
-        if(res&&res.code===0&&res.data&&res.data.ready&&((res.data.articles||[]).length||(res.data.carouselSlides||[]).length))renderFeed(res.data);
-      }catch(e){/* 后端未就绪时保留内置演示内容 */}
+    function connectNewsStream(){
+      if(!apiLive()||!window.KidSparkAPI||!window.KidSparkAPI.subscribeNewsUpdates)return;
+      const grade=getSavedGrade();
+      if(newsStreamHandle)newsStreamHandle.close();
+      currentStreamGrade=grade;
+      newsStreamHandle=window.KidSparkAPI.subscribeNewsUpdates({
+        grade:grade,
+        onHello:payload=>{
+          if(!payload)return;
+          if((payload.version&&currentVersion&&payload.version!==currentVersion)||(!currentVersion&&payload.ready)){
+            loadFeed(currentCategory,{notify:Boolean(currentVersion),showLoader:false});
+          }
+        },
+        onUpdate:payload=>{
+          if(!payload)return;
+          if(!payload.version||payload.version!==currentVersion){
+            loadFeed(currentCategory,{notify:true,showLoader:false});
+          }
+        }
+      });
     }
-    loadFeed('推荐');
+    window.addEventListener('storage',event=>{
+      if(event.key==='kidspark:grade'){
+        currentVersion='';
+        lastLoadedCategory='';
+        loadFeed(currentCategory,{showLoader:true,force:true});
+        connectNewsStream();
+      }
+    });
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden||!apiLive())return;
+      const grade=getSavedGrade();
+      if(grade!==currentStreamGrade){
+        currentVersion='';
+        lastLoadedCategory='';
+        loadFeed(currentCategory,{showLoader:true,force:true});
+        connectNewsStream();
+      }else if(!newsStreamHandle||!newsStreamHandle.source||newsStreamHandle.source.readyState===2){
+        connectNewsStream();
+      }
+    });
+    loadFeed(currentCategory,{showLoader:true});
+    connectNewsStream();
   </script>
 </body>
 </html>
