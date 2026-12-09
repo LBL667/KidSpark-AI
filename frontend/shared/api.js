@@ -16,7 +16,7 @@
   'use strict';
 
   // ===== 配置 =====
-  var API_BASE = 'http://127.0.0.1:8001/api/v1';
+  var API_BASE = '/api/v1';
   var USE_MOCK = false;
 
   // ===== 接口路径常量（与 API_DOC.md 一一对应）=====

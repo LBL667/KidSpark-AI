@@ -23,6 +23,15 @@ class Settings(BaseSettings):
     hy_image_api_key: str = ""
     hy_image_model: str = "hy-image-v3.5-preview"
 
+    # 腾讯 TokenHub 语音（tenlai TTS/ASR）
+    tencent_voice_api_key: str = ""
+    tencent_voice_base: str = "https://tokenhub.tencentmaas.com"
+    tencent_tts_model: str = "tenlai-tts-v1.0"
+    tencent_tts_voice_id: int = 402001
+    tencent_asr_model: str = "tenlai-asr-v1.0"
+    # ASR 需 TokenHub 能拉取录音：留空则自动用请求 Host（隧道公网地址）
+    public_base_url: str = ""
+
     redis_url: str = "redis://127.0.0.1:6379/0"
 
     rss_sources: str = ""

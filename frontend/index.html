@@ -76,7 +76,7 @@
     var f = document.createElement('iframe');
     f.className = 'spa-frame';
     f.title = name;
-    f.setAttribute('allow', 'autoplay; fullscreen');
+    f.setAttribute('allow', 'autoplay; fullscreen; microphone; camera; display-capture');
     f.dataset.route = ROUTES[name].key;
     frames[name] = f;
     root.appendChild(f);

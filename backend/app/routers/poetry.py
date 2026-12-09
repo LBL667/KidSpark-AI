@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """诗意园路由：声图并茂 plan/narration、诗词创作、诗词闯关 + 旧契约 current/tts。"""
 import json
+import logging
 import uuid
 from typing import Optional
 
@@ -12,6 +13,104 @@ from ..services import poetry_bank
 from ..services.llm import chat, chat_json
 
 router = APIRouter(prefix="/api/v1", tags=["poetry"])
+logger = logging.getLogger("kidspark.poetry")
+
+# 各年级闯关题量
+QUIZ_COUNT = {"一年级": 10, "二年级": 20, "三年级": 30}
+_QUIZ_DIFF = {
+    "一年级": "题目简单，围绕诗句字面意思、看图选词即可。",
+    "二年级": "难度适中、略高于一年级：可考诗句理解、关键词含义、作者与朝代、简单常识。",
+    "三年级": "有一定难度：可考诗句深层含义、写作手法/修辞、意象理解、易混字词辨析、诗句先后顺序等，"
+            "但需适合小学三年级学生。",
+}
+QUIZ_GEN_SYSTEM = (
+    "你是小学古诗词出题官。根据给定的古诗出三选一的选择题（题干与选项都用中文），"
+    "每题 3 个选项、只有一个正确答案；题目不要重复，不要涉及这首诗以外的内容。"
+    "只输出 JSON：{\"questions\":[{\"q\":\"题干\",\"opts\":[\"A选项\",\"B选项\",\"C选项\"],"
+    "\"answer\":0,\"explain\":\"≤20字解析\"}]}，answer 为正确选项下标(0/1/2)。"
+)
+
+
+def _quiz_count(grade: str) -> int:
+    return QUIZ_COUNT.get(grade, 10)
+
+
+async def _gen_questions(poem: dict, grade: str, need: int) -> list:
+    """用 LLM 生成 need 道额外选择题（每批≤10，防截断）。"""
+    out = []
+    poem_text = ("《%s》 %s·%s\n" % (poem.get("title", ""), poem.get("dynasty", ""), poem.get("author", ""))
+                 + "\n".join(poem.get("lines") or []))
+    diff = _QUIZ_DIFF.get(grade, _QUIZ_DIFF["三年级"])
+    while len(out) < need:
+        batch = min(10, need - len(out))
+        try:
+            data = await chat_json([
+                {"role": "system", "content": QUIZ_GEN_SYSTEM + "\n年级：%s。%s" % (grade, diff)},
+                {"role": "user", "content": "%s\n请再出 %d 道不重复的选择题。" % (poem_text, batch)},
+            ])
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("闯关出题失败: %s", exc)
+            break
+        got = (data or {}).get("questions") or []
+        valid = []
+        for it in got:
+            if not isinstance(it, dict):
+                continue
+            q = str(it.get("q") or "").strip()
+            opts = [str(x).strip() for x in (it.get("opts") or []) if str(x).strip()]
+            try:
+                ans = int(it.get("answer"))
+            except (TypeError, ValueError):
+                continue
+            if not q or len(opts) < 2 or not (0 <= ans < len(opts)):
+                continue
+            opts = opts[:3]
+            if ans >= len(opts):
+                continue
+            valid.append({"q": q, "opts": opts, "answer": ans,
+                          "explain": str(it.get("explain") or "").strip()})
+        if not valid:
+            break
+        for v in valid:
+            out.append(v)
+            if len(out) >= need:
+                break
+    return out[:need]
+
+
+async def _full_quiz(poem_id: str) -> list:
+    """某诗按年级题量的完整题库：基础题取自 quiz_bank，不足部分用 LLM 生成（高年级更难）；Redis 缓存。"""
+    poem = poetry_bank.poem_by_id(poem_id)
+    if not poem:
+        return []
+    grade = poem.get("grade", "三年级")
+    target = _quiz_count(grade)
+    cache_key = "quizfull:%s:%d" % (poem_id, target)
+    try:
+        raw = await rds().get(cache_key)
+        if raw:
+            cached = json.loads(raw)
+            if isinstance(cached, list) and len(cached) >= target:
+                return cached[:target]
+    except Exception:  # noqa: BLE001
+        pass
+    levels = poetry_bank.quiz_bank().get(poem_id) or []
+    verses = {v.get("level"): v.get("verse", "") for v in poetry_bank.quiz_verses().get(poem_id, [])}
+    full = [{"q": q["q"], "opts": list(q["opts"]), "answer": int(q["answer"]),
+             "explain": q.get("explain", ""), "verse": verses.get(q["level"], "")} for q in levels]
+    if len(full) < target:
+        try:
+            full.extend(await _gen_questions(poem, grade, target - len(full)))
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("闯关补充出题失败: %s", exc)
+    for i, q in enumerate(full):
+        q["level"] = i + 1
+    full = full[:target]
+    try:
+        await rds().set(cache_key, json.dumps(full, ensure_ascii=False), ex=7 * 86400)
+    except Exception:  # noqa: BLE001
+        pass
+    return full
 
 GENRES = {
     "童谣": "四句，叠词多、口语化，朗朗上口",
@@ -47,7 +146,7 @@ async def poetry_plan(request: Request, grade: Optional[str] = None):
             "sceneImages": poetry_bank.scene_images(p["poemId"]),
             "narrationLines": narr.get("scenes") or [],
             "script": narr.get("script") or "",
-            "quizCount": 10,
+            "quizCount": _quiz_count(p["grade"]),
         })
     return ok(request, {"grade": grade, "poems": plan})
 
@@ -150,22 +249,22 @@ async def poetry_create(request: Request, body: PoetryCreateBody):
 # ---------------- 诗词闯关 ----------------
 @router.get("/poetry/{poem_id}/quiz")
 async def poetry_quiz(request: Request, poem_id: str):
-    levels = poetry_bank.quiz_bank().get(poem_id)
-    if not levels:
-        raise ApiError(40401, "该诗的题库不存在")
     poem = poetry_bank.poem_by_id(poem_id)
-    verse_map = {v["level"]: v["verse"]
-                 for v in poetry_bank.quiz_verses().get(poem_id, [])}
+    if not poem:
+        raise ApiError(40401, "古诗不存在")
+    full = await _full_quiz(poem_id)
+    if not full:
+        raise ApiError(40401, "该诗的题库不存在")
     out = [{"level": q["level"],
-            "quizId": f"quiz-{poem_id}-{q['level']:02d}",
+            "quizId": "quiz-%s-%02d" % (poem_id, q["level"]),
             "question": q["q"],
-            "verse": verse_map.get(q["level"], ""),
-            "options": [{"id": "ABC"[i], "label": f"{'ABC'[i]}. {opt}"}
+            "verse": q.get("verse", ""),
+            "options": [{"id": "ABC"[i], "label": "%s. %s" % ("ABC"[i], opt)}
                         for i, opt in enumerate(q["opts"])]}
-           for q in levels]
+           for q in full]
     return ok(request, {"poemId": poem_id,
-                        "title": (poem or {}).get("title", poem_id),
-                        "levels": out})
+                        "title": poem.get("title", poem_id),
+                        "levels": out, "quizSessionId": poem_id})
 
 
 @router.post("/poetry/quiz/submit")
@@ -182,12 +281,12 @@ async def poetry_quiz_submit(request: Request, body: PoetryQuizSubmitBody):
     if not poem_id or not level or choice not in ("A", "B", "C"):
         raise ApiError(40001, "答题参数非法")
 
-    levels = poetry_bank.quiz_bank().get(poem_id)
-    hit = next((q for q in (levels or []) if q["level"] == level), None)
+    full = await _full_quiz(poem_id)
+    hit = next((q for q in (full or []) if q["level"] == level), None)
     if not hit:
-        raise ApiError(40401, "题目不存在")
+        raise ApiError(40401, "题目不存在或已过期，请重新进入闯关")
 
-    answer_idx = hit["answer"]
+    answer_idx = int(hit["answer"])
     is_correct = ("ABC".index(choice) == answer_idx)
     if is_correct:
         # 幂等：重复答对不重复给分
@@ -268,6 +367,8 @@ async def poetry_tts(request: Request, body: dict):
 async def poetry_quiz_progress(request: Request, poem_id: str):
     client = client_id(request)
     done = await rds().hgetall(f"quiz:{client}:{poem_id}")
+    _poem = poetry_bank.poem_by_id(poem_id)
+    _total = _quiz_count((_poem or {}).get("grade", "三年级"))
     return ok(request, {"poemId": poem_id,
                         "clearedLevels": sorted(int(k) for k in done),
-                        "total": 10})
+                        "total": _total})

@@ -85,7 +85,7 @@
   .transcript{width:100%;max-height:100%;overflow-y:auto;border:0;border-radius:0;background:transparent;padding:0;font-size:4.05cqw;font-weight:600;line-height:1.66;letter-spacing:.04em;color:#2f2419;white-space:pre-wrap;word-break:break-word;scrollbar-width:thin}
   .scholar-boy{position:absolute;left:-1cqw;bottom:-2.6cqw;width:30.5cqw;height:auto;pointer-events:none;user-select:none;z-index:2;filter:drop-shadow(0 .8cqw 1.4cqw rgba(60,48,30,.14));-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 72%,rgba(0,0,0,.55) 85%,transparent 99%);mask-image:linear-gradient(to bottom,#000 0%,#000 72%,rgba(0,0,0,.55) 85%,transparent 99%)}
   .talk-dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18cqw + env(safe-area-inset-bottom));z-index:40;width:min(88%,430px);display:flex;flex-direction:column;align-items:center}
-  .talk-btn{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:2.6cqw;width:100%;height:14.5cqw;border:0;border-radius:100px;background:linear-gradient(160deg,#4aa0ff,#1878f7);color:#fff;box-shadow:0 1.8cqw 4cqw #1878f770,0 .5cqw 1.2cqw #1878f740;transition:transform .12s}
+  .talk-btn{touch-action:none;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:2.6cqw;width:100%;height:14.5cqw;border:0;border-radius:100px;background:linear-gradient(160deg,#4aa0ff,#1878f7);color:#fff;box-shadow:0 1.8cqw 4cqw #1878f770,0 .5cqw 1.2cqw #1878f740;transition:transform .12s}
   .talk-btn:active{transform:scale(.98)}
   .talk-btn .mic{font-size:6.2cqw}
   .talk-btn .talk-label{font-size:4.3cqw;font-weight:800;letter-spacing:.2cqw}
@@ -254,6 +254,8 @@
 
 <script src="../../shared/navigation.js"></script>
 <script src="../../shared/api.js?v=20261206d"></script>
+<script src="../../shared/mobile-media.js?v=20261208a"></script>
+<script src="../../shared/voice-client.js?v=20261209a"></script>
 <script>
 (()=>{
   const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -334,17 +336,16 @@
   function updateSpeakBtn(){speakBtn.textContent=speaking?(paused?'▶ 继续讲解':'⏸ 暂停讲解'):'🔊 AI讲解';}
   function speak(){
     const p=currentPoem();if(!p)return;
-    if(!('speechSynthesis' in window)){toast('当前浏览器暂不支持语音播放');return;}
-    if(speaking&&!paused){speechSynthesis.pause();paused=true;updateSpeakBtn();return;}
-    if(speaking&&paused){speechSynthesis.resume();paused=false;updateSpeakBtn();return;}
-    // 讲解稿 = 后端预生成的完整朗读稿（而非轮播图上的短句）
+    if(speaking&&!paused){ if(window.KidSparkVoice){window.KidSparkVoice.pause();} else {try{speechSynthesis.pause();}catch(e){}} paused=true;updateSpeakBtn();return;}
+    if(speaking&&paused){ if(window.KidSparkVoice){window.KidSparkVoice.resume();} else {try{speechSynthesis.resume();}catch(e){}} paused=false;updateSpeakBtn();return;}
+    // 讲解稿 = 后端预生成的完整朗读稿
     const script=p.script||(p.narrationLines||[]).join('')||(p.lines||[]).join('');
     if(!script){toast('这首诗的讲解稿还没有准备好');return;}
-    const u=new SpeechSynthesisUtterance(script);
-    u.lang='zh-CN';u.rate=.92;
-    u.onend=u.onerror=()=>{speaking=false;paused=false;updateSpeakBtn();};
-    speechSynthesis.cancel();speechSynthesis.speak(u);
+    const onEnd=()=>{speaking=false;paused=false;updateSpeakBtn();};
     speaking=true;paused=false;updateSpeakBtn();
+    if(window.KidSparkVoice){window.KidSparkVoice.tts(script,{lang:'zh-CN',rate:.92,onend:onEnd,onerror:onEnd});}
+    else if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(script);u.lang='zh-CN';u.rate=.92;u.onend=u.onerror=onEnd;speechSynthesis.cancel();speechSynthesis.speak(u);}
+    else{speaking=false;toast('当前环境暂不支持语音播放');return;}
     toast('AI 正在讲解《'+(p.displayTitle||p.title)+'》…');
   }
   speakBtn.addEventListener('click',speak);
@@ -383,52 +384,34 @@
   let holding=false,asrFinal='',asrInterim='';
   const TRANSCRIPT_HINT='按住下方按钮，说出你今天的故事，我来把它写成诗～';
 
-  // Web Speech API 语音识别（BACKEND_DEV_DOC.md：ASR 在前端完成，后端只收文本）
-  const SRClass=window.SpeechRecognition||window.webkitSpeechRecognition||null;
-  const recog=SRClass?new SRClass():null;
-  if(recog){
-    recog.lang='zh-CN';recog.continuous=true;recog.interimResults=true;
-    recog.onresult=e=>{
-      asrFinal='';asrInterim='';
-      for(let i=0;i<e.results.length;i++){
-        const r=e.results[i];
-        if(r.isFinal)asrFinal+=r[0].transcript;else asrInterim+=r[0].transcript;
-      }
-      transcriptEl.textContent=(asrFinal+asrInterim)||'正在聆听…';
-    };
-    recog.onerror=e=>{
-      if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('请允许使用麦克风后再试');
-      else if(e.error!=='aborted'&&e.error!=='no-speech')toast('识别出错，请再试一次');
-    };
-  }
-
+  // 录音走服务端 ASR（安卓/微信通用）
+  let poemRecorder=null;
   function startTalk(){
-    if(holding)return;holding=true;
+    if(holding)return;
+    if(!window.KidSparkVoice){toast('语音组件未加载');return;}
+    holding=true;
+    if(window.KidSparkVoice)window.KidSparkVoice.stop();
     talkBtn.classList.add('is-live');talkLabel.textContent='松开结束';
-    asrFinal='';asrInterim='';
     transcriptEl.textContent='正在聆听你讲今天的故事…（请开始说话）';
-    if(!recog){toast('当前浏览器不支持语音识别，建议用 Chrome / Edge');endTalk();return;}
-    try{recog.start();}catch(e){/* 已在运行 */}
+    poemRecorder=window.KidSparkVoice.createRecorder();
+    poemRecorder.start().catch(()=>{ holding=false;poemRecorder=null;talkBtn.classList.remove('is-live');talkLabel.textContent='按住说话';transcriptEl.textContent=TRANSCRIPT_HINT;toast('请允许使用麦克风后再试'); });
   }
   function endTalk(){
     if(!holding)return;holding=false;
     talkBtn.classList.remove('is-live');talkLabel.textContent='按住说话';
-    if(recog){try{recog.stop();}catch(e){}}
-    // 略等最终识别结果落地
-    setTimeout(()=>{
-      const text=(asrFinal||asrInterim||'').trim();
-      if(!text){
-        transcriptEl.textContent=TRANSCRIPT_HINT;
-        toast('没听到你说话，按住按钮再说一次吧');  // 未说话不再自动生成
-        return;
-      }
-      transcriptEl.textContent=text;  // 转写文本留在框内（文档 5.3）
+    const r=poemRecorder; poemRecorder=null;
+    if(!r){ transcriptEl.textContent=TRANSCRIPT_HINT; return; }
+    transcriptEl.textContent='识别中…';
+    r.stop().then(text=>{
+      text=(text||'').trim();
+      if(!text){ transcriptEl.textContent=TRANSCRIPT_HINT; toast('没听到你说话，按住按钮再说一次吧'); return; }
+      transcriptEl.textContent=text;
       generatePoem(text);
-    },380);
+    }).catch(()=>{ transcriptEl.textContent=TRANSCRIPT_HINT; toast('识别失败，请再试一次'); });
   }
-  talkBtn.addEventListener('pointerdown',e=>{e.preventDefault();startTalk();});
-  window.addEventListener('pointerup',()=>endTalk());
-  window.addEventListener('pointercancel',()=>endTalk());
+  talkBtn.addEventListener('pointerdown',e=>{e.preventDefault();try{talkBtn.setPointerCapture(e.pointerId);}catch(_){ }startTalk();});
+  talkBtn.addEventListener('pointerup',()=>endTalk());
+  talkBtn.addEventListener('pointercancel',()=>endTalk());
 
   const FAV_KEY='kidspark:favorites';
   let currentFavId=null,currentFavBtn=null;
@@ -450,28 +433,23 @@
   const READ_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.2v5.6h3.6l4.9 3.9V5.3L7.6 9.2H4z" fill="#fff"/><path d="M15.8 8.6a4.6 4.6 0 0 1 0 6.8M18.2 6.4a7.8 7.8 0 0 1 0 11.2" stroke="#fff" stroke-width="1.9" fill="none" stroke-linecap="round"/></svg>';
   let poemReadBtn=null,poemReadSpeaking=false;
   function stopPoemRead(){
+    if(window.KidSparkVoice)window.KidSparkVoice.stop();
     if('speechSynthesis' in window)speechSynthesis.cancel();
     poemReadSpeaking=false;
     if(poemReadBtn){poemReadBtn.classList.remove('is-speaking');poemReadBtn.setAttribute('aria-label','朗读这首诗');}
   }
   function startPoemRead(btn,title,lines){
-    if(!('speechSynthesis' in window)){toast('当前浏览器暂不支持语音播放');return;}
-    speechSynthesis.cancel();
-    poemReadBtn=btn;
     const plain=s=>String(s).replace(/<[^>]*>/g,'').trim();
-    const speakOne=(text,isLast)=>{
-      const u=new SpeechSynthesisUtterance(text);
-      u.lang='zh-CN';u.rate=.9;
-      if(isLast)u.onend=u.onerror=()=>{if(poemReadSpeaking)stopPoemRead();};
-      speechSynthesis.speak(u);
-    };
-    speakOne(plain(title));                       // 先读题目
-    speakOne('作者，'+plain(userName));            // 报“作者 昵称”，独立语句间自然停顿
-    const ls=lines||[];
-    ls.forEach((l,i)=>speakOne(plain(l),i===ls.length-1));
+    const parts=[plain(title),'作者，'+plain(userName)].concat((lines||[]).map(plain));
+    const script=parts.filter(Boolean).join('，');
+    poemReadBtn=btn;
+    const onEnd=()=>{ if(poemReadSpeaking)stopPoemRead(); };
     poemReadSpeaking=true;
     btn.classList.add('is-speaking');
     btn.setAttribute('aria-label','停止朗读');
+    if(window.KidSparkVoice){ window.KidSparkVoice.tts(script,{lang:'zh-CN',rate:.9,onend:onEnd,onerror:onEnd}); }
+    else if('speechSynthesis' in window){ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(script);u.lang='zh-CN';u.rate=.9;u.onend=u.onerror=onEnd;speechSynthesis.speak(u); }
+    else{ poemReadSpeaking=false; btn.classList.remove('is-speaking'); toast('当前环境暂不支持语音播放'); return; }
     toast('正在朗读《'+title+'》…');
   }
   const pad2=n=>String(n).padStart(2,'0');
@@ -599,6 +577,17 @@
   let quizPopTimer;
   const PRAISE=['你真棒！','太厉害啦！','真聪明！','回答得真好！','进步大大的！'];
   const CHEER=['没关系，再想想～','差一点点，继续加油！','大胆再试一次吧！','你离答案很近啦！'];
+  // 语音播报（各5句，含用户名字，随机播报）
+  const PRAISE_V=['{name}，你真棒！','太厉害啦，继续加油！','答对啦，真聪明！','{name}真棒，掌声送给你！','哇，你回答得真好！'];
+  const CHEER_V=['没关系，再想想就好啦。','{name}别灰心，继续加油！','差一点点，再试一次吧。','大胆想一想，你一定行！','{name}，再想想就能答对啦！'];
+  function speakQuizFeedback(correct){
+    try{
+      const nm=(typeof userName!=='undefined'&&userName)?userName:'小朋友';
+      const arr=correct?PRAISE_V:CHEER_V;
+      const phrase=arr[Math.floor(Math.random()*arr.length)].replace(/\{name\}/g,nm);
+      if(window.KidSparkVoice)window.KidSparkVoice.tts(phrase,{lang:'zh-CN'});
+    }catch(e){}
+  }
   function showQuizPop(correct){
     qpEmoji.textContent=correct?'👍':'💪';
     qpText.textContent=correct?PRAISE[Math.floor(Math.random()*PRAISE.length)]:CHEER[Math.floor(Math.random()*CHEER.length)];
@@ -674,6 +663,7 @@
         score+=d.isCorrect?1:0;  // 答对一题得一分
         scoreEl.textContent='得分 '+score;
         showQuizPop(d.isCorrect);
+        speakQuizFeedback(d.isCorrect);
         feedbackEl.textContent=(d.isCorrect?'答对啦！+1 分 ':'再想一想～正确答案是 '+d.correctOption+'。')+d.feedback;
         if(qi<quizData.length-1){nextBtn.hidden=false;}
         else{feedbackEl.textContent+=' 全部 '+quizData.length+' 关闯关完成，太厉害啦！';}

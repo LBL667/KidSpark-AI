@@ -66,11 +66,16 @@
   .composer{display:flex;align-items:center;gap:2.6cqw}
   .icon-btn{flex:0 0 auto;width:12.5cqw;height:12.5cqw;max-width:60px;max-height:60px;border-radius:50%;border:1.5px solid #fff;background:linear-gradient(#ffffff,#eaf4ff);color:#1878f7;font-size:6cqw;display:flex;align-items:center;justify-content:center;box-shadow:0 .5cqw 1.2cqw #9fbdf055}
   .icon-btn:active{transform:scale(.95)}
-  .talk-btn{flex:1 1 auto;height:12.5cqw;max-height:60px;border-radius:100px;border:1.5px solid #fff;background:linear-gradient(#d7ecff,#a9d4ff);color:#0d3f86;font-size:4cqw;font-weight:800;box-shadow:inset 0 1px 0 #fff,0 .5cqw 1.2cqw #9fbdf055;transition:background .15s}
+  .talk-btn{touch-action:none;flex:1 1 auto;height:12.5cqw;max-height:60px;border-radius:100px;border:1.5px solid #fff;background:linear-gradient(#d7ecff,#a9d4ff);color:#0d3f86;font-size:4cqw;font-weight:800;box-shadow:inset 0 1px 0 #fff,0 .5cqw 1.2cqw #9fbdf055;transition:background .15s}
   .talk-btn.is-live{background:linear-gradient(#ff9a9a,#f05555);color:#fff;animation:pulse .9s infinite}
   @keyframes pulse{0%,100%{box-shadow:0 0 0 0 #f0555555}50%{box-shadow:0 0 0 3cqw #f0555500}}
   .toast{position:fixed;left:50%;bottom:20vh;transform:translateX(-50%);padding:1.7cqw 3.6cqw;background:#142d5ed9;color:#fff;font-size:3.2cqw;font-weight:600;border-radius:3.4cqw;box-shadow:0 .5cqw 1.6cqw #0b1d4640;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;z-index:60}
   .toast.show{opacity:1}
+  /* 文字兜底输入（不支持语音识别或麦克风被拒时使用） */
+  .text-fallback{flex:1 1 auto;display:flex;gap:2cqw;min-width:0}
+  .text-fallback[hidden]{display:none}
+  .text-fallback input{flex:1 1 auto;min-width:0;height:12.5cqw;max-height:60px;border-radius:100px;border:1.5px solid #fff;background:#fff;padding:0 4.2cqw;font:inherit;font-size:3.8cqw;color:#10245e;box-shadow:inset 0 1px 0 #fff}
+  .text-fallback button{flex:0 0 auto;height:12.5cqw;max-height:60px;padding:0 5cqw;border-radius:100px;border:1.5px solid #fff;background:linear-gradient(#d7ecff,#a9d4ff);color:#0d3f86;font-size:3.8cqw;font-weight:800}
 </style>
 </head>
 <body>
@@ -89,6 +94,10 @@
       <label class="icon-btn" for="image" aria-label="拍照或上传图片">📷</label>
       <input id="image" type="file" accept="image/*" capture="environment" hidden>
       <button class="talk-btn" id="talk" type="button" aria-label="按住说话">按住说话</button>
+      <div class="text-fallback" id="text-fallback" hidden>
+        <input id="q-text" type="text" inputmode="text" placeholder="输入你的问题…">
+        <button id="q-send" type="button">发送</button>
+      </div>
     </div>
   </div>
 
@@ -98,21 +107,26 @@
 
 <script src="../../shared/navigation.js"></script>
 <script src="../../shared/api.js"></script>
+<script src="../../shared/mobile-media.js?v=20261208a"></script>
+<script src="../../shared/voice-client.js?v=20261209a"></script>
 <script>
 (()=>{
   const conversation=document.getElementById('conversation');
   const content=document.getElementById('content');
-  // “换个思路”按钮：JS 动态创建，只在 AI 回复气泡下方出现
   const actionsEl=document.createElement('div');
   actionsEl.className='actions';
   actionsEl.innerHTML='<button type="button" data-action="idea" aria-label="换个思路"><img src="idea.png" alt="换个思路"></button>';
   const file=document.getElementById('image');
   const talkBtn=document.getElementById('talk');
-  let sessionId=null,timer,holding=false;
+  const textFallback=document.getElementById('text-fallback');
+  const qText=document.getElementById('q-text');
+  const qSend=document.getElementById('q-send');
+  let sessionId=null,timer,holding=false,pendingImageId=null;
 
   const apiLive=()=>window.KidSparkAPI&&window.KidSparkAPI.config&&window.KidSparkAPI.config.USE_MOCK===false;
   function toast(text){const t=document.getElementById('toast');t.textContent=text;t.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>t.classList.remove('show'),1600);}
   function scrollBottom(){content.scrollTop=content.scrollHeight;}
+  function readDataURL(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f);});}
 
   function bubble(text,who='bot',url,bubbleTitle){
     const el=document.createElement('div');
@@ -134,40 +148,37 @@
     requestAnimationFrame(scrollBottom);
     return el;
   }
-  // 等待 AI 回复时的占位气泡；“换个思路”按钮跟随最新 AI 回复底部
   function thinking(){
-    // 上一条机器人停止"说话"动效
     conversation.querySelectorAll('.avatar.is-talking').forEach(a=>a.classList.remove('is-talking'));
     const el=bubble('AI 正在思考，请稍等…','bot');
     const av=el.parentElement&&el.parentElement.querySelector('.avatar');
-    if(av)av.classList.add('is-thinking');  // 思考中：光环加速 + 头像轻跳
+    if(av)av.classList.add('is-thinking');
     conversation.appendChild(actionsEl);
     return {el,done(text){
         if(av){av.classList.remove('is-thinking');av.classList.add('is-talking');}
-        el.querySelector('div:nth-child(2)').textContent=text;scrollBottom();},
+        el.querySelector('div:nth-child(2)').textContent=text;scrollBottom();try{if(window.KidSparkVoice&&text)window.KidSparkVoice.tts(text,{lang:'zh-CN'});}catch(e){};},
         fail(text){
         if(av)av.classList.remove('is-thinking');
         el.querySelector('div:nth-child(2)').textContent=text;}};
   }
   function welcome(){
-    bubble('你好呀，我是你的数学辅导小伙伴！可以把不会的题目拍照发给我，或者按住说话告诉我哪里不会，我们一起把它弄明白～','bot',null,'小数岛助教');
+    bubble('你好呀，我是你的数学辅导小伙伴！可以把不会的题目拍照发给我，然后按住说话告诉我哪里不会，我们一起把它弄明白～','bot',null,'小数岛助教');
   }
 
-  /* 初始化：欢迎语 + 从后端拿例题会话（对话区不再显示示例对话） */
   (async function init(){
     welcome();
     if(!apiLive())return;
     try{
       const res=await window.KidSparkAPI.getMathProblem();
       if(res.code===0&&res.data)sessionId=res.data.sessionId;
-    }catch(e){/* 后端未就绪，首次操作时再提示 */}
+    }catch(e){}
   })();
 
-  /* 新建对话：清空记录并重置会话（后端删除 Redis 记忆），回到欢迎语 */
   document.getElementById('new-chat').addEventListener('click',async()=>{
     conversation.replaceChildren();
-    if(pendingUrl){URL.revokeObjectURL(pendingUrl);pendingUrl=null;}
+    pendingImageId=null;
     file.value='';
+    if(qText)qText.value='';
     welcome();
     if(apiLive()){
       try{
@@ -179,7 +190,6 @@
     requestAnimationFrame(scrollBottom);
   });
 
-  /* 换个思路：调 /math/idea，对最近一条 AI 讲解换角度重新生成 */
   actionsEl.addEventListener('click',async e=>{
     if(!e.target.closest('[data-action="idea"]'))return;
     if(!apiLive()){toast('后端未连接，无法换个思路');return;}
@@ -192,61 +202,74 @@
     }catch(err){th.fail('网络异常，请稍后再试');}
   });
 
-  /* 拍照 / 上传图片 → /math/upload 识图 → /math/chat 首条引导 */
+  /* 拍照/上传图片：先把图片显示到对话区，仅“上传存储”，不立即分析；
+     随后用户按住说话，再把 图片 + 语音转写文字 一起交给 AI 分析 */
   file.addEventListener('change',async()=>{
     const f=file.files[0];
     if(!f)return;
-    if(!apiLive()){toast('后端未连接，无法识别图片');return;}
-    if(pendingUrl)URL.revokeObjectURL(pendingUrl);
-    pendingUrl=URL.createObjectURL(f);
-    bubble('看题','user',pendingUrl);
+    if(!f.type||f.type.indexOf('image/')!==0){toast('请选择一张图片');file.value='';return;}
+    if(!apiLive()){toast('后端未连接，无法识别图片');file.value='';return;}
+    let dataUrl='';
+    try{dataUrl=await readDataURL(f);}catch(e){toast('读取图片失败，请重试');file.value='';return;}
+    bubble('','user',dataUrl);           // 立即把用户拍的图片显示到对话区
+    pendingImageId=null;
+    if(talkBtn)talkBtn.disabled=true;     // 上传完成前先别说话，避免丢图
     const th=thinking();
     try{
       const up=await window.KidSparkAPI.uploadMathImage(f,sessionId);
       if(up.code!==0){th.fail(up.message||'上传失败');return;}
       if(up.data.sessionId)sessionId=up.data.sessionId;
-      const chat=await window.KidSparkAPI.mathChat({sessionId,imageId:up.data.imageId||up.data.fileId,text:''});
-      if(chat.code===0&&chat.data&&chat.data.reply){sessionId=chat.data.sessionId||sessionId;th.done(chat.data.reply);}
-      else th.fail(chat.message||'识图失败');
+      pendingImageId=up.data.imageId||up.data.fileId||null;
+      th.done('图片我收到啦！按住下方的“按住说话”，把你想问的告诉我，我再带着这张图帮你分析～');
     }catch(err){th.fail('网络异常，请稍后再试');}
+    finally{if(talkBtn)talkBtn.disabled=false;file.value='';}
   });
 
-  /* 按住说话 → Web Speech 转写 → /math/chat 多轮引导 */
-  const SRClass=window.SpeechRecognition||window.webkitSpeechRecognition||null;
-  const recog=SRClass?new SRClass():null;
-  let asrText='';
-  if(recog){
-    recog.lang='zh-CN';recog.continuous=true;recog.interimResults=false;
-    recog.onresult=e=>{asrText='';for(let i=0;i<e.results.length;i++)asrText+=e.results[i][0].transcript;};
-    recog.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('请允许使用麦克风后再试');};
-  }
+  /* 按住说话 → 服务端语音识别 → 带图 + 文字一起分析（安卓/微信通用） */
+  let mathRecorder=null;
+  function resetTalkBtn(){talkBtn.classList.remove('is-live');talkBtn.textContent='按住说话';}
+  function useTextFallback(){ if(talkBtn)talkBtn.style.display='none'; if(textFallback)textFallback.hidden=false; }
   function startTalk(){
-    if(holding)return;holding=true;
+    if(holding)return;
+    if(!window.KidSparkVoice){holding=false;useTextFallback();toast('语音组件未加载，已切换文字提问');return;}
+    holding=true;
+    if(window.KidSparkVoice)window.KidSparkVoice.stop();
     talkBtn.classList.add('is-live');talkBtn.textContent='松开结束';
-    asrText='';
-    if(!recog){toast('当前浏览器不支持语音识别，建议用 Chrome / Edge');endTalk();return;}
-    try{recog.start();}catch(e){}
+    mathRecorder=window.KidSparkVoice.createRecorder();
+    mathRecorder.start().catch(()=>{ holding=false;mathRecorder=null;resetTalkBtn();useTextFallback();toast('无法访问麦克风，已切换为文字提问'); });
   }
-  async function endTalk(){
+  function endTalk(){
     if(!holding)return;holding=false;
-    talkBtn.classList.remove('is-live');talkBtn.textContent='按住说话';
-    if(recog){try{recog.stop();}catch(e){}}
-    setTimeout(async()=>{
-      const text=(asrText||'').trim();
+    resetTalkBtn();
+    const r=mathRecorder; mathRecorder=null;
+    if(!r){return;}
+    talkBtn.disabled=true;
+    r.stop().then(text=>{
+      talkBtn.disabled=false;
+      text=(text||'').trim();
       if(!text){toast('没听到你说话，按住按钮再说一次吧');return;}
-      if(!apiLive()){toast('后端未连接，无法对话');return;}
-      bubble(text,'user');
-      const th=thinking();
-      try{
-        const res=await window.KidSparkAPI.mathChat({sessionId,text});
-        if(res.code===0&&res.data&&res.data.reply){sessionId=res.data.sessionId||sessionId;th.done(res.data.reply);}
-        else th.fail(res.message||'AI 没有回复，请再试一次');
-      }catch(err){th.fail('网络异常，请稍后再试');}
-    },380);
+      sendMathQuestion(text);
+    }).catch(()=>{ talkBtn.disabled=false; useTextFallback(); toast('识别失败，已切换文字提问'); });
   }
-  talkBtn.addEventListener('pointerdown',e=>{e.preventDefault();startTalk();});
-  window.addEventListener('pointerup',()=>endTalk());
-  window.addEventListener('pointercancel',()=>endTalk());
+  talkBtn.addEventListener('pointerdown',e=>{e.preventDefault();try{talkBtn.setPointerCapture(e.pointerId);}catch(_){ }startTalk();});
+  talkBtn.addEventListener('pointerup',()=>endTalk());
+  talkBtn.addEventListener('pointercancel',()=>endTalk());
+
+  async function sendMathQuestion(text){
+    const txt=(text||'').trim();
+    if(!txt){toast('按住按钮说出你的问题吧');return;}
+    if(!apiLive()){toast('后端未连接，无法对话');return;}
+    bubble(txt,'user');
+    const th=thinking();
+    try{
+      const res=await window.KidSparkAPI.mathChat({sessionId,text:txt,imageId:pendingImageId||undefined});
+      if(res.code===0&&res.data&&res.data.reply){sessionId=res.data.sessionId||sessionId;th.done(res.data.reply);pendingImageId=null;}
+      else th.fail(res.message||'AI 没有回复，请再试一次');
+    }catch(err){th.fail('网络异常，请稍后再试');}
+  }
+
+  if(qSend)qSend.addEventListener('click',()=>{const v=(qText.value||'').trim();if(!v){toast('先输入你的问题吧');return;}qText.value='';sendMathQuestion(v);});
+  if(qText)qText.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(qSend)qSend.click();}});
 })();
 </script>
 </body>

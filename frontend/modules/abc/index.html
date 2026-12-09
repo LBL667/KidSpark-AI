@@ -44,7 +44,7 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
 .fb-star svg{width:6.6cqw;height:6.6cqw;display:block}
 
 .mic-zone{display:flex;flex-direction:column;align-items:center;margin-top:4cqw}
-.mic-btn{position:relative;display:grid;place-items:center;width:25cqw;height:25cqw;max-width:120px;max-height:120px;border:0;border-radius:50%;background:radial-gradient(circle at 32% 28%,#6cb6ff,#1878f7 68%);color:#fff;box-shadow:0 1.6cqw 3.4cqw #1878f766;transition:transform .12s}
+.mic-btn{touch-action:none;position:relative;display:grid;place-items:center;width:25cqw;height:25cqw;max-width:120px;max-height:120px;border:0;border-radius:50%;background:radial-gradient(circle at 32% 28%,#6cb6ff,#1878f7 68%);color:#fff;box-shadow:0 1.6cqw 3.4cqw #1878f766;transition:transform .12s}
 .mic-btn:active{transform:scale(.96)}
 .mic-btn .mic-ic{display:block}
 .mic-btn .mic-ic svg{width:9.6cqw;height:9.6cqw;display:block;filter:drop-shadow(0 .5cqw .8cqw #003d9c66)}
@@ -52,10 +52,10 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
 .mic-btn:before{animation:ripple 2.2s ease-out infinite}
 .mic-btn:after{animation:ripple 2.2s ease-out .7s infinite}
 @keyframes ripple{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(1.55);opacity:0}}
-.mic-btn.is-listening{background:radial-gradient(circle at 32% 28%,#ff9a9a,#e23b3b 68%);animation:pulse 1s infinite}
+.mic-btn.is-listening{background:radial-gradient(circle at 32% 28%,#6cb6ff,#1878f7 68%)}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 #e23b3b55}50%{box-shadow:0 0 0 3.4cqw #e23b3b00}}
 /* AI 说话中：蓝色 + 锁定不可点击（无涟漪，柔和蓝光呼吸） */
-.mic-btn.is-ai{cursor:not-allowed;animation:aiGlow 1.7s ease-in-out infinite}
+.mic-btn.is-ai{background:radial-gradient(circle at 32% 28%,#ff9a9a,#e23b3b 68%);cursor:not-allowed;animation:pulse 1s infinite}
 .mic-btn.is-ai:before,.mic-btn.is-ai:after{animation:none;opacity:0}
 .mic-btn:disabled{cursor:not-allowed}
 @keyframes aiGlow{0%,100%{box-shadow:0 1.6cqw 3.4cqw #1878f766}50%{box-shadow:0 1.6cqw 4.8cqw #1878f7b3}}
@@ -125,6 +125,8 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
 </div><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="../../shared/navigation.js"></script>
 <script src="../../shared/api.js?v=20261207a"></script>
+<script src="../../shared/mobile-media.js?v=20261208a"></script>
+<script src="../../shared/voice-client.js?v=20261209a"></script>
 <script>
 (()=>{
   // BACKEND_DEV_DOC.md 七：分年级情景口语 + 两层 ASR 容错判定（预检 + LLM 精判在后端）
@@ -180,12 +182,13 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
   function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),1500);}
   function tts(text,cb){
     if(!text)return;
+    // 安卓/微信：走服务端合成，<audio> 播放；失败自动回退 speechSynthesis
+    if(window.KidSparkVoice){window.KidSparkVoice.tts(text,{lang:'en-US',rate:.85,onend:cb,onerror:cb});return;}
     if(!('speechSynthesis' in window)){if(cb)cb();return;}
     speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text);
     u.lang='en-US';u.rate=.85;
     if(cb)u.onend=cb;
-    // cancel 后立刻 speak 在个别浏览器会静默失败，稍作延迟更稳
     setTimeout(()=>speechSynthesis.speak(u),60);
   }
   function setPhase(p){
@@ -193,10 +196,11 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
     micBtn.classList.toggle('is-listening',p==='listen'||p==='capture');
     micBtn.classList.toggle('is-ai',p==='ai');
     micBtn.disabled=(p==='ai');  // AI 说话中锁定麦克风，说完自动恢复可点
-    micHint.textContent=p==='idle'?'点击开始，和AI对话吧~'
-      :p==='ai'?'AI 正在说话，认真听～'
-      :p==='listen'||p==='capture'?'点击麦克风，大声说出来～'
-      :'太棒了！点击 🎤 再来一轮，或换场景继续练';
+    micHint.textContent=p==='idle'?'点我开始，和AI对话吧～'
+      :p==='ai'?'AI 正在说话，听完再长按哦～'
+      :p==='listen'?'长按麦克风，大声说出来～'
+      :p==='capture'?'正在录音…松开结束'
+      :'太棒了！点我再玩一轮～';
   }
   function renderScene(){
     const s=scenes[sIdx];
@@ -241,12 +245,19 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
     }catch(e){toast('情景加载失败，请确认后端已启动');}
   }
 
-  // 点击麦克风：idle/done → 开始本轮对话；listen → 开始录音；ai → 忽略
+  // 点击：仅 idle/done 开始对话（listen 用长按录音，ai 忽略）
   micBtn.addEventListener('click',()=>{
-    if(phase==='ai'){return;}
     if(phase==='idle'||phase==='done')startDialogue();
-    else if(phase==='listen')startCapture();
   });
+  // 长按录音：listen 状态下按住开始，松开结束（AI说话时 red 且 disabled，无法触发）
+  micBtn.addEventListener('pointerdown',e=>{
+    if(phase!=='listen')return;
+    e.preventDefault();
+    try{micBtn.setPointerCapture(e.pointerId);}catch(_){ }
+    startCapture();
+  });
+  micBtn.addEventListener('pointerup',()=>{ if(phase==='capture')stopCapture(); });
+  micBtn.addEventListener('pointercancel',()=>{ if(phase==='capture')stopCapture(); });
 
   async function startDialogue(){
     const s=scenes[sIdx];
@@ -265,49 +276,32 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
       aiText.textContent=res.data.en;
       if(res.data.aiZh)toast(res.data.aiZh+(res.data.tip?'：'+res.data.tip:''));
       setPhase('ai');
-      tts(res.data.en,()=>{if(phase==='ai')setPhase('listen');});
+      tts(res.data.en,()=>{if(phase==='ai')setPhase('listen');});setTimeout(()=>{if(phase==='ai')setPhase('listen');},8000);
     }catch(e){toast('对话启动失败，请稍后再试');speechLeft.hidden=true;aiText.textContent='';setPhase('idle');}
   }
 
-  // Web Speech（en-US）：持续监听，说话中不断重置计时器；静音 3 秒才停止并发送
-  const SRClass=window.SpeechRecognition||window.webkitSpeechRecognition||null;
-  const SILENCE_MS=3000;
+  // 录音走服务端 ASR（安卓/微信通用）：长按开始，松开结束
+  let recorder=null,captureTimer=null;
   function startCapture(){
     if(listening)return;
-    if(!SRClass){toast('当前浏览器不支持语音识别，建议用 Chrome / Edge');return;}
-    const recog=new SRClass();
-    recog.lang='en-US';recog.interimResults=true;recog.maxAlternatives=3;
-    let finalText='',interimText='',alts=[],silenceTimer=null,ended=false;
-    const armSilence=()=>{
-      clearTimeout(silenceTimer);
-      silenceTimer=setTimeout(()=>{try{recog.stop();}catch(e){}},SILENCE_MS);
-    };
+    if(!window.KidSparkVoice){toast('语音组件未加载');return;}
+    window.KidSparkVoice.stop();
+    recorder=window.KidSparkVoice.createRecorder();
     listening=true;setPhase('capture');
-    recog.onresult=e=>{
-      let interim='';
-      finalText='';
-      for(let i=0;i<e.results.length;i++){
-        const r=e.results[i];
-        if(r.isFinal){finalText+=r[0].transcript;alts=[...r].map(a=>a.transcript);}
-        else interim+=r[0].transcript;
-      }
-      interimText=interim;
-      if(finalText||interimText)armSilence();  // 有人正在说话：不终止，只重置静音计时
-    };
-    recog.onerror=e=>{
-      ended=true;listening=false;clearTimeout(silenceTimer);setPhase('listen');
-      if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('请允许使用麦克风后再试');
-      else if(e.error!=='aborted'&&e.error!=='no-speech')toast('没听清，再点一次麦克风试试');
-    };
-    recog.onend=()=>{
-      if(ended)return;
-      ended=true;listening=false;clearTimeout(silenceTimer);
-      const text=(finalText||interimText||'').trim();
-      if(text){sendReply(text,alts);}
-      else{setPhase('listen');toast('没听清，再点一次麦克风试试');}
-    };
-    try{recog.start();armSilence();}
-    catch(e){listening=false;clearTimeout(silenceTimer);}
+    recorder.start().then(()=>{ captureTimer=setTimeout(stopCapture,25000); })  // 25s 安全上限
+      .catch(()=>{ listening=false;recorder=null;setPhase('listen');toast('请允许使用麦克风后再试'); });
+  }
+  function stopCapture(){
+    if(!recorder)return;
+    clearTimeout(captureTimer);
+    listening=false;
+    const r=recorder; recorder=null;
+    micBtn.disabled=true; micHint.textContent='识别中…';
+    r.stop().then(text=>{
+      text=(text||'').trim();
+      if(text){ sendReply(text,[]); }
+      else{ setPhase('listen'); toast('没听清，再点一次麦克风试试'); }
+    }).catch(()=>{ setPhase('listen'); toast('识别失败，请再试一次'); });
   }
 
   async function sendReply(text,alts){
@@ -337,7 +331,7 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
           tts(d.nextEn);
         }else{
           setPhase('ai');
-          tts(d.nextEn,()=>{if(phase==='ai')setPhase('listen');});
+          tts(d.nextEn,()=>{if(phase==='ai')setPhase('listen');});setTimeout(()=>{if(phase==='ai')setPhase('listen');},8000);
         }
       }else if(d.finished){
         setPhase('done');
