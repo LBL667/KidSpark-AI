@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8ecdfd">
+<title>家长控制 · KidSpark AI</title>
+<link rel="stylesheet" href="../../shared/app-shell.css">
+<link rel="stylesheet" href="../../shared/navigation.css">
+<style>
+  html{background:#8ecdfd}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:#16265c}
+  button{font:inherit;cursor:pointer;touch-action:manipulation}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffbd36;outline-offset:3px}
+  .app{background:linear-gradient(180deg,#e8f2fe 0%,#eaf3fe 100%)}
+
+  /* === 顶部：蓝天装饰 + 返回 + 标题 === */
+  .pc-header{
+    position:sticky;top:0;z-index:30;padding:calc(4.6cqw + max(34px, env(safe-area-inset-top, 0px))) 4cqw 3.6cqw;
+    background:linear-gradient(180deg,#5db9fd 0%,#7fc7fd 58%,#a3d6fc 86%,rgba(232,242,254,0) 100%);
+  }
+  .pc-header::before,.pc-header::after{
+    content:'';position:absolute;border-radius:999px;background:rgba(255,255,255,.5);pointer-events:none;
+  }
+  .pc-header::before{width:26cqw;height:7.4cqw;right:-4cqw;top:2.4cqw}
+  .pc-header::after{width:16cqw;height:5cqw;left:8cqw;top:8.6cqw;background:rgba(255,255,255,.36)}
+  .head-row{position:relative;z-index:1;display:flex;align-items:center;gap:2.6cqw}
+  .back-btn{flex:0 0 auto;display:grid;place-items:center;width:max(44px,9.4cqw);height:max(44px,9.4cqw);border:1.5px solid rgba(255,255,255,.92);border-radius:50%;background:rgba(255,255,255,.78);color:#0e3a86;box-shadow:0 .6cqw 1.8cqw rgba(24,90,180,.22);transition:transform .14s ease}
+  .back-btn:active{transform:scale(.93)}
+  .back-btn svg{width:4.8cqw;height:4.8cqw;display:block}
+  .title-wrap{display:flex;align-items:center;gap:2cqw}
+  .title-icon{flex:0 0 auto;display:grid;place-items:center;width:10cqw;height:10cqw;border-radius:3.4cqw;background:rgba(255,255,255,.9);color:#1878f7;box-shadow:0 .6cqw 1.8cqw rgba(24,90,180,.2)}
+  .title-icon svg{width:6cqw;height:6cqw;display:block}
+  .title-wrap h1{margin:0;font-size:5.6cqw;font-weight:800;letter-spacing:.04em;color:#0e3a86;white-space:nowrap;text-shadow:0 .4cqw 1cqw rgba(255,255,255,.4)}
+  .head-note{position:relative;z-index:1;margin:2.2cqw 0 0 1cqw;font-size:3.4cqw;font-weight:600;color:#1d5aa8;opacity:.92}
+
+  /* === 内容卡 === */
+  .content{flex:1 1 auto;padding:1cqw 4cqw 22cqw;display:flex;flex-direction:column;gap:4cqw}
+  .card{border:2px solid #fff;border-radius:5cqw;background:#fdfeff;box-shadow:0 1.4cqw 3.4cqw rgba(140,165,220,.22);padding:4.6cqw 4.6cqw 2.4cqw}
+  .card-head{display:flex;align-items:center;gap:2.4cqw;padding-bottom:3cqw;border-bottom:1.5px solid #eef3fc;margin-bottom:1cqw}
+  .card-badge{flex:0 0 auto;display:grid;place-items:center;width:8.6cqw;height:8.6cqw;border-radius:50%;background:#e8f2ff;color:#1878f7}
+  .card-badge svg{width:5cqw;height:5cqw;display:block}
+  .card-title{margin:0;font-size:4.6cqw;font-weight:800;color:#16265c}
+  .card-sub{margin:.8cqw 0 0;font-size:3.2cqw;font-weight:500;color:#5d6a96}
+  .card-badge.green{background:#e6f7ee;color:#2b9e63}
+  .card-badge.orange{background:#fff4e3;color:#e8930c}
+  .card-badge.purple{background:#f1ecff;color:#7b5cd6}
+
+  /* === 设置行 === */
+  .row{display:flex;align-items:center;gap:3cqw;padding:3.4cqw 0;border-bottom:1.5px solid #f0f4fb}
+  .row:last-child{border-bottom:0}
+  .row-main{flex:1 1 auto;min-width:0}
+  .row-title{font-size:4.1cqw;font-weight:700;color:#1c2c5e}
+  .row-desc{margin-top:.9cqw;font-size:3.2cqw;font-weight:500;color:#5d6a96;line-height:1.5}
+
+  /* 开关 */
+  .switch{position:relative;flex:0 0 auto;width:14cqw;height:8cqw;cursor:pointer}
+  .switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  .switch .track{position:absolute;inset:0;border-radius:999px;background:#c9d6ef;box-shadow:inset 0 .3cqw .8cqw rgba(120,140,190,.28);transition:background .18s ease}
+  .switch .knob{position:absolute;top:.9cqw;left:.9cqw;width:6.2cqw;height:6.2cqw;border-radius:50%;background:#fff;box-shadow:0 .4cqw 1.1cqw rgba(70,100,160,.4);transition:transform .22s cubic-bezier(.22,1,.36,1)}
+  .switch input:checked ~ .track{background:linear-gradient(180deg,#3f9bff,#1878f7)}
+  .switch input:checked ~ .knob{transform:translateX(6cqw)}
+  .switch input:focus-visible ~ .track{outline:3px solid #ffbd36;outline-offset:3px}
+
+  /* 下拉选择 */
+  .pill-select{position:relative;flex:0 0 auto;min-width:26cqw}
+  .pill-select select{appearance:none;-webkit-appearance:none;width:100%;min-height:44px;min-height:max(44px,9.6cqw);padding:2.1cqw 8cqw 2.1cqw 4.2cqw;border:1.5px solid #dbe6f8;border-radius:999px;background:#f4f8ff;color:#1878f7;font-size:3.7cqw;font-weight:800;text-align:center;cursor:pointer;transition:border-color .15s ease,background .15s ease}
+  .pill-select select:hover{border-color:#b9d2fa;background:#eef4ff}
+  .pill-select::after{content:'';position:absolute;right:3.4cqw;top:50%;width:1.9cqw;height:1.9cqw;border-right:2px solid #7ba2e0;border-bottom:2px solid #7ba2e0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+  .pill-select select:focus-visible{outline-offset:1px}
+
+  /* 时间范围（开启时段开关后显示） */
+  .time-range{display:flex;align-items:center;gap:2cqw;margin-top:2.4cqw}
+  .time-range[hidden]{display:none}
+  .time-range input[type="time"]{min-height:44px;min-height:max(44px,9cqw);padding:1.6cqw 3cqw;border:1.5px solid #dbe6f8;border-radius:3cqw;background:#f4f8ff;color:#1c2c5e;font:700 3.6cqw/1.2 inherit;font-family:inherit;text-align:center}
+  .time-range .dash{font-size:3.4cqw;font-weight:700;color:#5d6a96}
+
+  /* 模块行：图标 + 名称 + 开关（图标与模块一一对应，修正设计稿的错位） */
+  .mod-row{display:flex;align-items:center;gap:3.2cqw;padding:3.2cqw 0;border-bottom:1.5px solid #f0f4fb}
+  .mod-row:last-child{border-bottom:0}
+  .mod-ic{flex:0 0 auto;display:grid;place-items:center;width:11.4cqw;height:11.4cqw;border-radius:3.6cqw}
+  .mod-ic svg{width:6.6cqw;height:6.6cqw;display:block}
+  .mod-ic.news{background:#e8f2ff;color:#1878f7}
+  .mod-ic.poetry{background:#e6f7ee;color:#2b9e63}
+  .mod-ic.math{background:#fff4e3;color:#e8930c}
+  .mod-ic.abc{background:#fdeaf1;color:#e2558c}
+  .mod-ic.abc svg{width:8.4cqw}
+  .mod-name{flex:1 1 auto;min-width:0;font-size:4.1cqw;font-weight:700;color:#1c2c5e}
+
+  /* 保存提示 */
+  .toast{position:fixed;z-index:70;left:50%;bottom:24vh;transform:translateX(-50%);padding:1.8cqw 4cqw;background:#142d5ed9;color:#fff;font-size:3.3cqw;font-weight:600;border-radius:3.6cqw;box-shadow:0 .5cqw 1.6cqw #0b1d4640;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
+  .toast.show{opacity:1}
+
+  @media(prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="pc-header">
+    <div class="head-row">
+      <button class="back-btn" id="back-btn" type="button" aria-label="返回个人中心">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="title-wrap">
+        <span class="title-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.6l7.5 2.8v6.1c0 4.6-3.1 8.2-7.5 9.9-4.4-1.7-7.5-5.3-7.5-9.9V5.4z"/><path d="M8.8 12l2.3 2.3 4.3-4.6"/></svg>
+        </span>
+        <h1>家长控制</h1>
+      </div>
+    </div>
+    <p class="head-note">设置使用时段与休息节奏，帮助小朋友养成好习惯</p>
+  </header>
+
+  <main class="content">
+    <!-- 卡一：分时段管控 -->
+    <section class="card" aria-labelledby="t1">
+      <div class="card-head">
+        <span class="card-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2.4"/></svg>
+        </span>
+        <div>
+          <h2 class="card-title" id="t1">分时段管控</h2>
+          <p class="card-sub">设置可用时段或禁用时段，合理安排使用时间</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="row-main">
+          <div class="row-title">可用时段</div>
+          <div class="row-desc">在设定的时间内可以使用</div>
+          <div class="time-range" id="range-available" hidden>
+            <input type="time" id="avail-start" value="16:00" aria-label="可用时段开始时间">
+            <span class="dash">至</span>
+            <input type="time" id="avail-end" value="21:00" aria-label="可用时段结束时间">
+          </div>
+        </div>
+        <label class="switch"><input type="checkbox" id="sw-available" aria-describedby="t1"><span class="track" aria-hidden="true"></span><span class="knob" aria-hidden="true"></span></label>
+      </div>
+      <div class="row">
+        <div class="row-main">
+          <div class="row-title">禁用时段</div>
+          <div class="row-desc">在设定的时间内禁止使用</div>
+          <div class="time-range" id="range-blocked" hidden>
+            <input type="time" id="blocked-start" value="21:30" aria-label="禁用时段开始时间">
+            <span class="dash">至</span>
+            <input type="time" id="blocked-end" value="07:00" aria-label="禁用时段结束时间">
+          </div>
+        </div>
+        <label class="switch"><input type="checkbox" id="sw-blocked"><span class="track" aria-hidden="true"></span><span class="knob" aria-hidden="true"></span></label>
+      </div>
+    </section>
+
+    <!-- 卡二：单次连续使用限制 -->
+    <section class="card" aria-labelledby="t2">
+      <div class="card-head">
+        <span class="card-badge orange" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.6L5 13.4h5.6L9.8 21.4 19 9.8h-5.6z"/></svg>
+        </span>
+        <div>
+          <h2 class="card-title" id="t2">单次连续使用限制</h2>
+          <p class="card-sub">设置单次使用时长，到达后强制休息</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="row-main"><div class="row-title">连续使用不超过</div></div>
+        <span class="pill-select">
+          <select id="sel-limit" aria-label="单次连续使用时长">
+            <option value="15">15 分钟</option>
+            <option value="20">20 分钟</option>
+            <option value="30" selected>30 分钟</option>
+            <option value="45">45 分钟</option>
+            <option value="60">60 分钟</option>
+          </select>
+        </span>
+      </div>
+      <div class="row">
+        <div class="row-main"><div class="row-title">强制休息</div></div>
+        <span class="pill-select">
+          <select id="sel-rest" aria-label="强制休息时长">
+            <option value="5">5 分钟</option>
+            <option value="10">10 分钟</option>
+            <option value="15" selected>15 分钟</option>
+            <option value="20">20 分钟</option>
+            <option value="30">30 分钟</option>
+          </select>
+        </span>
+      </div>
+    </section>
+
+    <!-- 卡三：开启模块（图标与模块一一对应） -->
+    <section class="card" aria-labelledby="t3">
+      <div class="card-head">
+        <span class="card-badge purple" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7.4" height="7.4" rx="1.6"/><rect x="13.1" y="3.5" width="7.4" height="7.4" rx="1.6"/><rect x="3.5" y="13.1" width="7.4" height="7.4" rx="1.6"/><rect x="13.1" y="13.1" width="7.4" height="7.4" rx="1.6"/></svg>
+        </span>
+        <div>
+          <h2 class="card-title" id="t3">开启模块</h2>
+          <p class="card-sub">选择允许使用的模块</p>
+        </div>
+      </div>
+      <div class="mod-row">
+        <span class="mod-ic news" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-3 3.2-3.8 6.3-3.8 9s.8 5.8 3.8 9M12 3c3.2 3.2 3.8 6.3 3.8 9s-.8 5.8-3.8 9"/></svg>
+        </span>
+        <span class="mod-name">知天下</span>
+        <label class="switch"><input type="checkbox" id="mod-news" data-mod="news" checked><span class="track" aria-hidden="true"></span><span class="knob" aria-hidden="true"></span></label>
+      </div>
+      <div class="mod-row">
+        <span class="mod-ic poetry" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c4-6 8-9 15-14M6 16C5 10 10 5 20 3c0 9-3 14-10 14M4 20l4-4"/><path d="M10 11l-1-3m4 2 2 1"/></svg>
+        </span>
+        <span class="mod-name">诗意园</span>
+        <label class="switch"><input type="checkbox" id="mod-poetry" data-mod="poetry" checked><span class="track" aria-hidden="true"></span><span class="knob" aria-hidden="true"></span></label>
+      </div>
+      <div class="mod-row">
+        <span class="mod-ic math" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="2.5" width="16" height="19" rx="1.5"/><path d="M4 8.5h16M4 15h16M12 8.5v13"/></svg>
+        </span>
+        <span class="mod-name">小数岛</span>
+        <label class="switch"><input type="checkbox" id="mod-math" data-mod="math" checked><span class="track" aria-hidden="true"></span><span class="knob" aria-hidden="true"></span></label>
+      </div>
+      <div class="mod-row">
+        <span class="mod-ic abc" aria-hidden="true">
+          <svg viewBox="0 0 30 24" aria-hidden="true"><text x="10" y="10" font-size="12" font-weight="900" font-family="Arial" fill="currentColor">B</text><text x="2" y="22" font-size="13" font-weight="900" font-family="Arial" fill="currentColor">A</text><text x="17" y="22" font-size="13" font-weight="900" font-family="Arial" fill="currentColor">C</text></svg>
+        </span>
+        <span class="mod-name">Wonder ABC</span>
+        <label class="switch"><input type="checkbox" id="mod-abc" data-mod="abc" checked><span class="track" aria-hidden="true"></span><span class="knob" aria-hidden="true"></span></label>
+      </div>
+    </section>
+  </main>
+
+  <nav data-shared-nav="我的"></nav>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../shared/navigation.js"></script>
+<script src="../../shared/api.js?v=20261206d"></script>
+<script>
+(() => {
+  'use strict';
+
+  const LOCAL_KEY = 'kidspark:parental-control';
+  const appEl = document.getElementById('app');
+  const backBtn = document.getElementById('back-btn');
+  const toastEl = document.getElementById('toast');
+  const swAvailable = document.getElementById('sw-available');
+  const swBlocked = document.getElementById('sw-blocked');
+  const rangeAvailable = document.getElementById('range-available');
+  const rangeBlocked = document.getElementById('range-blocked');
+  const availStart = document.getElementById('avail-start');
+  const availEnd = document.getElementById('avail-end');
+  const blockedStart = document.getElementById('blocked-start');
+  const blockedEnd = document.getElementById('blocked-end');
+  const selLimit = document.getElementById('sel-limit');
+  const selRest = document.getElementById('sel-rest');
+  const modChecks = [...document.querySelectorAll('input[data-mod]')];
+
+  const DEFAULTS = {
+    availableEnabled: false, availableStart: '16:00', availableEnd: '21:00',
+    blockedEnabled: false, blockedStart: '21:30', blockedEnd: '07:00',
+    singleLimitMinutes: 30, restMinutes: 15,
+    modules: { news: true, poetry: true, math: true, abc: true }
+  };
+  let settings = JSON.parse(JSON.stringify(DEFAULTS));
+  let loaded = false;          // 首次渲染完成前不触发保存
+  let toastTimer = null;
+  let saveTimer = null;
+
+  const apiLive = () => window.KidSparkAPI && window.KidSparkAPI.config && window.KidSparkAPI.config.USE_MOCK === false;
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1500);
+  }
+
+  function readLocal() {
+    try { return JSON.parse(localStorage.getItem(LOCAL_KEY)) || {}; } catch (e) { return {}; }
+  }
+  function writeLocal(data) {
+    try { localStorage.setItem(LOCAL_KEY, JSON.stringify(data)); } catch (e) {}
+  }
+
+  function apply(d) {
+    if (!d || typeof d !== 'object') return;
+    if ('availableEnabled' in d) swAvailable.checked = !!d.availableEnabled;
+    if ('blockedEnabled' in d) swBlocked.checked = !!d.blockedEnabled;
+    if (d.availableStart) availStart.value = d.availableStart;
+    if (d.availableEnd) availEnd.value = d.availableEnd;
+    if (d.blockedStart) blockedStart.value = d.blockedStart;
+    if (d.blockedEnd) blockedEnd.value = d.blockedEnd;
+    if (d.singleLimitMinutes) selLimit.value = String(d.singleLimitMinutes);
+    if (d.restMinutes) selRest.value = String(d.restMinutes);
+    const mods = d.modules || {};
+    modChecks.forEach(c => { if (c.dataset.mod in mods) c.checked = !!mods[c.dataset.mod]; });
+    syncReveals();
+  }
+
+  function collect() {
+    const modules = {};
+    modChecks.forEach(c => { modules[c.dataset.mod] = c.checked; });
+    return {
+      availableEnabled: swAvailable.checked,
+      availableStart: availStart.value || DEFAULTS.availableStart,
+      availableEnd: availEnd.value || DEFAULTS.availableEnd,
+      blockedEnabled: swBlocked.checked,
+      blockedStart: blockedStart.value || DEFAULTS.blockedStart,
+      blockedEnd: blockedEnd.value || DEFAULTS.blockedEnd,
+      singleLimitMinutes: parseInt(selLimit.value, 10) || DEFAULTS.singleLimitMinutes,
+      restMinutes: parseInt(selRest.value, 10) || DEFAULTS.restMinutes,
+      modules
+    };
+  }
+
+  function syncReveals() {
+    rangeAvailable.hidden = !swAvailable.checked;
+    rangeBlocked.hidden = !swBlocked.checked;
+  }
+
+  async function save() {
+    if (!loaded) return;
+    settings = collect();
+    writeLocal(settings); // 本地兜底，接口失败也不丢
+    if (!apiLive() || !window.KidSparkAPI.updateParentalControl) return;
+    try {
+      const res = await window.KidSparkAPI.updateParentalControl(settings);
+      if (res && res.code === 0) toast('已保存');
+    } catch (e) {
+      toast('已保存到本机，联网后同步');
+    }
+  }
+
+  function scheduleSave() {
+    syncReveals();
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(save, 450);
+  }
+
+  async function load() {
+    apply(Object.assign({}, DEFAULTS, readLocal()));
+    loaded = true;
+    if (!apiLive() || !window.KidSparkAPI.getParentalControl) return;
+    try {
+      const res = await window.KidSparkAPI.getParentalControl();
+      if (res && res.code === 0 && res.data) {
+        apply(Object.assign({}, DEFAULTS, res.data));
+        settings = collect();
+        writeLocal(settings);
+      }
+    } catch (e) {
+      // 保留本地数据兜底
+    }
+  }
+
+  // 所有控件变更 → 防抖自动保存
+  [swAvailable, swBlocked, availStart, availEnd, blockedStart, blockedEnd, selLimit, selRest]
+    .forEach(el => el.addEventListener('change', scheduleSave));
+  modChecks.forEach(c => c.addEventListener('change', scheduleSave));
+
+  backBtn.addEventListener('click', () => { location.href = 'index.html'; });
+
+  load();
+})();
+</script>
+</body>
+</html>
