@@ -8,22 +8,17 @@
 <link rel="stylesheet" href="../../shared/app-shell.css">
 <link rel="stylesheet" href="../../shared/navigation.css">
 <style>
-  html{background:#8ecdfd}
-  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:#16265c}
+  html{background:#3cadfe}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:#16265c;background:#3cadfe url(../../assets/parental_bg.png) center top/cover no-repeat fixed}
   button{font:inherit;cursor:pointer;touch-action:manipulation}
   button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffbd36;outline-offset:3px}
-  .app{background:linear-gradient(180deg,#e8f2fe 0%,#eaf3fe 100%)}
+  .app{background:transparent}
 
   /* === 顶部：蓝天装饰 + 返回 + 标题 === */
   .pc-header{
     position:sticky;top:0;z-index:30;padding:calc(4.6cqw + max(34px, env(safe-area-inset-top, 0px))) 4cqw 3.6cqw;
-    background:linear-gradient(180deg,#5db9fd 0%,#7fc7fd 58%,#a3d6fc 86%,rgba(232,242,254,0) 100%);
+    background:linear-gradient(180deg,rgba(255,255,255,.92) 0%,rgba(255,255,255,.78) 56%,rgba(255,255,255,.34) 86%,rgba(255,255,255,0) 100%);
   }
-  .pc-header::before,.pc-header::after{
-    content:'';position:absolute;border-radius:999px;background:rgba(255,255,255,.5);pointer-events:none;
-  }
-  .pc-header::before{width:26cqw;height:7.4cqw;right:-4cqw;top:2.4cqw}
-  .pc-header::after{width:16cqw;height:5cqw;left:8cqw;top:8.6cqw;background:rgba(255,255,255,.36)}
   .head-row{position:relative;z-index:1;display:flex;align-items:center;gap:2.6cqw}
   .back-btn{flex:0 0 auto;display:grid;place-items:center;width:max(44px,9.4cqw);height:max(44px,9.4cqw);border:1.5px solid rgba(255,255,255,.92);border-radius:50%;background:rgba(255,255,255,.78);color:#0e3a86;box-shadow:0 .6cqw 1.8cqw rgba(24,90,180,.22);transition:transform .14s ease}
   .back-btn:active{transform:scale(.93)}
