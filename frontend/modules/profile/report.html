@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#8ecdfd">
 <title>学习报告 · KidSpark AI</title>
 <link rel="stylesheet" href="../../shared/app-shell.css">
-<link rel="stylesheet" href="../../shared/navigation.css">
+<link rel="stylesheet" href="../../shared/navigation.css?v=20261213b">
 <style>
   html{background:#8ecdfd}
   body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:#101a57}
@@ -24,10 +24,11 @@
   .back-btn{flex:0 0 auto;display:grid;place-items:center;width:max(44px,9.4cqw);height:max(44px,9.4cqw);border:1.5px solid rgba(255,255,255,.92);border-radius:50%;background:rgba(255,255,255,.78);color:#0e3a86;box-shadow:0 .6cqw 1.8cqw rgba(24,90,180,.22);transition:transform .14s ease}
   .back-btn:active{transform:scale(.93)}
   .back-btn svg{width:4.8cqw;height:4.8cqw;display:block}
+  .title-wrap{display:flex;align-items:center;gap:2cqw;min-width:0}
   .title-icon{flex:0 0 auto;display:grid;place-items:center;width:10cqw;height:10cqw;border-radius:3.4cqw;background:rgba(255,255,255,.9);color:#ff9d2e;box-shadow:0 .6cqw 1.8cqw rgba(24,90,180,.2)}
   .title-icon svg{width:6.2cqw;height:6.2cqw;display:block}
   .title-wrap h1{margin:0;font-size:5.6cqw;font-weight:800;letter-spacing:.04em;color:#0e3a86;white-space:nowrap;text-shadow:0 .4cqw 1cqw rgba(255,255,255,.4)}
-  .head-note{position:relative;z-index:1;margin:2cqw 0 0 1cqw;font-size:3.2cqw;font-weight:600;color:#1d5aa8;opacity:.92}
+  .head-note{position:relative;z-index:1;margin:2.2cqw 0 0 1cqw;font-size:3.4cqw;font-weight:600;color:#1d5aa8;opacity:.92}
 
   .content{flex:1 1 auto;padding:1cqw 4cqw 22cqw;display:flex;flex-direction:column;gap:4cqw}
   .card{border:2px solid #fff;border-radius:5cqw;background:#fdfeff;box-shadow:0 1.4cqw 3.4cqw rgba(140,165,220,.22);padding:4.4cqw}
@@ -58,10 +59,25 @@
   /* === 折线图 === */
   .trend-svg{width:100%;height:auto;display:block}
   .legend-row{display:flex;align-items:center;gap:1.6cqw}
-  .pill-select{position:relative;flex:0 0 auto;min-width:22cqw}
-  .pill-select select{appearance:none;-webkit-appearance:none;width:100%;min-height:44px;min-height:max(44px,9cqw);padding:1.6cqw 7cqw 1.6cqw 4cqw;border:1.5px solid #dbe6f8;border-radius:999px;background:#f4f8ff;color:#1878f7;font-size:3.2cqw;font-weight:800;text-align:center;cursor:pointer;transition:border-color .15s ease}
-  .pill-select select:hover{border-color:#b9d2fa;background:#eef4ff}
-  .pill-select::after{content:'';position:absolute;right:3.2cqw;top:50%;width:1.8cqw;height:1.8cqw;border-right:2px solid #7ba2e0;border-bottom:2px solid #7ba2e0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+  .pill-select{position:relative;flex:0 0 auto;min-width:22cqw;z-index:5}
+  .pill-select.is-open{z-index:28}
+  .range-trigger{display:inline-flex;align-items:center;justify-content:center;gap:1.8cqw;width:100%;min-height:44px;min-height:max(44px,9cqw);padding:1.6cqw 3.4cqw 1.6cqw 4cqw;border:1.5px solid #dbe6f8;border-radius:999px;background:#f4f8ff;color:#1878f7;font-size:3.2cqw;font-weight:800;white-space:nowrap;cursor:pointer;transition:border-color .15s ease,background .15s ease,box-shadow .15s ease}
+  .range-trigger:hover{border-color:#b9d2fa;background:#eef4ff}
+  .pill-select.is-open .range-trigger{border-color:#9dc2fb;background:#eef4ff;box-shadow:0 0 0 2px rgba(24,120,247,.16)}
+  .range-caret{display:inline-flex;align-items:center;justify-content:center;width:3.2cqw;height:3.2cqw;color:#7ba2e0;transition:transform .22s cubic-bezier(.22,1,.36,1),color .15s ease}
+  .range-caret svg{width:2.8cqw;height:2.8cqw;display:block}
+  .pill-select.is-open .range-caret{transform:rotate(180deg);color:#1878f7}
+  .range-popover{position:absolute;top:calc(100% + 2cqw);right:0;z-index:28;min-width:34cqw;padding:1.8cqw;border-radius:5.5cqw;border:1.5px solid #dce7fa;background:#ffffff;box-shadow:0 2.4cqw 5.6cqw rgba(20,44,108,.14),0 .6cqw 1.6cqw rgba(20,44,108,.07);transform-origin:top right;opacity:0;transform:translateY(-1.4cqw) scale(.96);pointer-events:none;transition:opacity .18s cubic-bezier(.22,1,.36,1),transform .22s cubic-bezier(.22,1,.36,1)}
+  .range-popover[hidden]{display:none}
+  .range-popover.is-open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+  .range-listbox{display:flex;flex-direction:column;gap:1cqw}
+  .range-option{display:flex;align-items:center;justify-content:space-between;gap:3cqw;width:100%;min-height:max(40px,9.2cqw);padding:1.6cqw 3.2cqw;border:0;border-radius:3.6cqw;background:transparent;color:#1c2c5e;font-size:3.6cqw;font-weight:700;white-space:nowrap;text-align:left;transition:background .15s ease,color .15s ease,transform .12s ease}
+  .range-option:hover{background:#f4f8ff}
+  .range-option:active{transform:scale(.98)}
+  .range-option.is-selected{background:linear-gradient(135deg,#edf5ff 0%,#e1efff 100%);color:#1878f7;font-weight:800;box-shadow:inset 0 0 0 1px rgba(24,120,247,.14)}
+  .range-check{display:inline-flex;align-items:center;justify-content:center;width:4.8cqw;height:4.8cqw;border-radius:50%;background:#1878f7;color:#fff;opacity:0;transform:scale(.6);transition:opacity .16s ease,transform .2s cubic-bezier(.22,1,.36,1)}
+  .range-check svg{width:3cqw;height:3cqw;display:block}
+  .range-option.is-selected .range-check{opacity:1;transform:scale(1)}
 
   /* === 环形图 + 图例 === */
   .donut-wrap{display:flex;align-items:center;gap:4.6cqw}
@@ -169,11 +185,25 @@
         <h2 class="card-title" id="t-trend">学习时长趋势</h2>
         <span class="head-spacer"></span>
         <span class="legend-row">
-          <span class="pill-select">
-            <select id="sel-range" aria-label="统计范围">
-              <option value="week" selected>近 7 天</option>
-              <option value="month">近 30 天</option>
-            </select>
+          <span class="pill-select" id="range-picker">
+            <button type="button" class="range-trigger" id="sel-range" aria-label="统计范围" aria-haspopup="listbox" aria-expanded="false" aria-controls="range-listbox" data-value="week">
+              <span id="range-label">近 7 天</span>
+              <span class="range-caret" aria-hidden="true">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.25 6 7.75l3.5-3.5"/></svg>
+              </span>
+            </button>
+            <div class="range-popover" id="range-popover" hidden>
+              <div class="range-listbox" id="range-listbox" role="listbox" aria-label="统计范围">
+                <button type="button" class="range-option is-selected" role="option" data-value="week" aria-selected="true">
+                  <span>近 7 天</span>
+                  <span class="range-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.4 11.6 12.8 4.8"/></svg></span>
+                </button>
+                <button type="button" class="range-option" role="option" data-value="month" aria-selected="false">
+                  <span>近 30 天</span>
+                  <span class="range-check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.4 11.6 12.8 4.8"/></svg></span>
+                </button>
+              </div>
+            </div>
           </span>
         </span>
       </div>
@@ -213,7 +243,7 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="../../shared/navigation.js"></script>
+<script src="../../shared/navigation.js?v=20261213c"></script>
 <script src="../../shared/api.js?v=20261206d"></script>
 <script>
 (() => {
@@ -222,7 +252,11 @@
   const appEl = document.getElementById('app');
   const backBtn = document.getElementById('back-btn');
   const toastEl = document.getElementById('toast');
+  const rangePicker = document.getElementById('range-picker');
   const selRange = document.getElementById('sel-range');
+  const rangeLabel = document.getElementById('range-label');
+  const rangePopover = document.getElementById('range-popover');
+  const rangeOptions = [...rangePopover.querySelectorAll('.range-option')];
   const trendBox = document.getElementById('trend-box');
   const donutSvg = document.getElementById('donut-svg');
   const donutLegend = document.getElementById('donut-legend');
@@ -250,6 +284,10 @@
 
   let report = null;   // { studyMinutes, completedTasks, subjectBreakdown, points, medals, poemsCreated }
   let toastTimer = null;
+  let currentRange = 'week';
+  let isRangeOpen = false;
+  let rangeCloseTimer = null;
+  const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function toast(msg) {
     toastEl.textContent = msg;
@@ -264,7 +302,7 @@
 
   /* ===== 折线图（学习时长趋势）===== */
   function renderTrend() {
-    const range = selRange.value === 'month' ? 'month' : 'week';
+    const range = currentRange === 'month' ? 'month' : 'week';
     const weights = TREND_WEIGHTS[range];
     const total = report.studyMinutes || 0;
     // 让日值之和约等于总时长，趋势围绕均值起伏
@@ -356,7 +394,7 @@
   }
 
   function renderAll() {
-    document.getElementById('hero-label').textContent = selRange.value === 'month' ? '本月总学习时长' : '本周总学习时长';
+    document.getElementById('hero-label').textContent = currentRange === 'month' ? '本月总学习时长' : '本周总学习时长';
     document.getElementById('hero-minutes').textContent = report.studyMinutes;
     document.getElementById('chip-tasks').textContent = report.completedTasks;
     document.getElementById('chip-points').textContent = report.points;
@@ -371,7 +409,7 @@
     renderAll();
     if (!apiLive()) return;
     try {
-      const range = selRange.value;
+      const range = currentRange;
       const res = await window.KidSparkAPI.getUserReport({ range });
       if (res && res.code === 0 && res.data) {
         const d = res.data;
@@ -393,16 +431,112 @@
     }
   }
 
-  selRange.addEventListener('change', () => {
+  function openRangeMenu({ focusSelected = false } = {}) {
+    clearTimeout(rangeCloseTimer);
+    isRangeOpen = true;
+    rangePopover.hidden = false;
+    selRange.setAttribute('aria-expanded', 'true');
+    requestAnimationFrame(() => {
+      if (!isRangeOpen) return;
+      rangePicker.classList.add('is-open');
+      rangePopover.classList.add('is-open');
+      if (focusSelected) {
+        const target = rangeOptions.find(opt => opt.dataset.value === currentRange) || rangeOptions[0];
+        target?.focus({ preventScroll: true });
+      }
+    });
+  }
+
+  function closeRangeMenu({ restoreFocus = false } = {}) {
+    if (!isRangeOpen && rangePopover.hidden) return;
+    isRangeOpen = false;
+    selRange.setAttribute('aria-expanded', 'false');
+    rangePicker.classList.remove('is-open');
+    rangePopover.classList.remove('is-open');
+    clearTimeout(rangeCloseTimer);
+    if (reducedMotion()) {
+      rangePopover.hidden = true;
+    } else {
+      rangeCloseTimer = setTimeout(() => {
+        if (!isRangeOpen) rangePopover.hidden = true;
+      }, 220);
+    }
+    if (restoreFocus) selRange.focus({ preventScroll: true });
+  }
+
+  function onRangeChange(val) {
+    if (val !== 'week' && val !== 'month') return;
+    const changed = val !== currentRange;
+    currentRange = val;
+    selRange.dataset.value = val;
+    rangeLabel.textContent = val === 'month' ? '近 30 天' : '近 7 天';
+    rangeOptions.forEach(opt => {
+      const selected = opt.dataset.value === val;
+      opt.classList.toggle('is-selected', selected);
+      opt.setAttribute('aria-selected', selected ? 'true' : 'false');
+    });
+    if (!changed) return;
     renderAll();
     if (apiLive() && window.KidSparkAPI.getUserReport) {
-      window.KidSparkAPI.getUserReport({ range: selRange.value }).then(res => {
+      window.KidSparkAPI.getUserReport({ range: currentRange }).then(res => {
         if (res && res.code === 0 && res.data && res.data.studyMinutes) {
           report.studyMinutes = res.data.studyMinutes;
           renderAll();
         }
       }).catch(() => {});
     }
+  }
+
+  selRange.addEventListener('click', () => {
+    if (isRangeOpen) closeRangeMenu();
+    else openRangeMenu();
+  });
+
+  selRange.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (!isRangeOpen) openRangeMenu({ focusSelected: true });
+      else if (e.key === 'ArrowDown') rangeOptions[0]?.focus();
+      else if (e.key === 'ArrowUp') rangeOptions[rangeOptions.length - 1]?.focus();
+      else closeRangeMenu();
+    }
+  });
+
+  rangeOptions.forEach(opt => {
+    opt.addEventListener('click', e => {
+      onRangeChange(opt.dataset.value);
+      closeRangeMenu({ restoreFocus: e.detail === 0 });
+    });
+  });
+
+  rangePopover.addEventListener('keydown', e => {
+    const idx = rangeOptions.indexOf(document.activeElement);
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeRangeMenu({ restoreFocus: true });
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      rangeOptions[(idx + 1 + rangeOptions.length) % rangeOptions.length]?.focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      rangeOptions[(idx - 1 + rangeOptions.length) % rangeOptions.length]?.focus();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      rangeOptions[0]?.focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      rangeOptions[rangeOptions.length - 1]?.focus();
+    } else if (e.key === 'Tab') {
+      closeRangeMenu();
+    }
+  });
+
+  document.addEventListener('click', e => {
+    if (isRangeOpen && !rangePicker.contains(e.target)) closeRangeMenu();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (isRangeOpen && e.key === 'Escape') closeRangeMenu({ restoreFocus: true });
   });
 
   backBtn.addEventListener('click', () => { location.href = 'index.html'; });

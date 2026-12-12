@@ -1,0 +1,922 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1836">
+<title>iOS 26 液态玻璃导航 · 纯 HTML+CSS+JS</title>
+
+<style>
+  html,body{height:100%;margin:0;overflow:hidden;background:#070f22;
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+
+  .stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  .phone{position:relative;width:100%;height:100%;max-width:480px;overflow:hidden;background:#0e1a33}
+  @media(min-width:600px){
+    .phone{height:calc(100% - 40px);border-radius:40px;
+      box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.09)}
+  }
+
+  /* ===== 背景：色彩丰富 + 网格，用于展示玻璃的实时折射与透视 ===== */
+  .bg-scene{position:absolute;inset:0;
+    background:
+      radial-gradient(circle at 16% 10%, #5eead4 0, transparent 36%),
+      radial-gradient(circle at 86% 20%, #f472b6 0, transparent 38%),
+      radial-gradient(circle at 26% 76%, #818cf8 0, transparent 44%),
+      radial-gradient(circle at 74% 90%, #fbbf24 0, transparent 42%),
+      linear-gradient(160deg,#0ea5e9 0%,#6366f1 40%,#a855f7 70%,#ec4899 100%)}
+  .bg-grid{position:absolute;inset:0;opacity:.34;
+    background-image:
+      linear-gradient(rgba(255,255,255,.5) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.5) 1px, transparent 1px);
+    background-size:26px 26px}
+  .bg-blobs{position:absolute;inset:0;
+    background:
+      radial-gradient(circle at 60% 28%, rgba(255,255,255,.5) 0, transparent 20%),
+      radial-gradient(circle at 20% 46%, rgba(255,255,255,.36) 0, transparent 16%),
+      radial-gradient(circle at 88% 62%, rgba(255,255,255,.3) 0, transparent 14%)}
+  .bg-fade{position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(6,12,28,.10),rgba(6,12,28,.55))}
+
+  /* ===== Dock 外层胶囊 ===== */
+  .dock-wrap{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);
+    display:flex;flex-direction:column;align-items:center;z-index:20;padding:0 14px}
+  .dock-glass{position:relative;width:100%;max-width:430px;height:68px;border-radius:999px;
+    user-select:none;-webkit-user-select:none;isolation:isolate;
+    background:
+      linear-gradient(180deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,.09) 44%,rgba(255,255,255,.18) 100%),
+      rgba(255,255,255,.05);
+    -webkit-backdrop-filter:blur(16px) saturate(2.2) brightness(1.15);
+    backdrop-filter:blur(16px) saturate(2.2) brightness(1.15);
+    box-shadow:
+      0 18px 44px rgba(4,10,28,.45),
+      0 6px 14px rgba(4,10,28,.28),
+      inset 0 1px 0 rgba(255,255,255,.72),
+      inset 0 -1px 0 rgba(255,255,255,.26),
+      inset 0 0 44px rgba(255,255,255,.12)}
+  /* 边缘透镜层：只在四周额外模糊 → 中心清晰、边缘畸变 */
+  .dock-edge{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
+    -webkit-backdrop-filter:blur(9px) saturate(1.5) brightness(1.05);
+    backdrop-filter:blur(9px) saturate(1.5) brightness(1.05);
+    -webkit-mask-image:radial-gradient(closest-side, transparent 52%, #000 86%);
+    mask-image:radial-gradient(closest-side, transparent 52%, #000 86%)}
+  /* 液面波纹：高光层套用 SVG feDisplacementMap 产生真实折射位移 */
+  .dock-sheen{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;
+    background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.04) 55%,rgba(255,255,255,.14));
+    filter:url(#lg-refract);opacity:.95}
+  /* 菲涅尔描边：左上与右下偏亮，形成水滴厚度 */
+  .dock-glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.6px;
+    pointer-events:none;z-index:5;
+    background:linear-gradient(145deg,
+      rgba(255,255,255,.98) 0%, rgba(255,255,255,.30) 20%,
+      rgba(255,255,255,.05) 46%, rgba(190,225,255,.55) 70%,
+      rgba(255,255,255,.92) 100%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;
+    mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    mask-composite:exclude}
+  /* 顶部弧形反射 */
+  .dock-glass::after{content:"";position:absolute;left:6%;right:6%;top:2px;height:44%;
+    border-radius:999px 999px 44% 44%/999px 999px 90% 90%;
+    background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.05) 74%,transparent);
+    pointer-events:none;z-index:2}
+
+  /* ===== 选中项：液态玻璃滑块（位置/宽度/形变全部由 JS 逐帧写 transform） ===== */
+  .glider{position:absolute;top:6px;height:calc(100% - 12px);left:0;z-index:3;border-radius:999px;
+    width:56px;pointer-events:none;transform-origin:50% 50%;will-change:transform,width;
+    opacity:0;transition:opacity .3s ease;
+    background:
+      linear-gradient(180deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.24) 46%,rgba(255,255,255,.44) 100%),
+      rgba(150,205,255,.20);
+    -webkit-backdrop-filter:blur(8px) saturate(1.9) brightness(1.24);
+    backdrop-filter:blur(8px) saturate(1.9) brightness(1.24);
+    box-shadow:
+      0 10px 26px rgba(6,20,52,.34),
+      0 3px 8px rgba(6,20,52,.22),
+      inset 0 1.5px 0 rgba(255,255,255,.95),
+      inset 0 -1.5px 0 rgba(255,255,255,.42),
+      inset 0 0 26px rgba(180,225,255,.32)}
+  .glider.is-ready{opacity:1}
+  .glider::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.4px;
+    background:linear-gradient(140deg,
+      rgba(255,255,255,1) 0%, rgba(255,255,255,.44) 24%,
+      rgba(160,210,255,.28) 52%, rgba(255,255,255,.88) 100%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;
+    mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    mask-composite:exclude}
+  /* 按压：内部发光 + 阴影加深 */
+  .glider[data-pressed="true"]{
+    box-shadow:
+      0 14px 32px rgba(6,20,52,.46),
+      0 4px 10px rgba(6,20,52,.30),
+      inset 0 1.5px 0 rgba(255,255,255,1),
+      inset 0 -1.5px 0 rgba(255,255,255,.5),
+      inset 0 0 36px rgba(205,238,255,.62)}
+
+  /* ===== Tab 轨道（底层）=====
+     重要：底层所有 Tab —— 包括当前选中的那一项 —— 永久保持「未选中色」。
+     这里**没有**、也**不要**写任何 [aria-current="true"] 的颜色规则。
+     静止时看到的选中色完全来自上层 .hi-layer 被胶囊裁切后透出的部分，
+     这样胶囊一移动，原图标立刻露出底色，实现"框到哪里亮哪里"。 */
+  .track{position:absolute;inset:6px;display:flex;align-items:stretch;touch-action:none;z-index:4}
+  .tab{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:3px;border:0;background:transparent;
+    color:#c8d6ee;font:600 11px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;
+    cursor:pointer;touch-action:none;padding:0;z-index:1;
+    /* 去掉颜色过渡：变色必须与胶囊位移逐帧同步，任何缓动都会造成"褪色滞后" */
+    transition:none}
+  .tab svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2;
+    stroke-linecap:round;stroke-linejoin:round}
+  .tab.is-abc svg{width:26px;fill:currentColor;stroke:none}
+  .tab:focus-visible{outline:2px solid #7fc4ff;outline-offset:-2px;border-radius:16px}
+
+  /* ===== 高亮图层：与轨道完全对齐的双层图标，按胶囊实时区域裁切 =====
+     本层所有 Tab 永久保持「高亮选中色」，不绑定任何 activeIndex 判断。
+     颜色 100% 由胶囊遮罩决定：胶囊停在哪个图标上方，哪个图标就透出高亮。
+       · inset 必须与 .track 的 6px 完全一致，否则裁切坐标会整体偏移
+       · font-weight 必须与底层一致，否则文字宽高不同会导致错位与重影 */
+  .hi-layer{position:absolute;inset:6px;display:flex;align-items:stretch;
+    pointer-events:none;z-index:5;
+    /* 初始不可见，等 JS 算出胶囊范围后再显示，避免闪烁 */
+    clip-path:inset(100% 0 0 0);-webkit-clip-path:inset(100% 0 0 0);
+    transition:none}
+  .hi-layer .tab{color:#08203f;font-weight:600;transition:none;
+    text-shadow:0 1px 2px rgba(255,255,255,.55)}
+  .hi-layer .tab svg{filter:drop-shadow(0 1px 2px rgba(255,255,255,.65))}
+
+  .hint{margin:10px 0 0;text-align:center;color:rgba(255,255,255,.8);
+    font:600 11.5px/1.55 sans-serif;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="phone">
+    <div class="bg-scene"></div>
+    <div class="bg-grid"></div>
+    <div class="bg-blobs"></div>
+    <div class="bg-fade"></div>
+
+    <div class="dock-wrap">
+      <div class="dock-glass" id="dock">
+        <div class="dock-edge" aria-hidden="true"></div>
+        <div class="dock-sheen" aria-hidden="true"></div>
+
+        <div class="glider" id="glider" data-pressed="false"></div>
+
+        <!-- 轨道与高亮层均由 JS 按同一份配置生成，保证两层像素级对齐 -->
+        <div class="track" id="track" role="tablist" aria-label="主导航"></div>
+        <div class="hi-layer" id="hiLayer" aria-hidden="true"></div>
+      </div>
+
+      <p class="hint">点击切换 · 按住拖拽 · 松手吸附</p>
+    </div>
+  </div>
+</div>
+
+<!-- SVG 折射滤镜：feTurbulence 生成液面起伏 + feDisplacementMap 制造透镜畸变 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="lg-refract" x="-20%" y="-60%" width="140%" height="220%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.010 0.020" numOctaves="2" seed="7" result="noise"/>
+    <feDisplacementMap in="SourceGraphic" in2="noise" scale="12" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+   *  物理参数（集中在此，方便微调手感）
+   * ============================================================ */
+  var PHYS = {
+    // 跟手弹簧：拖拽中滑块追赶指针
+    FOLLOW_STIFFNESS: 620,   // 刚度↑ 跟得更紧、更"硬"
+    FOLLOW_DAMPING:   34,    // 阻尼↑ 更粘、更少晃动
+
+    // 吸附弹簧：松手后滑向最近 Tab（阻尼刻意更低 → 轻微过冲）
+    SNAP_STIFFNESS:   340,
+    SNAP_DAMPING:     24,
+
+    // 宽度弹簧：不同宽度的 Tab 之间切换时宽度也走弹簧，避免边缘跳变
+    WIDTH_STIFFNESS:  420,
+    WIDTH_DAMPING:    30,
+
+    // 挤压拉伸（Squash & Stretch）
+    MAX_STRETCH:      1.22,  // scaleX 上限（需 >= BOUND_STRETCH，否则限幅会削掉边界挤压）
+    MIN_STRETCH:      0.92,  // scaleX 下限（反向挤压）
+    STRETCH_MAX_VEL:  900,   // 速度归一化上限 px/s
+    STRETCH_RATE:     14,    // 每秒逼近速率（越大越紧跟速度）
+
+    /* 边界挤压：胶囊被硬边缘顶住时，把吃掉的位移转成形变。
+       BOUND_STRETCH   = 顶住边缘时的最大 scaleX（比速度拉伸更夸张）
+       SQUASH_SATURATION = 被吃掉多少 px 后挤压达到满值 */
+    BOUND_STRETCH:    1.22,
+    SQUASH_SATURATION: 26,
+
+    // 按压缩放
+    PRESS_SCALE:      1.12,  // 按住整体放大 1.1~1.15x
+    PRESS_STIFFNESS:  520,
+    PRESS_DAMPING:    30,
+
+    // 越界阻尼：超出吸附区间后，位移被渐近压缩（iOS 橡皮筋手感）
+    // MAX_PULL       = 阻尼后允许的中心位移上限(px)。
+    //                  实际可见「拉出量」还受下方硬边缘空间限制，
+    //                  这里给足余量，让首尾两端也有明显的弹性形变。
+    // PULL_SOFTNESS  = 软化特征长度(px)，越小越快"拉不动"
+    MAX_PULL:         34,
+    PULL_SOFTNESS:    18,
+
+    /* Dock 内部横向安全边距：胶囊边缘到 Dock 内边缘的弹性余量(px)。
+       这个值同时决定了越界时可被拉出的最大物理空间 ——
+       它越大弹性越明显，但胶囊边缘永远不会越过 Dock 的内边缘。 */
+    DOCK_PADDING:     10,
+
+    /* ---- 点击 / 拖拽判定 ---- */
+    TAP_SLOP:         6,     // 位移 < 6px 且未长按 → 判为单击
+    LONG_PRESS_MS:    180    // 按住超过 180ms → 进入浮起拖拽模式
+  };
+
+  var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var dock    = document.getElementById('dock');
+  var glider  = document.getElementById('glider');
+  var track   = document.getElementById('track');
+  var hiLayer = document.getElementById('hiLayer');
+
+  /* ---------- Tab 配置（轨道与高亮层共用，保证结构完全一致） ---------- */
+  var TABS = [
+    {id:'news',    label:'知天下',     grow:1,
+     icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-3 3.2-3.8 6.3-3.8 9s.8 5.8 3.8 9M12 3c3.2 3.2 3.8 6.3 3.8 9s-.8 5.8-3.8 9"/></svg>'},
+    {id:'poetry',  label:'诗意园',     grow:1,
+     icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20c4-6 8-9 15-14M6 16C5 10 10 5 20 3c0 9-3 14-10 14M4 20l4-4"/></svg>'},
+    {id:'math',    label:'小数岛',     grow:1,
+     icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="1.5"/><path d="M4 8.5h16M4 15h16M12 8.5v13"/></svg>'},
+    {id:'abc',     label:'Wonder ABC', grow:1.3, cls:'is-abc',
+     icon:'<svg viewBox="0 0 30 24" aria-hidden="true"><text x="10" y="10" font-size="12" font-weight="900" font-family="Arial">B</text><text x="2" y="22" font-size="13" font-weight="900" font-family="Arial">A</text><text x="17" y="22" font-size="13" font-weight="900" font-family="Arial">C</text></svg>'},
+    {id:'profile', label:'我的',       grow:1,
+     icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M3.5 21c.3-4.4 3.6-7 8.5-7s8.2 2.6 8.5 7z"/></svg>'}
+  ];
+
+  function buildTabHTML(t){
+    return '<button class="tab' + (t.cls ? ' ' + t.cls : '') + '" type="button" role="tab"'
+      + ' data-tab="' + t.id + '" style="flex-grow:' + t.grow + '">'
+      + t.icon + '<span>' + t.label + '</span></button>';
+  }
+
+  // 轨道（可交互）
+  track.innerHTML = TABS.map(buildTabHTML).join('');
+  // 高亮层（纯视觉副本，pointer-events:none + aria-hidden）
+  hiLayer.innerHTML = TABS.map(buildTabHTML).join('');
+  // 高亮层只用于逐像素变色，不能进入无障碍树，否则读屏会重复朗读每个栏目。
+  // 三层防护：容器 aria-hidden、按钮去 role、tabIndex=-1。
+  hiLayer.setAttribute('aria-hidden', 'true');
+  hiLayer.setAttribute('role', 'presentation');
+  Array.prototype.forEach.call(hiLayer.querySelectorAll('.tab'), function(el){
+    el.setAttribute('aria-hidden','true');
+    el.removeAttribute('role');
+    el.removeAttribute('type');
+    el.tabIndex = -1;
+  });
+
+  var tabEls = Array.prototype.slice.call(track.querySelectorAll('.tab'));
+
+  /* ---------- 状态 ---------- */
+  var S = {
+    index: 0,
+    pos: 0,        // 滑块中心 x（相对 track）
+    vel: 0,
+    target: 0,
+    k: PHYS.SNAP_STIFFNESS,
+    c: PHYS.SNAP_DAMPING,
+
+    wpos: 56,      // 滑块宽度（弹簧驱动）
+    wvel: 0,
+    wtarget: 56,
+
+    press: 1,
+    pressVel: 0,
+    pressTarget: 1,
+
+    stretchX: 1,
+    boundOvershoot: 0,   // 被硬边缘吃掉的位移，用于驱动边界挤压形变
+
+    dragging: false,
+    drag: null,
+    ready: false
+  };
+
+  var items = [];        // [{left,width,center}] 相对 track
+  var trackSize = {w:0, h:0};
+  var trackOffset = {x:0, y:0};   // track 相对 dock 的偏移（.track 有 inset:6px）
+
+  /* ---------- 量取几何 ----------
+     坐标系约定（很重要，之前正是这里差了 6px 导致胶囊偏出图标中心）：
+       · items[].left / center  →  相对 .track（因为 .hi-layer 与 .track 同为 inset:6px，
+         裁切坐标直接用 track 坐标即可）
+       · glider                  →  position:absolute; left:0，相对 .dock-glass 定位，
+         因此写 transform 时必须再加上 track 相对 dock 的偏移 trackOffset.x */
+  function measure() {
+    var tr = track.getBoundingClientRect();
+    var dr = dock.getBoundingClientRect();
+    trackSize.w = tr.width;
+    trackSize.h = tr.height;
+    // .track 为 inset:6px，这里动态量取，避免以后改内边距时再次错位
+    trackOffset.x = tr.left - dr.left;
+    trackOffset.y = tr.top - dr.top;
+
+    items = tabEls.map(function (b) {
+      var r = b.getBoundingClientRect();
+      return {
+        left: r.left - tr.left,
+        width: r.width,
+        center: r.left - tr.left + r.width / 2
+      };
+    });
+    if (!items.length) return;
+    S.ready = true;
+    glider.classList.add('is-ready');
+
+    // 尺寸变化（旋转 / resize / 字体加载）：直接落位，不播动画
+    var it = items[S.index];
+    if (it) {
+      S.pos = it.center; S.target = it.center; S.vel = 0;
+      S.wpos = it.width; S.wtarget = it.width; S.wvel = 0;
+    }
+    render();
+  }
+
+  /* ============================================================
+   *  横向边界与 iOS 橡皮筋阻尼
+   *  ------------------------------------------------------------
+   *  这里把「吸附区间」和「不可越过的硬边缘」分开处理，缺一不可：
+   *
+   *  · snapBounds —— 吸附用的合法区间，以首尾 Tab 的中心为界。
+   *    胶囊在其中可以 1:1 跟随手指。
+   *
+   *  · hardBounds —— 胶囊边缘的绝对上限，依据胶囊的**实际物理宽度**
+   *    （已含 scaleX 与按压放大）换算到中心坐标，保证胶囊整体
+   *    始终留在 Dock 的内边距以内。这是最后一道硬钳。
+   *
+   *  越界时透传的不是原始位移，而是经过渐近压缩的位移：
+   *      f(over) = MAX_PULL * (1 - 1/(1 + over/SOFT))
+   *  无论拖多远，拉出量都收敛在 MAX_PULL 以内，然后再夹到 hardBounds。
+   *  因为极值只在 [-MAX_PULL, +MAX_PULL] 之间游走，看起来就是
+   *  "被边缘粘住、越拉越拉不动"。
+   * ============================================================ */
+
+  // 当前胶囊的实际物理宽度（含横向拉伸与按压缩放），用于边缘约束
+  function currentCapsuleWidth() {
+    var sx = S.stretchX;
+    if (!isFinite(sx) || sx <= 0) sx = 1;
+    if (sx < PHYS.MIN_STRETCH) sx = PHYS.MIN_STRETCH;
+    if (sx > PHYS.MAX_STRETCH) sx = PHYS.MAX_STRETCH;
+    var press = (isFinite(S.press) && S.press > 0) ? S.press : 1;
+    return S.wpos * sx * press;
+  }
+
+  /* 吸附区间：以首尾 Tab 的中心为界 */
+  function snapBounds() {
+    if (!items.length) {
+      // 兜底分支（还没量到 Tab 时）：用真实 inset，不用魔数
+      var dW = trackSize.w || dock.getBoundingClientRect().width;
+      var hw = currentCapsuleWidth() / 2;
+      var ins = trackOffset.x || 0;
+      return { min: ins + hw, max: dW - ins - hw };
+    }
+    return {
+      min: items[0].center,
+      max: items[items.length - 1].center
+    };
+  }
+
+  /* 硬边缘区间：胶囊必须整体留在 Dock 内部。
+     胶囊在 track 坐标系里占据 [pos - w/2, pos + w/2]；
+     换算到 dock 坐标还要加上 trackOffset.x（.track 的 inset）。
+     要求胶囊左缘 >= 0、右缘 <= dockW，即：
+       pos >= w/2 - trackOffset.x
+       pos <= trackW - w/2 + trackOffset.x
+
+     关键：这里用**实测**的 trackOffset.x（当前 6px）作为弹性余量，
+     而不是一个魔数。之前把它写死成 10，比实际 inset 大 4px，
+     胶囊因此越过了 dock 内边缘。 */
+  function hardBounds() {
+    var inset = trackOffset.x || 0;      // 轨道相对 dock 的真实内边距
+    var hw = currentCapsuleWidth() / 2;
+    var tw = trackSize.w;
+    if (!tw || tw <= 0) return { min: -Infinity, max: Infinity };
+
+    var edgeMin = hw - inset;            // 左缘刚好贴齐 dock 内边缘
+    var edgeMax = tw - hw + inset;       // 右缘刚好贴齐 dock 内边缘
+
+    // 首尾 Tab 的中心必须始终可达
+    var sb = snapBounds();
+    var min = Math.min(edgeMin, sb.min);
+    var max = Math.max(edgeMax, sb.max);
+
+    if (max < min) {
+      var mid = tw / 2;
+      return { min: mid, max: mid };
+    }
+    return { min: min, max: max };
+  }
+
+  /* 渐近阻尼：越界位移被压缩到 MAX_PULL 以内，拖得越远越"拉不动" */
+  function dampOvershoot(over) {
+    var d = PHYS.MAX_PULL * (1 - 1 / (1 + Math.abs(over) / PHYS.PULL_SOFTNESS));
+    return over < 0 ? -d : d;
+  }
+
+  /* 橡皮筋：区间内 1:1 跟随；区间外渐近压缩，并夹在硬边缘内。
+     同时记录"用户想推多远"的量 S.boundOvershoot，
+     供 tick() 把它转化为横向挤压形变（弹性来自形变而非越界）。
+     注意记录的是**原始越界量**而不是阻尼后的值 —— 后者被压缩得很小，
+     转成形变后几乎看不出来。 */
+  function rubber(raw) {
+    if (!items.length) return raw;
+    var sb = snapBounds();
+    var hb = hardBounds();
+    var out;
+    if (raw < sb.min) out = sb.min + dampOvershoot(raw - sb.min);
+    else if (raw > sb.max) out = sb.max + dampOvershoot(raw - sb.max);
+    else out = raw;
+
+    // 硬边缘优先：即使阻尼后的位置仍越界，也强制拉回
+    var clamped = Math.max(hb.min, Math.min(hb.max, out));
+
+    // 用户「推」的力度：原始意图位置与吸附边界的距离，决定挤压强度
+    var pushOut = 0;
+    if (raw < sb.min) pushOut = sb.min - raw;
+    else if (raw > sb.max) pushOut = raw - sb.max;
+
+    if (pushOut > 0.5) {
+      // 顶住边界：记录推力，快速跟上（取较大值，保证响应及时）
+      S.boundOvershoot = Math.max(S.boundOvershoot * 0.6, pushOut);
+    } else {
+      // 回到区间内：挤压逐渐释放
+      S.boundOvershoot *= 0.7;
+      if (S.boundOvershoot < 0.5) S.boundOvershoot = 0;
+    }
+    return clamped;
+  }
+
+  /* 最终硬钳：任何来源的位置（拖拽 / 弹簧惯性 / 程序调用 / resize）
+     在写入 DOM 前都过一遍，确保胶囊永远不会脱离 Dock。 */
+  function clampPos(p) {
+    if (!items.length) return p;
+    var hb = hardBounds();
+    return Math.max(hb.min, Math.min(hb.max, p));
+  }
+
+  function nearestCenter(p) {
+    var best = 0, bestD = Infinity;
+    for (var i = 0; i < items.length; i++) {
+      var d = Math.abs(items[i].center - p);
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    return best;
+  }
+
+  /* 按指针横坐标命中哪个 Tab（用于单击判定，更符合直觉） */
+  function indexAtX(clientX) {
+    var tr = track.getBoundingClientRect();
+    var localX = clientX - tr.left;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (localX >= it.left && localX <= it.left + it.width) return i;
+    }
+    // 落在边缘之外：退化为按中心最近
+    return nearestCenter(localX);
+  }
+
+  /* ---------- 弹簧积分（半隐式欧拉） ---------- */
+  function spring(st, k, c, dt) {
+    var a = -k * (st.p - st.t) - c * st.v;
+    st.v += a * dt;
+    st.p += st.v * dt;
+    if (Math.abs(st.p - st.t) < 0.03 && Math.abs(st.v) < 1) { st.p = st.t; st.v = 0; }
+  }
+
+  /* ---------- 写样式 + 同步高亮层裁切 ---------- */
+  function render() {
+    // 硬钳兜底：无论位置来自拖拽、弹簧惯性还是程序调用，
+    // 写入 DOM 前都夹到硬边缘区间内，胶囊绝不会离开 Dock。
+    var hb = items.length ? hardBounds() : null;
+    var clamped = clampPos(S.pos);
+    if (clamped !== S.pos) {
+      S.pos = clamped;
+      // 同时清掉朝外的速度，避免松手后继续往外冲
+      if (hb) {
+        if (S.vel < 0 && S.pos <= hb.min + 0.5) S.vel = 0;
+        if (S.vel > 0 && S.pos >= hb.max - 0.5) S.vel = 0;
+      }
+    }
+
+    // 先限幅 scaleX，再由它推导 scaleY —— 保证「限制最大形变」和「面积守恒」同时成立
+    var sx = S.stretchX;
+    if (!isFinite(sx) || sx <= 0) sx = 1;
+    if (sx < PHYS.MIN_STRETCH) sx = PHYS.MIN_STRETCH;
+    if (sx > PHYS.MAX_STRETCH) sx = PHYS.MAX_STRETCH;
+    var sy = 1 / sx;
+
+    var w = S.wpos;
+    var hBase = trackSize.h || (dock.getBoundingClientRect().height - 12);
+
+    /* 形变修正：scaleX 绕胶囊中心缩放的，两侧会等量外扩，
+       拉伸时很容易把边缘顶出 dock。这里按「形变后的实际半宽」
+       重新校正中心位置，确保 w*sx 之后的两端仍留在轨道内。
+       等效于：拉伸只发生在向内的一侧，外侧边缘钉死在边界上。 */
+    if (trackSize.w > 0) {
+      var halfAfter = (w * sx * S.press) / 2;
+      var insetPx = trackOffset.x || 0;
+      // 允许中心落在 [halfAfter - inset, trackW - halfAfter + inset]
+      var lo = halfAfter - insetPx;
+      var hi = trackSize.w - halfAfter + insetPx;
+      if (hi < lo) { var mid = trackSize.w / 2; lo = mid; hi = mid; }
+      if (S.pos < lo) S.pos = lo;
+      if (S.pos > hi) S.pos = hi;
+    }
+
+    // 滑块左边界：S.pos 是 track 坐标系的中心，而 glider 相对 .dock-glass 定位，
+    // 必须加上 trackOffset.x（.track 的 6px 内边距），否则胶囊会整体偏出图标 6px。
+    var tx = trackOffset.x + S.pos - w / 2;
+    // 垂直方向同理：glider 的 top:6px 与 track 的 inset:6px 一致，无需额外补偿
+    glider.style.top = trackOffset.y + 'px';
+    glider.style.height = hBase + 'px';
+
+    glider.style.width = w.toFixed(2) + 'px';
+    glider.style.transform =
+      'translate3d(' + tx.toFixed(2) + 'px,0,0) ' +
+      'scaleX(' + sx.toFixed(4) + ') scaleY(' + sy.toFixed(4) + ') scale(' + S.press.toFixed(4) + ')';
+
+    /* ---- 高亮层裁切：严格跟随胶囊每一帧的实时坐标 / 宽度 / 圆角 ----
+       translate 与 scale 都绕胶囊中心生效，所以可视范围为：
+         宽 = w * sx * press
+         高 = hBase * sy * press
+         中心 = (S.pos, hBase/2)   ← 这里是 track 坐标，与 .hi-layer 同一坐标系
+       inset(top right bottom left round rx / ry) 的坐标相对 .hi-layer（即轨道盒）。 */
+    if (trackSize.w > 0 && w > 0) {
+      var visW = w * sx * S.press;
+      var visH = hBase * sy * S.press;
+      // 胶囊端部是半圆：圆角随缩放一起变成椭圆
+      var rx = (hBase / 2) * sx * S.press;
+      var ry = visH / 2;
+      var left = S.pos - visW / 2;
+      var right = trackSize.w - (S.pos + visW / 2);
+      var top = (hBase - visH) / 2;
+      var bottom = top;
+
+      // 数值容差，避免极小的负值被浏览器判为无效而整层消失
+      if (left < 0) left = 0;
+      if (right < 0) right = 0;
+      if (top < 0) top = 0;
+
+      var clip = 'inset(' + top.toFixed(2) + 'px ' + right.toFixed(2) + 'px '
+        + bottom.toFixed(2) + 'px ' + left.toFixed(2) + 'px round '
+        + rx.toFixed(2) + 'px / ' + ry.toFixed(2) + 'px)';
+      hiLayer.style.clipPath = clip;
+      hiLayer.style.webkitClipPath = clip;
+    }
+  }
+
+  /* ---------- 逐帧物理推进 ---------- */
+  function tick(dtSec) {
+    if (!S.ready) return;
+
+    // 1) 位置弹簧
+    var st = { p: S.pos, v: S.vel, t: S.target };
+    spring(st, S.k, S.c, dtSec);
+    S.pos = st.p; S.vel = st.v;
+
+    // 2) 宽度弹簧
+    var ws = { p: S.wpos, v: S.wvel, t: S.wtarget };
+    spring(ws, PHYS.WIDTH_STIFFNESS, PHYS.WIDTH_DAMPING, dtSec);
+    S.wpos = ws.p; S.wvel = ws.v;
+
+    // 3) 按压缩放弹簧
+    var ps = { p: S.press, v: S.pressVel, t: S.pressTarget };
+    spring(ps, PHYS.PRESS_STIFFNESS, PHYS.PRESS_DAMPING, dtSec);
+    S.press = ps.p; S.pressVel = ps.v;
+
+    // 4) 速度驱动的挤压拉伸（水平拉长、垂直压扁）
+    var norm = Math.min(1, Math.abs(S.vel) / PHYS.STRETCH_MAX_VEL);
+    var goal = 1;
+    if (!REDUCED) {
+      if (S.dragging) goal = 1 + norm * (PHYS.MAX_STRETCH - 1);
+      else if (Math.abs(S.vel) > 40) goal = 1 + norm * (PHYS.MAX_STRETCH - 1) * 0.8;
+
+      /* 边界挤压：当胶囊被硬边缘顶住时，把"想继续外移但那部分被吃掉"的
+         位移转化为横向拉伸。这样手指继续拖动时，胶囊仍有明显的形变反馈，
+         但几何上始终留在 Dock 内 —— 弹性来自形变，不来自越界。
+         S.boundOvershoot 在 rubber() 里记录本次被硬钳吃掉的位移量。 */
+      if (S.dragging && S.boundOvershoot > 0.5) {
+        var sq = Math.min(1, S.boundOvershoot / PHYS.SQUASH_SATURATION);
+        goal = 1 + (PHYS.BOUND_STRETCH - 1) * sq;
+      }
+    }
+    var lerp = Math.min(1, dtSec * PHYS.STRETCH_RATE);
+    S.stretchX += (goal - S.stretchX) * lerp;
+    /* 挤压量只在「不处于边界顶住状态」时衰减。
+       手指停在边界不动时 pointermove 不再触发，若这里无脑衰减，
+       挤压会立刻回落，看起来像"没有弹性"。 */
+    if (S.dragging && S.boundOvershoot > 0.5) {
+      // 顶住边界期间保持，不衰减
+    } else {
+      S.boundOvershoot *= Math.max(0, 1 - dtSec * 6);
+    }
+
+    // 5) 拖拽过程中才约束目标：吸附阶段的目标本身就在合法区间内，
+    //    若在这里无差别钳制，会把刚设好的吸附目标覆盖掉，导致回弹不彻底。
+    if (items.length && S.dragging) {
+      var hb2 = hardBounds();
+      if (S.target < hb2.min) S.target = hb2.min;
+      if (S.target > hb2.max) S.target = hb2.max;
+    }
+
+    render();
+  }
+
+  /* ---------- rAF 主循环 ---------- */
+  var rafId = 0, lastT = 0;
+  function loop(now) {
+    if (!lastT) lastT = now;
+    var dt = (now - lastT) / 1000;
+    lastT = now;
+    if (dt > 0.048) dt = 0.048;   // 限制步长，防止切后台回来跳变
+    if (dt <= 0) dt = 0.016;
+    tick(dt);
+    rafId = requestAnimationFrame(loop);
+  }
+  function startLoop() {
+    if (rafId) return;
+    lastT = 0;
+    rafId = requestAnimationFrame(loop);
+  }
+  function stopLoop() {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = 0;
+  }
+
+  /* ---------- 选中切换 ---------- */
+  function select(i, instant) {
+    if (i < 0 || i >= tabEls.length || !items[i]) return;
+    S.index = i;
+    tabEls.forEach(function (b, k) {
+      b.setAttribute('aria-current', k === i ? 'true' : 'false');
+      b.tabIndex = k === i ? 0 : -1;
+    });
+
+    var it = items[i];
+    S.wtarget = it.width;
+
+    if (instant || REDUCED) {
+      S.pos = S.target = it.center;
+      S.vel = 0;
+      S.wpos = it.width; S.wvel = 0;
+      S.stretchX = 1;
+      render();
+      return;
+    }
+    // 吸附弹簧（阻尼低于跟手 → 到位轻微过冲）
+    S.k = PHYS.SNAP_STIFFNESS;
+    S.c = PHYS.SNAP_DAMPING;
+    S.target = it.center;
+    startLoop();
+  }
+
+  /* ---------- 强制吸附到指定 Tab（松手回弹用） ----------
+     与 select() 的区别：不论 index 是否变化、不论当前 target 是什么，
+     都把位置目标强行指向该 Tab 的中心，保证胶囊一定回到合法位置。 */
+  function snapTo(i) {
+    if (i < 0 || i >= tabEls.length || !items[i]) return;
+    var changed = (S.index !== i);
+    S.index = i;
+    tabEls.forEach(function (b, k) {
+      b.setAttribute('aria-current', k === i ? 'true' : 'false');
+      b.tabIndex = k === i ? 0 : -1;
+    });
+
+    var it = items[i];
+    S.wtarget = it.width;
+
+    if (REDUCED) {
+      S.pos = S.target = it.center;
+      S.vel = 0;
+      S.wpos = it.width; S.wvel = 0;
+      S.stretchX = 1;
+      render();
+      return;
+    }
+    // 无论 index 是否变化，都重新设定弹簧目标并启动循环
+    S.k = PHYS.SNAP_STIFFNESS;
+    S.c = PHYS.SNAP_DAMPING;
+    S.target = it.center;
+    // 若当前处于越界阻尼位置，给一个朝内的加速度，回弹更干脆
+    if (S.pos < it.center && S.vel < 0) S.vel = 0;
+    if (S.pos > it.center && S.vel > 0) S.vel = 0;
+    startLoop();
+  }
+
+  /* ============================================================
+   *  指针交互：区分「单击切换」与「长按/拖拽」
+   *  ------------------------------------------------------------
+   *  关键点：不能在 pointerdown 阶段就 setPointerCapture()。
+   *  一旦捕获，后续 click 事件的目标会被改写成 track，
+   *  绑定在按钮上的 click 监听器永远收不到 —— 这正是之前
+   *  「只能拖拽、单击无效」的根因。
+   *  改为：位移 >= 6px 或按住 >= 180ms 才进入拖拽并开启捕获；
+   *  否则松开时按单击处理。
+   * ============================================================ */
+  var gesture = null;          // {id,startX,basePos,moved,dragging,longTimer}
+  var suppressClickUntil = 0;  // 拖拽后抑制一次 click，避免误触发
+
+  function enterDragMode() {
+    var g = gesture;
+    if (!g || g.dragging) return;
+    g.dragging = true;
+    S.dragging = true;
+    S.k = PHYS.FOLLOW_STIFFNESS;
+    S.c = PHYS.FOLLOW_DAMPING;
+    S.pressTarget = PHYS.PRESS_SCALE;
+    glider.setAttribute('data-pressed', 'true');
+    try { track.setPointerCapture(g.id); } catch (err) {}
+    startLoop();
+  }
+
+  function onPointerDown(e) {
+    if (e.button !== undefined && e.button !== 0) return;
+    if (!items.length) return;
+
+    /* 上一次性手势若因异常（切窗口、系统手势打断、pointerup 丢失）
+       没被正常释放，gesture 会残留，导致此后再也拖不动 —— 也就是
+       "Dock 永久卡死"。这里检测到残留就先把它当成一次异常终止处理：
+       按当前位置吸附回最近 Tab，重置状态，然后允许新手势开始。 */
+    if (gesture) {
+      clearTimeout(gesture.longTimer);
+      gesture = null;
+      S.dragging = false;
+      S.pressTarget = 1;
+      glider.setAttribute('data-pressed', 'false');
+      if (items.length) snapTo(nearestCenter(S.pos));
+      startLoop();
+    }
+
+    gesture = {
+      id: e.pointerId,
+      startX: e.clientX,
+      startIndex: indexAtX(e.clientX),
+      basePos: S.pos,
+      moved: false,
+      dragging: false,
+      longTimer: 0
+    };
+    // 长按 180ms → 浮起进入拖拽模式
+    gesture.longTimer = setTimeout(function () {
+      if (gesture && !gesture.moved) enterDragMode();
+    }, PHYS.LONG_PRESS_MS);
+  }
+
+  function onPointerMove(e) {
+    var g = gesture;
+    if (!g || e.pointerId !== g.id) return;
+    var dx = e.clientX - g.startX;
+
+    if (!g.dragging) {
+      // 未进入拖拽：位移达到阈值才升级为拖拽
+      if (Math.abs(dx) >= PHYS.TAP_SLOP) {
+        g.moved = true;
+        clearTimeout(g.longTimer);
+        enterDragMode();
+      } else {
+        return;
+      }
+    }
+    // 拖拽中：目标 = 按下时的位置 + 位移，越界被边缘阻尼粘滞
+    S.target = rubber(g.basePos + dx);
+    startLoop();
+  }
+
+  function endGesture(e) {
+    var g = gesture;
+    if (!g) return;
+    if (e && e.pointerId !== undefined && e.pointerId !== g.id) return;
+
+    clearTimeout(g.longTimer);
+    var wasDragging = g.dragging;
+    var startIndex = g.startIndex;
+    var pointerX = (e && typeof e.clientX === 'number') ? e.clientX : null;
+
+    gesture = null;
+    S.dragging = false;
+    S.pressTarget = 1;
+    glider.setAttribute('data-pressed', 'false');
+    try { track.releasePointerCapture(g.id); } catch (err) {}
+
+    if (wasDragging) {
+      // 拖拽结束：按胶囊当前实际位置吸附到最近的合法 Tab。
+      // 这里显式设置 target，不依赖 select() 的「index 是否变化」分支 ——
+      // 拖到最左/最右时 index 可能本来就没变，若走提前返回就不会归位，
+      // 胶囊会停在越界的阻尼位置上。
+      snapTo(nearestCenter(S.pos));
+      suppressClickUntil = Date.now() + 400;   // 抑制随之而来的 click
+    } else {
+      // 单击：按指针位置命中 Tab 并切换（不依赖 click 事件）
+      var target = pointerX === null ? startIndex : indexAtX(pointerX);
+      if (target !== S.index) select(target);
+      suppressClickUntil = Date.now() + 400;
+    }
+    startLoop();
+  }
+
+  track.addEventListener('pointerdown', onPointerDown);
+  track.addEventListener('pointermove', onPointerMove);
+  track.addEventListener('pointerup', endGesture);
+  track.addEventListener('pointercancel', endGesture);
+
+  /* 兜底：指针在窗口外松开、或切换应用导致 pointerup 丢失时，
+     浏览器只在 window 上补发事件。没有这个监听，gesture 会永久残留。 */
+  window.addEventListener('pointerup', function (e) {
+    if (gesture && e.pointerId === gesture.id) endGesture(e);
+  }, true);
+  window.addEventListener('pointercancel', function (e) {
+    if (gesture && e.pointerId === gesture.id) endGesture(e);
+  }, true);
+  window.addEventListener('blur', function () {
+    if (gesture) {
+      clearTimeout(gesture.longTimer);
+      gesture = null;
+      S.dragging = false;
+      S.pressTarget = 1;
+      glider.setAttribute('data-pressed', 'false');
+      if (items.length) snapTo(nearestCenter(S.pos));
+      startLoop();
+    }
+  });
+
+  // 键盘 / 读屏触发的 click（无指针坐标）仍走这条路径；指针产生的 click 已被上面接管
+  tabEls.forEach(function (b, i) {
+    b.addEventListener('click', function (ev) {
+      if (Date.now() < suppressClickUntil) return;   // 指针手势已处理，忽略重复
+      if (ev.detail !== 0 && gesture) return;        // 指针正在交互
+      select(i);
+    });
+  });
+
+  // 键盘无障碍：左右方向键
+  track.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    var next = e.key === 'ArrowRight'
+      ? Math.min(tabEls.length - 1, S.index + 1)
+      : Math.max(0, S.index - 1);
+    select(next);
+    tabEls[next].focus();
+  });
+
+  /* ---------- 初始化 ---------- */
+  function init() {
+    measure();
+    select(0, true);
+    startLoop();
+  }
+
+  window.addEventListener('resize', function () { measure(); select(S.index, true); });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { measure(); select(S.index, true); }).catch(function () {});
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+  /* ---------- 对外 API（宿主页面调用 / 便于自动化验证） ---------- */
+  window.LiquidGlassNav = {
+    select: function (i) { select(i); },
+    get index() { return S.index; },
+    state: function () {
+      // 注意：DOM 矩阵里的 scaleX 是 stretchX × press 的乘积，
+      // 这里分开给出真实分量，便于核对面积守恒与居中。
+      var sx = S.stretchX;
+      if (!isFinite(sx) || sx <= 0) sx = 1;
+      if (sx < PHYS.MIN_STRETCH) sx = PHYS.MIN_STRETCH;
+      if (sx > PHYS.MAX_STRETCH) sx = PHYS.MAX_STRETCH;
+      return {
+        index: S.index, pos: S.pos, target: S.target, vel: S.vel,
+        width: S.wpos, stretchX: S.stretchX, press: S.press,
+        scaleX: sx, scaleY: 1 / sx,
+        dragging: S.dragging, ready: S.ready, boundOvershoot: S.boundOvershoot,
+        trackW: trackSize.w, trackH: trackSize.h,
+        items: items.slice()
+      };
+    },
+    // 手动推进物理（测试用，不依赖 rAF）
+    step: function (dtMs) { tick(Math.min(0.048, dtMs / 1000)); },
+    phys: PHYS
+  };
+})();
+</script>
+</body>
+</html>

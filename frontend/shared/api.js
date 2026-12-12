@@ -64,6 +64,10 @@
       parentalControl: '/user/parental-control',   // GET/PUT 家长控制
       settings: '/user/settings',                  // GET/PUT 设置
       about: '/app/about'                          // GET    关于我们
+    },
+    assistant: {
+      chatStream: '/assistant/chat/stream',        // POST   SSE 流式问答
+      reset: '/assistant/reset'                    // POST   重置助手会话
     }
   };
 
@@ -377,6 +381,131 @@
     getAbout: function () {
       if (USE_MOCK) return mock({ appName: 'KidSpark AI', version: '1.0.0' });
       return request('GET', ENDPOINTS.user.about);
+    },
+
+    // ---- 全局悬浮 AI 助手 ----
+    assistantChatStream: function (body, handlers) {
+      handlers = handlers || {};
+      var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var aborted = false;
+
+      if (USE_MOCK) {
+        var timer = setTimeout(function () {
+          if (!aborted && handlers.onError) handlers.onError(new Error('USE_MOCK'));
+        }, 0);
+        return {
+          abort: function () {
+            aborted = true;
+            clearTimeout(timer);
+          }
+        };
+      }
+
+      var headers = {
+        'Content-Type': 'application/json',
+        'Accept': 'text/event-stream',
+        'X-Client-Id': getClientId()
+      };
+      var grade = currentGrade();
+      if (grade) headers['X-Child-Grade'] = encodeURIComponent(grade);
+
+      var url = buildUrl(ENDPOINTS.assistant.chatStream);
+      fetch(url, {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify(body || {}),
+        signal: controller ? controller.signal : undefined
+      }).then(function (res) {
+        if (!res.ok || !res.body || !res.body.getReader) {
+          throw new Error('HTTP ' + res.status);
+        }
+        var ctype = (res.headers.get('content-type') || '').toLowerCase();
+        if (ctype.indexOf('text/event-stream') === -1) {
+          throw new Error('Unexpected content-type: ' + ctype);
+        }
+
+        var reader = res.body.getReader();
+        var decoder = new TextDecoder('utf-8');
+        var buffer = '';
+        var finished = false;
+
+        function dispatchFrame(rawFrame) {
+          if (!rawFrame) return;
+          var lines = rawFrame.split(/\r?\n/);
+          var eventName = 'message';
+          var dataLines = [];
+          for (var i = 0; i < lines.length; i++) {
+            var line = lines[i];
+            if (!line || line.charAt(0) === ':') continue;
+            if (line.indexOf('event:') === 0) {
+              eventName = line.slice(6).trim();
+            } else if (line.indexOf('data:') === 0) {
+              dataLines.push(line.slice(5).replace(/^\s/, ''));
+            }
+          }
+          if (!dataLines.length) return;
+          var payload = {};
+          try {
+            payload = JSON.parse(dataLines.join('\n'));
+          } catch (e) {
+            payload = { text: dataLines.join('\n') };
+          }
+          if (eventName === 'meta') {
+            if (handlers.onMeta) handlers.onMeta(payload);
+          } else if (eventName === 'delta') {
+            if (handlers.onDelta && payload.text) handlers.onDelta(payload.text, payload);
+          } else if (eventName === 'done') {
+            finished = true;
+            if (handlers.onDone) handlers.onDone(payload);
+          } else if (eventName === 'error') {
+            finished = true;
+            if (handlers.onError) handlers.onError(new Error(payload.message || 'AI error'));
+          }
+        }
+
+        function pump() {
+          return reader.read().then(function (result) {
+            if (aborted) return;
+            if (result.value) {
+              buffer += decoder.decode(result.value, { stream: !result.done });
+              var normalized = buffer.replace(/\r\n/g, '\n');
+              var sepIdx;
+              while ((sepIdx = normalized.indexOf('\n\n')) !== -1) {
+                var frame = normalized.slice(0, sepIdx);
+                normalized = normalized.slice(sepIdx + 2);
+                dispatchFrame(frame);
+              }
+              buffer = normalized;
+            }
+            if (result.done) {
+              if (buffer.trim()) dispatchFrame(buffer.trim());
+              if (!finished && !aborted && handlers.onDone) handlers.onDone({});
+              return;
+            }
+            return pump();
+          });
+        }
+        return pump();
+      }).catch(function (err) {
+        if (aborted || (err && err.name === 'AbortError')) return;
+        if (handlers.onError) handlers.onError(err);
+      });
+
+      return {
+        abort: function () {
+          aborted = true;
+          if (controller) {
+            try { controller.abort(); } catch (e) {}
+          }
+        }
+      };
+    },
+
+    resetAssistantSession: function (sessionId) {
+      if (USE_MOCK) return mock({ code: 0, data: { sessionId: '' } });
+      return request('POST', ENDPOINTS.assistant.reset, {
+        body: { sessionId: sessionId || null }
+      });
     }
   };
 

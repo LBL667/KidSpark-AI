@@ -3,30 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#dce5ff">
+<meta name="theme-color" content="#8ecdfd">
 <title>我的收藏 · KidSpark AI</title>
 <link rel="stylesheet" href="../../shared/app-shell.css">
-<link rel="stylesheet" href="../../shared/navigation.css">
+<link rel="stylesheet" href="../../shared/navigation.css?v=20261213b">
 <style>
-  html{background:#e8efff}
+  html{background:#8ecdfd}
   body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:#101a57}
   button{font:inherit;cursor:pointer;touch-action:manipulation}
   button:focus-visible{outline:3px solid #ffbd36;outline-offset:3px}
-  .app{background:linear-gradient(165deg,#cbd6fa 0%,#e0e8ff 34%,#edf3ff 100%)}
+  .app{background:linear-gradient(180deg,#e8f2fe 0%,#edf3fe 100%)}
 
-  /* === 顶部标题栏：返回 + 星标我的收藏 + 管理 === */
-  .fav-header{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:2.5cqw;padding:4.6cqw 4cqw 3.4cqw;background:linear-gradient(180deg,#cfd9fbeb 0%,#dce5ffdb 76%,rgba(220,229,255,0) 100%);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-  .head-left{display:flex;align-items:center;gap:2.4cqw;min-width:0}
-  .back-btn{flex:0 0 auto;display:grid;place-items:center;width:9.4cqw;height:9.4cqw;border:1.5px solid rgba(255,255,255,.92);border-radius:50%;background:rgba(255,255,255,.78);color:#18337a;box-shadow:0 .6cqw 1.8cqw rgba(92,116,184,.18);transition:transform .14s ease,background .18s ease}
+  /* === 顶部：蓝天装饰 + 返回 + 图标标题 + 管理 + 副标题 === */
+  .fav-header{
+    position:sticky;top:0;z-index:30;padding:calc(4.6cqw + max(34px, env(safe-area-inset-top, 0px))) 4cqw 3.4cqw;
+    background:linear-gradient(180deg,#5db9fd 0%,#7fc7fd 58%,#a3d6fc 86%,rgba(232,242,254,0) 100%);
+  }
+  .fav-header::before{content:'';position:absolute;width:26cqw;height:7cqw;right:-4cqw;top:2.2cqw;border-radius:999px;background:rgba(255,255,255,.5);pointer-events:none}
+  .head-row{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:2.4cqw}
+  .head-left{display:flex;align-items:center;gap:2.6cqw;min-width:0}
+  .back-btn{flex:0 0 auto;display:grid;place-items:center;width:max(44px,9.4cqw);height:max(44px,9.4cqw);border:1.5px solid rgba(255,255,255,.92);border-radius:50%;background:rgba(255,255,255,.78);color:#0e3a86;box-shadow:0 .6cqw 1.8cqw rgba(24,90,180,.22);transition:transform .14s ease,background .18s ease}
   .back-btn:active{transform:scale(.93)}
   .back-btn svg{width:4.8cqw;height:4.8cqw;display:block}
-  .title-wrap{display:flex;align-items:center;gap:1.8cqw;min-width:0}
-  .title-star{flex:0 0 auto;width:6.4cqw;height:6.4cqw;filter:drop-shadow(0 .4cqw .9cqw rgba(245,159,0,.28))}
-  .title-wrap h1{margin:0;font-size:5.6cqw;font-weight:800;letter-spacing:.04em;color:#101a57;white-space:nowrap}
-  .manage-btn{flex:0 0 auto;min-width:16.5cqw;padding:1.8cqw 4.2cqw;border:1.5px solid rgba(255,255,255,.95);border-radius:999px;background:rgba(255,255,255,.86);color:#1878f7;font-size:3.8cqw;font-weight:800;box-shadow:0 .6cqw 1.8cqw rgba(92,116,184,.16);transition:background .18s ease,color .18s ease,transform .14s ease,opacity .18s ease}
+  .title-wrap{display:flex;align-items:center;gap:2cqw;min-width:0}
+  .title-icon{flex:0 0 auto;display:grid;place-items:center;width:10cqw;height:10cqw;border-radius:3.4cqw;background:rgba(255,255,255,.9);box-shadow:0 .6cqw 1.8cqw rgba(24,90,180,.2)}
+  .title-icon svg{width:6.2cqw;height:6.2cqw;display:block}
+  .title-wrap h1{margin:0;font-size:5.6cqw;font-weight:800;letter-spacing:.04em;color:#0e3a86;white-space:nowrap;text-shadow:0 .4cqw 1cqw rgba(255,255,255,.4)}
+  .manage-btn{flex:0 0 auto;min-width:16.5cqw;min-height:max(40px,9.4cqw);padding:1.8cqw 4.2cqw;border:1.5px solid rgba(255,255,255,.92);border-radius:999px;background:rgba(255,255,255,.86);color:#1878f7;font-size:3.8cqw;font-weight:800;box-shadow:0 .6cqw 1.8cqw rgba(24,90,180,.2);transition:background .18s ease,color .18s ease,transform .14s ease,opacity .18s ease}
   .manage-btn:active:not(:disabled){transform:scale(.95)}
-  .manage-btn:disabled{opacity:.42;cursor:not-allowed}
+  .manage-btn:disabled{opacity:.58;cursor:not-allowed}
   .app.is-managing .manage-btn{background:linear-gradient(180deg,#3f9bff,#1878f7);border-color:transparent;color:#fff;box-shadow:0 .8cqw 2cqw rgba(24,120,247,.36)}
+  .head-note{position:relative;z-index:1;margin:2.2cqw 0 0 1cqw;font-size:3.4cqw;font-weight:600;color:#1d5aa8;opacity:.92}
 
   /* === 主体列表区 === */
   .content{flex:1 1 auto;padding:1cqw 4cqw 22cqw;transition:padding-bottom .25s ease}
@@ -120,18 +127,23 @@
 <body>
 <div class="app" id="app">
   <header class="fav-header">
-    <div class="head-left">
-      <button class="back-btn" id="back-btn" type="button" aria-label="返回个人中心">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-      </button>
-      <div class="title-wrap">
-        <svg class="title-star" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 2.4l2.95 5.98 6.6.96-4.78 4.66 1.13 6.57L12 17.46l-5.9 3.11 1.13-6.57L2.45 9.34l6.6-.96z" fill="#ffd43b" stroke="#f59f00" stroke-width="1.3" stroke-linejoin="round"/>
-        </svg>
-        <h1>我的收藏</h1>
+    <div class="head-row">
+      <div class="head-left">
+        <button class="back-btn" id="back-btn" type="button" aria-label="返回个人中心">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="title-wrap">
+          <span class="title-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 2.4l2.95 5.98 6.6.96-4.78 4.66 1.13 6.57L12 17.46l-5.9 3.11 1.13-6.57L2.45 9.34l6.6-.96z" fill="#ffd43b" stroke="#f59f00" stroke-width="1.3" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <h1>我的收藏</h1>
+        </div>
       </div>
+      <button class="manage-btn" id="manage-btn" type="button" disabled>管理</button>
     </div>
-    <button class="manage-btn" id="manage-btn" type="button" disabled>管理</button>
+    <p class="head-note">珍藏创作的小诗与精彩瞬间，随时回味</p>
   </header>
 
   <main class="content">
@@ -177,7 +189,7 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="../../shared/navigation.js"></script>
+<script src="../../shared/navigation.js?v=20261213c"></script>
 <script src="../../shared/api.js?v=20261206d"></script>
 <script>
 (() => {

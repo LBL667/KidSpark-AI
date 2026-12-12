@@ -3,7 +3,7 @@
 import json
 import logging
 import re
-from typing import Any, List, Optional
+from typing import Any, AsyncIterator, List, Optional
 
 from openai import AsyncOpenAI, BadRequestError
 
@@ -119,3 +119,37 @@ async def chat_json(messages: List[dict], *, deep_think: bool = False,
         # json_object 模式解析失败 → 关闭该模式再试一次
         text = await chat(messages, deep_think=deep_think, vision=vision)
         return extract_json(text)
+
+
+async def chat_stream(
+    messages: List[dict],
+    *,
+    temperature: Optional[float] = 0.7,
+) -> AsyncIterator[str]:
+    """流式聊天补全：逐段产出增量文本。"""
+    model = settings.deepseek_model
+    kwargs: dict[str, Any] = {
+        "model": model,
+        "messages": messages,
+        "stream": True,
+        "timeout": 60,
+    }
+    if temperature is not None:
+        kwargs["temperature"] = temperature
+
+    total_chars = 0
+    try:
+        stream = await client().chat.completions.create(**kwargs)
+        async for chunk in stream:
+            choices = getattr(chunk, "choices", None) or []
+            if not choices:
+                continue
+            delta = getattr(choices[0], "delta", None)
+            text = getattr(delta, "content", None) if delta else None
+            if text:
+                total_chars += len(text)
+                yield text
+        logger.info("llm stream ok model=%s chars=%d", model, total_chars)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("llm 流式调用失败: %s", exc)
+        raise ApiError(50001, f"AI 服务调用失败：{exc}")

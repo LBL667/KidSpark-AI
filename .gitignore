@@ -21,3 +21,9 @@ backend/static/
 backend/uploads/
 .tunnel_id
 .tunnel_url
+
+# 设计工作台（DSH design studio）自动生成，与项目无关
+**/page-settings.json
+
+# 损坏的临时目录（exFAT 文件系统记录损坏，无法读取/删除，不影响项目）
+frontend/_tmp/

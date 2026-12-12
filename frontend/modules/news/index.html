@@ -44,9 +44,13 @@
     .news-loader .dots i:nth-child(3){animation-delay:.3s}
     .news-loader .loader-hint{margin:0;font-size:13px;font-weight:600;color:#4f6ea3}
     @keyframes newsPulse{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.12)}}
+    /* 悬浮 AI 助手展开时，保留底层导航可见以透出毛玻璃模糊并被底部悬浮输入栏覆盖，同时禁穿透点击 */
+    html[data-ks-embedded][data-ks-ai-open] .poetry-nav{visibility:visible}
+    html[data-ks-ai-open] .poetry-nav,html[data-ks-ai-open] .poetry-nav *{pointer-events:none !important}
   </style>
 <link rel="stylesheet" href="../../shared/app-shell.css">
-<link rel="stylesheet" href="../../shared/navigation.css">
+<link rel="stylesheet" href="../../shared/navigation.css?v=20261213b">
+<link rel="stylesheet" href="../../shared/ai-assistant.css?v=20261213a">
 </head>
 <body>
   <div class="app">
@@ -121,8 +125,10 @@
     <div class="dialog-top"><img class="dialog-image" id="dialog-image" alt=""><button class="dialog-close" id="dialog-close" aria-label="关闭">×</button></div>
     <div class="dialog-body"><p class="dialog-eyebrow">知天下 · 小小世界观察员</p><h2 class="dialog-title" id="dialog-title"></h2><p class="dialog-text" id="dialog-text"></p><div class="dialog-terms" id="dialog-terms" hidden></div><button class="dialog-action" id="dialog-done">我知道啦！</button></div>
   </dialog>
-  <script src="../../shared/navigation.js"></script>
+  <script src="../../shared/navigation.js?v=20261213c"></script>
 <script src="../../shared/api.js"></script>
+<script src="../../shared/voice-client.js?v=20261209a"></script>
+<script src="../../shared/ai-assistant.js?v=20261213a"></script>
 <script src="default-feed.js"></script>
 <script>
     // 素材内嵌在文件中，直接双击 HTML 即可离线运行。
@@ -265,9 +271,24 @@
       const src=absUrl(story.imageUrl||'');
       if(src){image.src=src;image.style.display='';}else{image.style.display='none';}
       image.alt=story.title;
+      lastViewedStory={title:story.title,text:(story.text||story.digest||story.summary||'').slice(0,260)};
       dialog.showModal();
       clearTimeout(autoTimer);
     }
+    let lastViewedStory=null;
+    window.KidSparkAIContext=function(){
+      const headlines=[...document.querySelectorAll('#news-list .news-card')].slice(0,5).map(card=>{
+        const h2=card.querySelector('h2');
+        const sum=card.querySelector('.summary span:last-child');
+        return {title:h2?h2.textContent.trim():'',summary:sum?sum.textContent.trim():''};
+      }).filter(item=>item.title);
+      return {
+        page:'知天下',
+        category:currentCategory||'科技',
+        headlines:headlines,
+        activeStory:(dialog&&dialog.open&&lastViewedStory)?lastViewedStory:lastViewedStory
+      };
+    };
     document.querySelectorAll('[data-story]').forEach(card=>card.addEventListener('click',()=>openStory(card.dataset.story)));
     
     document.getElementById('dialog-close').addEventListener('click',()=>dialog.close());document.getElementById('dialog-done').addEventListener('click',()=>dialog.close());

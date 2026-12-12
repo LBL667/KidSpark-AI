@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#a9d9ff"><title>Wonder ABC · AI情景对话</title>
-<link rel="stylesheet" href="../../shared/app-shell.css"><link rel="stylesheet" href="../../shared/navigation.css">
+<link rel="stylesheet" href="../../shared/app-shell.css"><link rel="stylesheet" href="../../shared/navigation.css?v=20261213b">
 <style>
 html{background:#e9f1ff}body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:#09236c}
 .app{background:linear-gradient(#bce3ff 0,#edf3ff 38%,#f1f5ff 100%);min-height:100dvh}
@@ -20,9 +20,16 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
 .scene-title span+span{overflow:hidden;text-overflow:ellipsis;text-align:center}
 .scene-count{grid-column:3;justify-self:end;color:#8a94ab;font-size:3.4cqw;font-weight:700;white-space:nowrap}
 
-.stage{position:relative;margin-top:2.6cqw;aspect-ratio:4/3;border-radius:5cqw;overflow:hidden;border:1px solid #fff;box-shadow:inset 0 0 0 2px #ffffff80,0 .8cqw 2cqw #9cb6eb40;background:linear-gradient(165deg,#aee0ff,#cdeeb0 62%,#8fd472);transition:background .3s ease}
-.stage-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:0;pointer-events:none}
-.stage-bg[hidden]{display:none}
+.stage{position:relative;margin-top:2.6cqw;aspect-ratio:4/3;border-radius:5cqw;overflow:hidden;border:1px solid #fff;box-shadow:inset 0 0 0 2px #ffffff80,0 .8cqw 2cqw #9cb6eb40;background:linear-gradient(165deg,#aee0ff,#cdeeb0 62%,#8fd472);transition:background .3s ease;touch-action:pan-y}
+/* 有图时留出一圈浅色衬底，作为卡片安全边距的背景，避免圆角阴影被裁剪容器硬切 */
+.stage.has-img{background:#eef5ff}
+/* 卡片舞台：绝对定位、宽高随 .stage 锁定，飞入飞出都在这里完成，不产生布局抖动 */
+.deck{position:absolute;inset:0;z-index:0;pointer-events:none}
+/* 单张卡片：inset 安全边距让圆角与柔和阴影在裁剪容器内留出呼吸空间。
+   位移/缩放/倾角/透明度统一由 JS 的 Web Animations 关键帧驱动，此处不再写 transition，
+   避免两套动画机制互相干扰。 */
+.card{position:absolute;inset:1.4cqw;display:block;overflow:hidden;border-radius:4.2cqw;border:1.5px solid #fff;background:#eef4ff;box-shadow:0 .5cqw 1.4cqw #23406e3d;transform-origin:50% 50%;will-change:transform,opacity}
+.card img{width:100%;height:100%;object-fit:cover;object-position:center;border-radius:inherit;pointer-events:none}
 .stage.has-img .char{display:none}
 .char{position:absolute;bottom:2cqw;font-size:17cqw;line-height:1;filter:drop-shadow(0 1.2cqw 1.6cqw #00000030)}
 .char.left{left:5cqw}.char.right{right:5cqw}
@@ -89,7 +96,7 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
   </div>
 
   <div class="stage" id="stage" aria-live="polite">
-    <img class="stage-bg" id="stage-img" alt="" hidden>
+    <div class="deck" id="deck" aria-hidden="true"></div>
     <span class="char left" id="char-left" aria-hidden="true">🐶</span>
     <span class="char right" id="char-right" aria-hidden="true">👦</span>
     <div class="speech left" id="speech-left" hidden>
@@ -123,7 +130,7 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
 </main>
 <nav data-shared-nav="Wonder ABC"></nav>
 </div><div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="../../shared/navigation.js"></script>
+<script src="../../shared/navigation.js?v=20261213c"></script>
 <script src="../../shared/api.js?v=20261207a"></script>
 <script src="../../shared/mobile-media.js?v=20261208a"></script>
 <script src="../../shared/voice-client.js?v=20261209a"></script>
@@ -136,7 +143,7 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
   let listening=false;
 
   const $=id=>document.getElementById(id);
-  const stageEl=$('stage'),stageImg=$('stage-img'),aiText=$('ai-text'),replyText=$('reply-text'),
+  const stageEl=$('stage'),deckEl=$('deck'),aiText=$('ai-text'),replyText=$('reply-text'),
         speechLeft=$('speech-left'),speechRight=$('speech-right'),
         feedback=$('feedback'),fbTitle=$('fb-title'),fbDesc=$('fb-desc'),
         micBtn=$('mic'),micHint=$('mic-hint'),sceneName=$('scene-name'),
@@ -174,10 +181,157 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
     g3_bakery:'../../assets/Wonder_ABC_UI_assets/scenes/面包店购物.jpg',
     g3_music:'../../assets/Wonder_ABC_UI_assets/scenes/音乐室学习.jpg'
   };
-  stageImg.addEventListener('error',()=>{
-    stageImg.hidden=true;
-    stageEl.classList.remove('has-img');
-  });
+  // ==== 卡片舞台：飞入 / 飞出双卡同步过渡 ====
+  // 两张绝对定位重叠的卡片：旧卡向一侧飞出并渐隐，新卡从对侧飞入居中并渐显，两者同步运动。
+  // 用 Web Animations API（element.animate）而非 CSS class 切换：
+  // 关键帧一次提交，起点与终点由浏览器直接接管，不依赖「起始态是否已被样式提交」的时序，
+  // 因此在后台节流、连点、首帧渲染等场景下都不会出现卡片停在视野外不动或倒飞的情况。
+  const CARD_DURATION=400;                       // 400ms，落在要求的 380–420ms 区间内
+  const CARD_EASE='cubic-bezier(0.22, 1, 0.36, 1)'; // 快进慢停
+  const reducedMotion=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let animating=false;                           // 连点保护：动画进行中忽略新的切换
+  let currentCardEl=null;                        // 当前居中展示的卡片
+  let animTimer=null;
+
+  // 视野外起点 / 离场终点：水平 ±115%、缩小 0.92、倾角 ±5°、透明度 0
+  function offstage(dir){   // dir=1 右侧外，dir=-1 左侧外
+    return 'translate3d('+(115*dir)+'%,0,0) scale(.92) rotate('+(5*dir)+'deg)';
+  }
+  const CENTER_TF='translate3d(0,0,0) scale(1) rotate(0deg)';
+
+  function buildCard(src){
+    const card=document.createElement('div');
+    card.className='card';
+    if(src) card.dataset.src=src;
+    if(src){
+      const img=document.createElement('img');
+      img.alt='';
+      img.draggable=false;
+      img.src=src;                 // object-fit:cover 由 CSS 保证等比裁切、不拉伸
+      card.appendChild(img);
+    }
+    return card;
+  }
+
+  function clearDeck(keep){
+    [...deckEl.children].forEach(c=>{ if(c!==keep) c.remove(); });
+  }
+
+  /**
+   * 切换到指定图片，带方向性飞入/飞出。
+   * @param {string} src  目标图片地址；空字符串表示切到无图态
+   * @param {number} dir  1 = 下一张（旧卡向左飞出，新卡从右侧飞入）；-1 = 上一张（方向镜像）
+   * @param {boolean} instant 首次落位/无动画，直接居中
+   */
+  function swapCard(src,dir,instant){
+    const nextSrc=src||'';
+    const forward=dir>=0;
+
+    // 首次渲染、年级重载等：直接落位，不播动画
+    if(instant){
+      clearTimeout(animTimer);
+      animating=false;
+      clearDeck(null);
+      currentCardEl=null;
+      stageEl.classList.toggle('has-img',!!nextSrc);
+      if(nextSrc){
+        const card=buildCard(nextSrc);
+        card.style.transform=CENTER_TF;
+        card.style.opacity='1';
+        card.style.zIndex='2';
+        deckEl.appendChild(card);
+        currentCardEl=card;
+      }
+      return true;
+    }
+
+    // 连点保护：上一段动画未结束时忽略新请求，避免多张卡片重叠卡死。
+    // 但先自检一次：若动画其实已经跑完（收尾回调被节流错过），就地释放锁，
+    // 防止一次异常导致从此再也换不了场景。
+    if(animating){
+      const pending=deckEl.getAnimations?deckEl.getAnimations():[];
+      const running=pending.some(a=>a.playState==='running'||a.playState==='pending');
+      if(running) return false;
+      animating=false;
+      clearDeck(currentCardEl);
+    }
+
+    const oldCard=currentCardEl;
+    stageEl.classList.toggle('has-img',!!nextSrc);
+    // 目标图与当前一致：无需动画
+    if(oldCard && oldCard.dataset.src===nextSrc) return true;
+
+    animating=true;
+    clearTimeout(animTimer);
+
+    let newCard=null;
+    if(nextSrc){
+      newCard=buildCard(nextSrc);
+      // 新卡先以「无过渡」落到进场起点，随后由 animate 从该点飞入，杜绝原地闪现
+      newCard.style.transform=offstage(forward?1:-1);
+      newCard.style.opacity='0';
+      newCard.style.zIndex='2';          // 居中展示层级高于退场卡片
+      deckEl.appendChild(newCard);
+    }
+
+    if(oldCard && newCard){              // 两张卡同时运动
+      oldCard.style.zIndex='1';
+      oldCard.animate(
+        [
+          {transform:CENTER_TF, opacity:1},
+          {transform:offstage(forward?-1:1), opacity:0}
+        ],
+        {duration:CARD_DURATION, easing:CARD_EASE, fill:'forwards'}
+      );
+      newCard.animate(
+        [
+          {transform:offstage(forward?1:-1), opacity:0},
+          {transform:CENTER_TF, opacity:1}
+        ],
+        {duration:CARD_DURATION, easing:CARD_EASE, fill:'forwards'}
+      );
+    }else if(oldCard){
+      oldCard.animate(
+        [{transform:CENTER_TF, opacity:1},{transform:offstage(forward?-1:1), opacity:0}],
+        {duration:CARD_DURATION, easing:CARD_EASE, fill:'forwards'}
+      );
+    }else if(newCard){
+      newCard.animate(
+        [{transform:offstage(forward?1:-1), opacity:0},{transform:CENTER_TF, opacity:1}],
+        {duration:CARD_DURATION, easing:CARD_EASE, fill:'forwards'}
+      );
+    }
+
+    // 收尾：动画自然结束后清掉旧卡、把新卡落到静态居中样式。
+    // 用动画自身的 finish 事件驱动，而不是只靠 setTimeout——
+    // 页面切到后台时定时器会被浏览器节流甚至冻结，若仅依赖定时器，
+    // animating 锁会一直不释放，用户回到前台后点「换场景」将永久无响应。
+    const finish=()=>{
+      if(oldCard) oldCard.remove();
+      clearDeck(newCard);
+      if(newCard){
+        newCard.style.transform=CENTER_TF;
+        newCard.style.opacity='1';
+        newCard.style.zIndex='2';
+      }
+      currentCardEl=newCard||null;
+      animating=false;
+    };
+
+    if(reducedMotion()){
+      finish();
+    }else{
+      // 由一个动画的 finish 事件触发收尾；setTimeout 只作兜底防线
+      const lead=newCard?newCard:oldCard;
+      const anim=lead&&lead.getAnimations?lead.getAnimations()[0]:null;
+      if(anim&&anim.finished){
+        anim.finished.then(finish).catch(()=>{});
+      }
+      animTimer=setTimeout(finish,CARD_DURATION+120);
+    }
+
+    return true;
+  }
   let toastTimer;
   function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),1500);}
   function tts(text,cb){
@@ -202,21 +356,17 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
       :p==='capture'?'正在录音…松开结束'
       :'太棒了！点我再玩一轮～';
   }
-  function renderScene(){
+  /**
+   * 渲染当前情景。
+   * @param {number} dir 切换方向：1=下一张（旧卡左飞、新卡右入），-1=上一张（镜像），0=首次落位不播动画
+   */
+  function renderScene(dir){
     const s=scenes[sIdx];
     const imgSrc=(s&&(s.image||SCENE_IMAGES[s.sceneId]))||'';
     stageEl.style.background=(s&&s.bg)||'';
-    if(imgSrc){
-      stageImg.src=imgSrc;
-      stageImg.alt=(s&&s.name)?(s.name+'情景插画'):'';
-      stageImg.hidden=false;
-      stageEl.classList.add('has-img');
-    }else{
-      stageImg.removeAttribute('src');
-      stageImg.alt='';
-      stageImg.hidden=true;
-      stageEl.classList.remove('has-img');
-    }
+    // 只有明确的切换方向才播放飞入/飞出；首次加载、年级重载等直接无动画落位
+    const animate=dir===1||dir===-1;
+    swapCard(imgSrc,dir, !animate);
     charLeft.textContent=(s&&s.chars&&s.chars[0])||'🌟';
     charRight.textContent=(s&&s.chars&&s.chars[1])||'👦';
     sceneName.textContent=(s&&s.name)||'';
@@ -346,9 +496,14 @@ img{display:block;width:100%}.hero{width:100%;aspect-ratio:2.697;object-fit:cove
   $('say-reply').addEventListener('click',()=>{if(lastReply)tts(lastReply);});
   $('switch-scene').addEventListener('click',()=>{
     if(!scenes.length)return;
+    // 卡片动画进行中：忽略这次点击，避免连点导致多张卡片重叠
+    if(animating){
+      toast('正在切换场景，稍等一下哦～');
+      return;
+    }
     sIdx=(sIdx+1)%scenes.length;
     if('speechSynthesis' in window)speechSynthesis.cancel();
-    renderScene();
+    renderScene(1);   // 下一张：旧卡向左飞出，新卡从右侧飞入
     toast('换场景：'+scenes[sIdx].name);
   });
   $('hint').addEventListener('click',async ()=>{

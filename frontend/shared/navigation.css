@@ -1,29 +1,323 @@
-:root{--tab-fade-out-duration:140ms;--tab-fade-in-duration:260ms;--ks-nav-lift:min(1.5cqw,7.2px)}
-/* ==== 底部导航 · 液态玻璃胶囊 ==== */
-.poetry-nav{position:sticky;bottom:calc(env(safe-area-inset-bottom) + var(--ks-nav-lift));z-index:10;display:flex;align-items:stretch;margin:auto 1.6cqw 0;padding:1cqw;border-radius:999px;background:linear-gradient(152deg,rgba(255,255,255,.66),rgba(235,245,255,.36) 55%,rgba(255,255,255,.52) 92%);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:0 1cqw 2.8cqw rgba(23,61,119,.16),0 .25cqw .9cqw rgba(23,61,119,.1),inset 0 .22cqw .35cqw rgba(255,255,255,.9);isolation:isolate}
-.poetry-nav::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.4px;z-index:3;pointer-events:none;background:linear-gradient(148deg,rgba(255,255,255,.98) 4%,rgba(255,255,255,.22) 34%,rgba(132,190,255,.6) 62%,rgba(255,255,255,.85) 96%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
-.poetry-nav::after{content:"";position:absolute;left:6%;right:6%;top:.35cqw;height:52%;z-index:0;pointer-events:none;border-radius:999px 999px 46% 46%/999px 999px 88% 88%;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.06) 78%,transparent)}
-.poetry-nav-track{position:relative;z-index:1;flex:1;display:flex;align-items:stretch;min-width:0}
-.poetry-nav-glider{position:absolute;top:2px;bottom:2px;left:0;width:64px;z-index:0;border-radius:999px;background:linear-gradient(180deg,#fff,#eef5ff 72%,#dcebff);box-shadow:0 .4cqw 1.3cqw rgba(24,120,247,.22),0 .1cqw .3cqw rgba(24,120,247,.14),inset 0 .16cqw .3cqw rgba(255,255,255,.95),inset 0 -.4cqw .9cqw rgba(158,199,255,.5);will-change:transform}
-.poetry-nav-item{position:relative;z-index:1;width:20%;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6cqw;padding:1.5cqw 0 1.4cqw;border:0;background:transparent;color:#777e92;font:500 3.05cqw/1.3 "PingFang SC","Microsoft YaHei",sans-serif;white-space:nowrap;cursor:pointer;touch-action:manipulation;transition:color .22s ease}
-.poetry-nav-item svg{width:5.6cqw;height:5.6cqw;max-width:27px;max-height:27px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}.poetry-nav-item .abc{width:6.8cqw;max-width:33px;fill:currentColor;stroke:none}.poetry-nav-item span{color:#252d42;transition:color .22s ease}.poetry-nav-item[aria-current="page"],.poetry-nav-item[aria-current="page"] span{color:#1878f7}.poetry-nav-item[aria-current="page"]{font-weight:700}.poetry-nav-item:focus-visible{outline:3px solid #ffbf24;outline-offset:3px;border-radius:5px}
+/* ============================================================
+ * 共享底部导航 · iOS 26 液态玻璃（Liquid Glass）Dock
+ * ------------------------------------------------------------
+ * 纯 HTML + CSS + JS，无任何第三方依赖。
+ * 由 navigation.js 动态创建 DOM，本文件只负责样式。
+ *
+ * 视觉分层（自下而上）：
+ *   1. .dock-glass    胶囊容器：主玻璃层（backdrop-filter 模糊+饱和+提亮）
+ *   2. .dock-edge     边缘透镜层：径向遮罩只在四周加模糊 → 中心清晰、边缘畸变
+ *   3. .dock-sheen    液面高光层：套用 SVG feDisplacementMap 产生真实折射位移
+ *   4. ::before       菲涅尔描边：左上与右下偏亮，形成水滴厚度
+ *   5. ::after        顶部弧形反射
+ *   6. .glider        选中滑块：更亮的玻璃 + 自身描边 + 按压发光
+ *   7. .track         底层图标（永久未选中色，可交互）
+ *   8. .hi-layer      顶层图标（永久高亮色，按胶囊实时裁切，不可交互）
+ * ============================================================ */
+
+:root {
+  --ks-nav-lift: min(1.5cqw, 7.2px);
+  --ks-dock-h: 68px;
+}
+
+/* ==== 容器：悬浮胶囊 ==== */
+.poetry-nav {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  height: var(--ks-dock-h);
+  border-radius: 999px;
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,.09) 44%, rgba(255,255,255,.18) 100%),
+    rgba(255,255,255,.05);
+  /* 通透感：强饱和度 + 提亮，中心区域保持清晰 */
+  -webkit-backdrop-filter: blur(16px) saturate(2.2) brightness(1.15);
+  backdrop-filter: blur(16px) saturate(2.2) brightness(1.15);
+  box-shadow:
+    0 18px 44px rgba(4,10,28,.45),
+    0 6px 14px rgba(4,10,28,.28),
+    inset 0 1px 0 rgba(255,255,255,.72),
+    inset 0 -1px 0 rgba(255,255,255,.26),
+    inset 0 0 44px rgba(255,255,255,.12);
+}
+
+/* ==== 边缘透镜层 ==== */
+.poetry-nav .dock-edge {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-backdrop-filter: blur(9px) saturate(1.5) brightness(1.05);
+  backdrop-filter: blur(9px) saturate(1.5) brightness(1.05);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 52%, #000 86%);
+  mask-image: radial-gradient(closest-side, transparent 52%, #000 86%);
+}
+
+/* ==== 液面波纹 ==== */
+.poetry-nav .dock-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(180deg,
+    rgba(255,255,255,.30), rgba(255,255,255,.04) 55%, rgba(255,255,255,.14));
+  filter: url(#ks-lg-refract);
+  opacity: .95;
+}
+
+/* ==== 菲涅尔描边（左上/右下偏亮） ==== */
+.poetry-nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.6px;
+  pointer-events: none;
+  z-index: 5;
+  background: linear-gradient(145deg,
+    rgba(255,255,255,.98) 0%, rgba(255,255,255,.30) 20%,
+    rgba(255,255,255,.05) 46%, rgba(190,225,255,.55) 70%,
+    rgba(255,255,255,.92) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+/* ==== 顶部弧形反射 ==== */
+.poetry-nav::after {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 2px;
+  height: 44%;
+  border-radius: 999px 999px 44% 44% / 999px 999px 90% 90%;
+  background: linear-gradient(180deg,
+    rgba(255,255,255,.50), rgba(255,255,255,.05) 74%, transparent);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ==== 选中滑块：液态玻璃胶囊 ==== */
+.poetry-nav .glider {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  height: calc(100% - 12px);
+  width: 56px;
+  z-index: 3;
+  border-radius: 999px;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  will-change: transform, width;
+  opacity: 0;
+  transition: opacity .3s ease;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.62) 0%, rgba(255,255,255,.24) 46%, rgba(255,255,255,.44) 100%),
+    rgba(150,205,255,.20);
+  -webkit-backdrop-filter: blur(8px) saturate(1.9) brightness(1.24);
+  backdrop-filter: blur(8px) saturate(1.9) brightness(1.24);
+  box-shadow:
+    0 10px 26px rgba(6,20,52,.34),
+    0 3px 8px rgba(6,20,52,.22),
+    inset 0 1.5px 0 rgba(255,255,255,.95),
+    inset 0 -1.5px 0 rgba(255,255,255,.42),
+    inset 0 0 26px rgba(180,225,255,.32);
+}
+.poetry-nav .glider.is-ready { opacity: 1; }
+
+.poetry-nav .glider::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.4px;
+  background: linear-gradient(140deg,
+    rgba(255,255,255,1) 0%, rgba(255,255,255,.44) 24%,
+    rgba(160,210,255,.28) 52%, rgba(255,255,255,.88) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+/* 按压：内部发光 + 阴影加深 */
+.poetry-nav .glider[data-pressed="true"] {
+  box-shadow:
+    0 14px 32px rgba(6,20,52,.46),
+    0 4px 10px rgba(6,20,52,.30),
+    inset 0 1.5px 0 rgba(255,255,255,1),
+    inset 0 -1.5px 0 rgba(255,255,255,.5),
+    inset 0 0 36px rgba(205,238,255,.62);
+}
+
+/* ==== 底层轨道（可交互） ====
+   重要：所有 Tab —— 包括当前选中项 —— 永久保持未选中色。
+   这里**不要**写任何 [aria-current="true"] 的颜色规则，
+   否则胶囊移走后旧图标不会实时褪色。 */
+.poetry-nav .track {
+  position: absolute;
+  inset: 6px;
+  display: flex;
+  align-items: stretch;
+  touch-action: none;
+  z-index: 4;
+}
+
+.poetry-nav .tab {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 0;
+  background: transparent;
+  /* 未选中：黑色。胶囊遮不到的地方露出的就是它，
+     胶囊一离开，原图标立刻变回黑色。 */
+  color: #111418;
+  font: 600 11px/1.2 "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  cursor: pointer;
+  touch-action: none;
+  padding: 0;
+  z-index: 1;
+  /* 去掉颜色过渡：变色必须与胶囊位移逐帧同步 */
+  transition: none;
+}
+.poetry-nav .tab svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.poetry-nav .tab.is-abc svg { width: 26px; fill: currentColor; stroke: none; }
+.poetry-nav .tab:focus-visible {
+  outline: 2px solid #7fc4ff;
+  outline-offset: -2px;
+  border-radius: 16px;
+}
+
+/* ==== 高亮层（纯视觉，不可交互） ====
+   所有 Tab 永久高亮色，不绑定 activeIndex。
+   颜色 100% 由胶囊遮罩（clip-path）决定。
+   inset 必须与 .track 完全一致，font-weight 也必须一致，
+   否则会错位并出现重影。 */
+.poetry-nav .hi-layer {
+  position: absolute;
+  inset: 6px;
+  display: flex;
+  align-items: stretch;
+  pointer-events: none;
+  z-index: 5;
+  clip-path: inset(100% 0 0 0);
+  -webkit-clip-path: inset(100% 0 0 0);
+  transition: none;
+}
+.poetry-nav .hi-layer .tab {
+  /* 选中：蓝色。本层永久是这个颜色，由胶囊裁切决定露出哪一块，
+     因此"框到哪里蓝到哪里"，不需要任何 activeIndex 判断。 */
+  color: #1878f7;
+  font-weight: 600;
+  transition: none;
+  text-shadow: 0 1px 2px rgba(255,255,255,.55);
+}
+.poetry-nav .hi-layer .tab svg {
+  filter: drop-shadow(0 1px 2px rgba(255,255,255,.65));
+}
+
+/* ==== 嵌入外壳模式（iframe 内隐藏占位，由外壳 Dock 接管） ==== */
+html[data-ks-embedded] .poetry-nav { visibility: hidden; }
+html[data-ks-embedded] .app {
+  padding-bottom: calc(env(safe-area-inset-bottom) + var(--ks-nav-lift));
+}
+
 /* ==== SPA 外壳常驻导航坞（悬于 iframe 之上） ==== */
-.ks-shell-dock{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + var(--ks-nav-lift));z-index:4;display:flex;justify-content:center;pointer-events:none}
-.ks-shell-navwrap{width:min(478px,calc(100% - 3.2cqw));container-type:inline-size;pointer-events:none}
-.ks-shell-navwrap>.poetry-nav{position:relative;bottom:auto;margin:0;width:100%;pointer-events:auto}
-/* ==== 嵌入模式：隐藏 iframe 内导航（保留占位，布局零跳动），由外壳导航接管 ==== */
-html[data-ks-embedded] .poetry-nav{visibility:hidden}
-html[data-ks-embedded] .app{padding-bottom:calc(env(safe-area-inset-bottom) + var(--ks-nav-lift))}
-.tab-stage{display:flex;flex-direction:column;width:100%}
-.tab-panel{flex:1 1 0;min-height:0;width:100%;overflow-y:auto;overflow-x:clip;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
-.tab-panel[hidden]{display:none!important}
-.tab-panel.is-leaving{animation:tabFadeThroughOut var(--tab-fade-out-duration) cubic-bezier(.4,0,1,1) forwards;pointer-events:none;will-change:opacity}
-.tab-panel.is-entering{animation:tabFadeThroughIn var(--tab-fade-in-duration) ease both;will-change:opacity}
-.app.tab-leaving .tab-stage{animation:tabFadeThroughOut var(--tab-fade-out-duration) ease forwards;pointer-events:none;will-change:opacity}
-.app.tab-leaving .composer-dock{animation:tabFadeThroughOut var(--tab-fade-out-duration) ease forwards;pointer-events:none}
-.app.tab-entering .tab-stage{animation:tabFadeThroughIn var(--tab-fade-in-duration) ease both;will-change:opacity}
-.app.tab-entering .composer-dock{animation:tabDockFadeIn var(--tab-fade-in-duration) ease both}
-@keyframes tabFadeThroughOut{from{opacity:1}to{opacity:0}}
-@keyframes tabFadeThroughIn{from{opacity:0}to{opacity:1}}
-@keyframes tabDockFadeIn{from{opacity:0}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){.poetry-nav-item,.poetry-nav-item span{transition:none!important}.poetry-nav-glider{transition:none!important}.tab-panel.is-leaving,.tab-panel.is-entering,.app.tab-leaving .tab-stage,.app.tab-leaving .composer-dock,.app.tab-entering .tab-stage,.app.tab-entering .composer-dock{animation:none!important;transition:none!important}}
+.ks-shell-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom) + var(--ks-nav-lift));
+  z-index: 4;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.ks-shell-navwrap {
+  width: min(478px, calc(100% - 3.2cqw));
+  container-type: inline-size;
+  pointer-events: none;
+}
+.ks-shell-navwrap > .poetry-nav {
+  position: relative;
+  bottom: auto;
+  margin: 0;
+  width: 100%;
+  pointer-events: auto;
+}
+
+/* ==== 页面切换的 fade-through 过渡（独立打开模式） ==== */
+.tab-stage { display: flex; flex-direction: column; width: 100%; }
+.tab-panel {
+  flex: 1 1 0; min-height: 0; width: 100%;
+  overflow-y: auto; overflow-x: clip;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+.tab-panel[hidden] { display: none !important; }
+.tab-panel.is-leaving {
+  animation: tabFadeThroughOut var(--tab-fade-out-duration) cubic-bezier(.4,0,1,1) forwards;
+  pointer-events: none; will-change: opacity;
+}
+.tab-panel.is-entering {
+  animation: tabFadeThroughIn var(--tab-fade-in-duration) ease both; will-change: opacity;
+}
+.app.tab-leaving .tab-stage {
+  animation: tabFadeThroughOut var(--tab-fade-out-duration) ease forwards;
+  pointer-events: none; will-change: opacity;
+}
+.app.tab-leaving .composer-dock {
+  animation: tabFadeThroughOut var(--tab-fade-out-duration) ease forwards; pointer-events: none;
+}
+.app.tab-entering .tab-stage {
+  animation: tabFadeThroughIn var(--tab-fade-in-duration) ease both; will-change: opacity;
+}
+.app.tab-entering .composer-dock {
+  animation: tabDockFadeIn var(--tab-fade-in-duration) ease both;
+}
+
+@keyframes tabFadeThroughOut { from { opacity: 1 } to { opacity: 0 } }
+@keyframes tabFadeThroughIn  { from { opacity: 0 } to { opacity: 1 } }
+@keyframes tabDockFadeIn     { from { opacity: 0 } to { opacity: 1 } }
+
+/* ==== 无障碍降级 ==== */
+@media (prefers-reduced-motion: reduce) {
+  .poetry-nav .glider { transition: none !important; }
+  .tab-panel.is-leaving, .tab-panel.is-entering,
+  .app.tab-leaving .tab-stage, .app.tab-leaving .composer-dock,
+  .app.tab-entering .tab-stage, .app.tab-entering .composer-dock {
+    animation: none !important; transition: none !important;
+  }
+}
+
+/* ==== 小屏微调 ==== */
+@media (max-width: 360px) {
+  :root { --ks-dock-h: 62px; }
+  .poetry-nav .tab { font-size: 10px; gap: 2px; }
+  .poetry-nav .tab svg { width: 20px; height: 20px; }
+  .poetry-nav .tab.is-abc svg { width: 23px; }
+}

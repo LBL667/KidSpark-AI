@@ -92,3 +92,16 @@ class FavoriteAddBody(BaseModel):
 
 class FavoriteDeleteBody(BaseModel):
     ids: List[str] = Field(min_length=1, max_length=100)
+
+
+class AssistantChatBody(BaseModel):
+    sessionId: Optional[str] = None
+    message: str = Field(min_length=1, max_length=500)
+    grade: Optional[str] = None
+    page: Optional[str] = Field(default="知天下", max_length=32)
+    context: Optional[dict] = None
+
+
+class AssistantResetBody(BaseModel):
+    sessionId: Optional[str] = None
+

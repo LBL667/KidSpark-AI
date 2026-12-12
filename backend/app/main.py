@@ -15,7 +15,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import settings
 from .deps import ApiError, init_redis, rds
-from .routers import abc, math, news, poetry, user, voice
+from .routers import abc, assistant, math, news, poetry, user, voice
 from .services.news_pipeline import (
     daily_news_scheduler_loop,
     seed_default_news_if_empty,
@@ -169,6 +169,7 @@ app.include_router(math.router)
 app.include_router(abc.router)
 app.include_router(user.router)
 app.include_router(voice.router)
+app.include_router(assistant.router)
 
 settings.static_path.mkdir(parents=True, exist_ok=True)  # StaticFiles 挂载前必须已存在
 app.mount("/static", StaticFiles(directory=str(settings.static_path)), name="static")

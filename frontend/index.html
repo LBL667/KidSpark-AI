@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#e7efff">
 <title>KidSpark AI · 儿童学习乐园</title>
-<link rel="stylesheet" href="shared/navigation.css">
+<link rel="stylesheet" href="shared/navigation.css?v=20261213b">
 <style>
   /* === SPA Shell 外壳：统一入口，承载五个模块视图 === */
   html,body{height:100%;margin:0;background:#e7efff}
@@ -18,6 +18,9 @@
   }
   .spa-frame.is-active{opacity:1;visibility:visible;pointer-events:auto;z-index:2}
   .spa-frame.is-leaving{opacity:0;visibility:visible;pointer-events:none;z-index:1}
+  .ks-shell-dock{transition:opacity .16s ease}
+  .ks-shell-dock.is-ai-open{opacity:0;visibility:hidden;pointer-events:none !important;transition:none}
+  .ks-shell-dock.is-ai-open *{pointer-events:none !important}
 
   .spa-loader{
     position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;
@@ -126,17 +129,17 @@
     </label>
   </div>
 </div>
-<script src="shared/navigation.js"></script>
+<script src="shared/navigation.js?v=20261213c"></script>
 <script>
 (function () {
   'use strict';
 
   // 五个视图映射：导航名 -> { key(hash), src(iframe 路径) }
   var ROUTES = {
-    '知天下':     { key: 'news',    src: 'modules/news/index.html?v=20261207a' },
+    '知天下':     { key: 'news',    src: 'modules/news/index.html?v=20261212c' },
     '诗意园':     { key: 'poetry',  src: 'modules/poetry/index.html?v=20261206h' },
     '小数岛':     { key: 'math',    src: 'modules/math/index.html?v=20261204a' },
-    'Wonder ABC': { key: 'abc',     src: 'modules/abc/index.html?v=20261206g' },
+    'Wonder ABC': { key: 'abc',     src: 'modules/abc/index.html?v=20261212c' },
     '我的':       { key: 'profile', src: 'modules/profile/index.html?v=20261206e' }
   };
   var HASH_TO_NAME = { news: '知天下', poetry: '诗意园', math: '小数岛', abc: 'Wonder ABC', profile: '我的' };
@@ -144,6 +147,7 @@
 
   var root = document.getElementById('spa-root');
   var loader = document.getElementById('spa-loader');
+  var shellDock = document.querySelector('.ks-shell-dock');
   var frames = {};      // name -> iframe element
   var loaded = {};      // name -> whether src assigned
   var current = null;   // 当前激活视图名
@@ -189,6 +193,12 @@
     if (prev) {
       prev.classList.remove('is-active');
       prev.classList.add('is-leaving');
+      try {
+        if (prev.contentWindow) {
+          prev.contentWindow.postMessage({ type: 'kidspark:deactivated', route: current }, '*');
+        }
+      } catch (e) {}
+      if (shellDock) shellDock.classList.remove('is-ai-open');
       if (prefersReduced()) {
         prev.classList.remove('is-leaving');
       } else {
@@ -244,10 +254,15 @@
     }
   }
 
-  // 接收子视图（iframe）发来的导航请求
+  // 接收子视图（iframe）发来的导航与悬浮助手显隐请求
   window.addEventListener('message', function (e) {
     var d = e.data;
-    if (!d || d.type !== 'kidspark:navigate') return;
+    if (!d) return;
+    if (d.type === 'kidspark:ai-overlay') {
+      if (shellDock) shellDock.classList.toggle('is-ai-open', Boolean(d.open));
+      return;
+    }
+    if (d.type !== 'kidspark:navigate') return;
     if (ROUTES[d.route]) show(d.route, d.view ? { view: d.view } : undefined);
   });
 
