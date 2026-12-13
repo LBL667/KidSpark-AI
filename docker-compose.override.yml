@@ -1,5 +1,36 @@
 # 本机 8000 端口被 MathCraft 后端占用，前端改映射到 8010
+#
+# ==== 开发热更新约定（本文件只在跑 docker compose 时被自动合并，生产/服务器不带它）====
+# 前端：工作区 frontend/ 只读挂进 nginx 静态目录 → 改文件保存后刷新页面即生效，不用重建镜像。
+# 后端：工作区 backend/app 只读挂进容器 + uvicorn --reload → 保存 .py 即自动重载。
+# 注意：backend/.env 之类由 env_file 注入的变量改动仍需 `docker compose up -d backend` 重建容器才生效。
 services:
   frontend:
     ports: !override
       - "8010:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+
+  backend:
+    command:
+      - uv
+      - run
+      - --no-sync
+      - uvicorn
+      - app.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8001"
+      - --reload
+      - --reload-dir
+      - /app/app
+    volumes:
+      - ./backend/app:/app/app:ro
+
+  # 定时任务容器：进程不常驻，挂 app 源码即可让下一次触发用到最新代码。
+  # 不要挂 backend/cron —— Windows 工作区是 CRLF，挂进去会顶掉镜像里被 sed 处理过的脚本，
+  # 导致 /app/cron/entrypoint.sh 报 127（no such file or directory）。
+  news-cron:
+    volumes:
+      - ./backend/app:/app/app:ro
