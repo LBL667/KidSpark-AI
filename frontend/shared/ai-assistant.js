@@ -1,11 +1,10 @@
 /**
- * KidSpark AI · 全局三态悬浮 AI 助手（shared/ai-assistant.js）
+ * KidSpark AI · 全局悬浮语音 AI 助手（shared/ai-assistant.js）
  * ------------------------------------------------------------------
  * 状态流转：
  *   1. collapsed : 边缘常驻悬浮球（3.5s 闲置自动边缘半露休眠 Zz，支持自由拖拽吸边）
- *   2. input     : 点击悬浮球且无历史消息 -> 半模糊遮罩 + 底部胶囊输入栏聚焦（无顶部对话窗）
- *   3. reading   : 发送消息后 -> 顶部约 48% 视口高度悬浮对话卡片 + 底部输入栏回落覆盖 Tab 栏
- *   4. followup  : 阅读态点击输入栏 -> 底部输入栏随键盘同步上移，顶部对话窗自适应紧贴其上方
+ *   2. input     : 点击悬浮球且无历史消息 -> 半模糊遮罩 + 底部胶囊语音输入栏（无顶部对话窗）
+ *   3. reading   : 发送消息后 -> 顶部悬浮对话卡片 + 底部长条语音输入栏覆盖 Tab 栏
  */
 (function (global) {
   'use strict';
@@ -27,7 +26,7 @@
   function initAssistant() {
     if (document.getElementById('ks-ai-root')) return;
 
-    var state = 'collapsed'; // 'collapsed' | 'input' | 'reading' | 'followup'
+    var state = 'collapsed'; // 'collapsed' | 'input' | 'reading'
     var sheetTier = 1; // 对话窗高度档位：0=50%-60% 1=60%-70% 2=70%-80% 3=80%-90%（默认 60%-70%）
     var sessionId = null;
     var messages = [];
@@ -39,7 +38,6 @@
     var idleTimer = null;
     var wakeAnimTimer = null;
     var toastTimer = null;
-    var blurTimer = null;
 
     var fabState = {
       side: 'right',
@@ -54,6 +52,12 @@
     var recorder = null;
     var isRecording = false;
     var speechRec = null;
+    var isRecognizing = false;
+    var isHolding = false;
+    var isCancelArmed = false;
+    var recordStartAt = 0;
+    var recordToken = 0;
+    var activePointerId = null;
 
     // ==== 持久化读写（sessionStorage，同一会话保留记录） ====
     function loadSaved() {
@@ -135,16 +139,19 @@
         '<div class="ks-ai-prompts" hidden></div>' +
         '<div class="ks-ai-composer">' +
           '<button type="button" class="ks-ai-tool-btn" data-ai-action="prompts" title="快捷提问" aria-label="快捷提问" aria-expanded="false">✦</button>' +
-          '<button type="button" class="ks-ai-tool-btn" data-ai-action="voice" title="语音输入" aria-label="语音输入">' +
-            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-              '<rect x="9" y="2.5" width="6" height="11" rx="3"></rect>' +
-              '<path d="M5 10.5a7 7 0 0 0 14 0"></path>' +
-              '<path d="M12 17.5v4M9 21.5h6"></path>' +
-            '</svg>' +
+          '<button type="button" class="ks-ai-voice-bar" data-ai-action="voice" title="按住说话" aria-label="按住说话，问问小知" aria-pressed="false">' +
+            '<span class="ks-ai-voice-icon" aria-hidden="true">' +
+              '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+                '<rect x="9" y="2.5" width="6" height="11" rx="3"></rect>' +
+                '<path d="M5 10.5a7 7 0 0 0 14 0"></path>' +
+                '<path d="M12 17.5v4M9 21.5h6"></path>' +
+              '</svg>' +
+            '</span>' +
+            '<span class="ks-ai-voice-wave" aria-hidden="true"><i></i><i></i><i></i></span>' +
+            '<span class="ks-ai-voice-label">按住说话，问问小知</span>' +
           '</button>' +
-          '<textarea class="ks-ai-input" rows="1" maxlength="400" placeholder="输入问题，问问小知…" aria-label="向 AI 小助手提问"></textarea>' +
-          '<button type="button" class="ks-ai-send-btn" data-ai-action="send" aria-label="发送" disabled>' +
-            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 19.5 4.5 15 20l-3.6-5.7L4 12.5z"></path></svg>' +
+          '<button type="button" class="ks-ai-send-btn is-stop" data-ai-action="stop" aria-label="停止生成" hidden>' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"></rect></svg>' +
           '</button>' +
         '</div>' +
       '</div>' +
@@ -163,14 +170,11 @@
     var promptsEl = root.querySelector('.ks-ai-prompts');
     var promptsBtn = root.querySelector('[data-ai-action="prompts"]');
     var voiceBtn = root.querySelector('[data-ai-action="voice"]');
-    var inputEl = root.querySelector('.ks-ai-input');
-    var sendBtn = root.querySelector('[data-ai-action="send"]');
+    var voiceLabelEl = root.querySelector('.ks-ai-voice-label');
+    var stopBtn = root.querySelector('[data-ai-action="stop"]');
     var resetBtn = root.querySelector('[data-ai-action="reset"]');
     var collapseBtn = root.querySelector('[data-ai-action="collapse"]');
     var toastEl = root.querySelector('.ks-ai-toast');
-
-    var SEND_ICON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 19.5 4.5 15 20l-3.6-5.7L4 12.5z"></path></svg>';
-    var STOP_ICON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"></rect></svg>';
 
     // ==== 工具函数 ====
     function showToast(msg) {
@@ -203,11 +207,8 @@
         root.style.setProperty('--ks-vv-top', '0px');
         root.style.setProperty('--ks-vv-height', '100dvh');
       }
-      if (state === 'reading' || state === 'followup') {
+      if (state === 'reading') {
         updateSheetHeight();
-        if (state === 'followup' && !userScrolledUp) {
-          scrollMessagesToBottom(true);
-        }
       } else {
         clampAndPositionFab(false);
       }
@@ -278,7 +279,7 @@
       promptsEl.hidden = !promptsOpen;
       promptsBtn.classList.toggle('is-active', promptsOpen);
       promptsBtn.setAttribute('aria-expanded', String(promptsOpen));
-      if (state === 'followup') updateSheetHeight();
+      if (state === 'reading') updateSheetHeight();
       layoutBlankHint();
     }
 
@@ -471,7 +472,7 @@
       var topOffset = parseFloat(getComputedStyle(sheet).top) || 10;
       var compRect = composerWrap.getBoundingClientRect();
       var compHeight = compRect.height || 54;
-      var compBottom = (state === 'followup' || state === 'input') ? 10 : 14;
+      var compBottom = state === 'input' ? 10 : 14;
       var maxAboveComposer = Math.max(180, Math.round(m.height - topOffset - compHeight - compBottom - 10));
 
       // 各档高度：按视口比例取整，再受「输入栏上方可用高度」限制；
@@ -520,15 +521,10 @@
     }
 
     function updateSheetHeight() {
-      if (state !== 'reading' && state !== 'followup') return;
+      if (state !== 'reading') return;
       var h = getSheetHeights();
-      var target;
-      if (state === 'followup') {
-        target = h.maxAboveComposer;
-      } else {
-        sheetTier = Math.max(0, Math.min(h.tiers.length - 1, sheetTier));
-        target = h.tiers[sheetTier];
-      }
+      sheetTier = Math.max(0, Math.min(h.tiers.length - 1, sheetTier));
+      var target = h.tiers[sheetTier];
       var prevTier = sheet.getAttribute('data-tier');
       sheet.style.height = target + 'px';
       sheet.setAttribute('data-tier', String(sheetTier));
@@ -599,18 +595,16 @@
     renderAllMessages();
 
     // ==== 状态机切换 ====
-    function setUIState(nextState, opts) {
-      opts = opts || {};
-      clearTimeout(blurTimer);
+    function setUIState(nextState) {
       state = nextState;
 
-      root.classList.remove('is-open', 'is-input', 'is-reading', 'is-followup');
+      root.classList.remove('is-open', 'is-input', 'is-reading');
       if (nextState !== 'collapsed') {
         root.classList.add('is-open', 'is-' + nextState);
       }
 
       var isOpen = nextState !== 'collapsed';
-      var showSheet = nextState === 'reading' || nextState === 'followup';
+      var showSheet = nextState === 'reading';
       var showComposer = isOpen;
 
       fab.classList.toggle('is-hidden', isOpen);
@@ -633,7 +627,6 @@
         sheetTier = 1;
         sheet.style.removeProperty('height');
         stopRecording(true);
-        if (document.activeElement === inputEl) inputEl.blur();
         wakeFab(true);
       } else {
         clearTimeout(idleTimer);
@@ -642,21 +635,13 @@
         // 问题提示默认显示：刚打开且还没有对话时先把快捷问题展开，点左下角 ✦ 即可隐藏
         if (nextState === 'input') {
           setPromptsOpen(true);
-          scheduleLayoutBlankHint();
-        } else {
-          scheduleLayoutBlankHint();
         }
         if (showSheet) {
           updateSheetHeight();
-          if (nextState === 'followup') userScrolledUp = false;
-          scrollMessagesToBottom(nextState === 'followup');
+          scrollMessagesToBottom(false);
         }
+        updateVoiceBarState();
         scheduleLayoutBlankHint();
-        if (opts.focusInput) {
-          requestAnimationFrame(function () {
-            try { inputEl.focus({ preventScroll: true }); } catch (e) { inputEl.focus(); }
-          });
-        }
       }
     }
 
@@ -665,69 +650,36 @@
         sheetTier = 1;
         setUIState('reading');
       } else {
-        setUIState('input', { focusInput: true });
+        setUIState('input');
       }
     }
 
-    // ==== 输入栏自适应高度与按钮状态 ====
-    function updateSendButton() {
+    // ==== 语音长条按钮状态 ====
+    function updateVoiceBarState() {
+      voiceBtn.classList.toggle('is-recording', isRecording);
+      voiceBtn.classList.toggle('is-cancel-armed', isRecording && isCancelArmed);
+      voiceBtn.classList.toggle('is-recognizing', isRecognizing);
+      voiceBtn.setAttribute('aria-pressed', String(isRecording));
+      voiceBtn.disabled = isGenerating || isRecognizing;
+      stopBtn.hidden = !isGenerating;
+
+      var label = '按住说话，问问小知';
       if (isGenerating) {
-        sendBtn.disabled = false;
-        sendBtn.classList.add('is-stop');
-        sendBtn.setAttribute('aria-label', '停止生成');
-        sendBtn.innerHTML = STOP_ICON_SVG;
-      } else {
-        var hasText = inputEl.value.trim().length > 0;
-        sendBtn.disabled = !hasText;
-        sendBtn.classList.remove('is-stop');
-        sendBtn.setAttribute('aria-label', '发送');
-        sendBtn.innerHTML = SEND_ICON_SVG;
+        label = '小知正在回答…';
+      } else if (isRecognizing) {
+        label = '正在听懂你的话…';
+      } else if (isRecording && isCancelArmed) {
+        label = '松开取消发送';
+      } else if (isRecording) {
+        label = '松开结束，滑到空白处取消';
       }
+      voiceLabelEl.textContent = label;
+      voiceBtn.setAttribute('aria-label', label);
     }
-
-    function autoGrowInput() {
-      inputEl.style.height = 'auto';
-      var maxH = 88; // 约 4 行上限，超出后内部垂直滚动
-      var nextH = Math.min(maxH, Math.max(22, inputEl.scrollHeight));
-      inputEl.style.height = nextH + 'px';
-      inputEl.style.overflowY = inputEl.scrollHeight > maxH ? 'auto' : 'hidden';
-      if (state === 'followup' || state === 'reading') updateSheetHeight();
-    }
-
-    inputEl.addEventListener('input', function () {
-      autoGrowInput();
-      updateSendButton();
-    });
-
-    inputEl.addEventListener('focus', function () {
-      clearTimeout(blurTimer);
-      if (state === 'reading') {
-        setUIState('followup');
-      }
-    });
-
-    inputEl.addEventListener('blur', function () {
-      // 软键盘收起且仍在追问输入态时，平滑退回阅读态（延时避免点击发送按钮触发抖动）
-      clearTimeout(blurTimer);
-      blurTimer = setTimeout(function () {
-        if (state === 'followup' && document.activeElement !== inputEl && !promptsOpen) {
-          setUIState('reading');
-        }
-      }, 180);
-    });
-
-    inputEl.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
-        e.preventDefault();
-        if (!isGenerating && inputEl.value.trim()) {
-          submitQuery(inputEl.value);
-        }
-      }
-    });
 
     if (typeof ResizeObserver !== 'undefined') {
       new ResizeObserver(function () {
-        if (state === 'reading' || state === 'followup') updateSheetHeight();
+        if (state === 'reading') updateSheetHeight();
       }).observe(composerWrap);
     }
 
@@ -757,10 +709,7 @@
         return;
       }
       setPromptsOpen(false);
-      if (state === 'followup') {
-        inputEl.blur();
-        setUIState('reading');
-      } else if (state === 'reading' || state === 'input') {
+      if (state === 'reading' || state === 'input') {
         setUIState('collapsed');
       }
     });
@@ -771,16 +720,12 @@
 
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || state === 'collapsed') return;
-      if (state === 'followup') {
-        inputEl.blur();
-        setUIState('reading');
-      } else {
-        setUIState('collapsed');
-      }
+      setUIState('collapsed');
     });
 
     // ==== 顶部对话窗操作：新对话 / 收起 / 抓手条拖拽 ====
     resetBtn.addEventListener('click', function () {
+      stopRecording(true);
       stopGeneration(false);
       var oldSid = sessionId;
       sessionId = null;
@@ -792,7 +737,7 @@
       if (oldSid && global.KidSparkAPI && global.KidSparkAPI.resetAssistantSession) {
         global.KidSparkAPI.resetAssistantSession(oldSid).catch(function () {});
       }
-      setUIState('input', { focusInput: true });
+      setUIState('input');
       showToast('已开启新对话');
     });
 
@@ -809,7 +754,7 @@
 
     function getSheetDismissLine() {
       // 以助手根容器（等价于当前可见屏幕区域）为基准，取「屏幕上部 20%」分界线
-      // 与 sheet.getBoundingClientRect() 使用同一坐标系，软键盘弹起时同样准确
+      // 与 sheet.getBoundingClientRect() 使用同一坐标系，确保顶部阈值准确
       var rect = root.getBoundingClientRect();
       var h = rect.height || getViewportMetrics().height || 0;
       return rect.top + h * SHEET_DISMISS_TOP_RATIO;
@@ -835,7 +780,7 @@
 
     // 渐变消失：对话窗淡出后再真正收起
     function dismissSheetWithFade() {
-      if (state !== 'reading' && state !== 'followup') {
+      if (state !== 'reading') {
         setUIState('collapsed');
         return;
       }
@@ -888,13 +833,7 @@
     var handleDrag = null;
     handleEl.addEventListener('pointerdown', function (e) {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
-      if (state !== 'reading' && state !== 'followup') return;
-      if (state === 'followup') {
-        inputEl.blur();
-        state = 'reading';
-        root.classList.remove('is-followup');
-        root.classList.add('is-reading');
-      }
+      if (state !== 'reading') return;
       var rect = sheet.getBoundingClientRect();
       handleDrag = {
         id: e.pointerId,
@@ -989,7 +928,7 @@
       } catch (err) {}
     });
 
-    // ==== 快捷提问 & 语音输入 ====
+    // ==== 快捷提问 & 按住说话语音输入 ====
     // 点击左下角 ✦ 按钮：问题提示（快捷问题）收起或展开，同时重算空白区提示位置
     promptsBtn.addEventListener('click', function () {
       setPromptsOpen(!promptsOpen);
@@ -997,98 +936,268 @@
     });
 
     function stopRecording(silent) {
+      recordToken++;
+      isHolding = false;
       isRecording = false;
-      voiceBtn.classList.remove('is-recording');
+      isCancelArmed = false;
+      isRecognizing = false;
+      activePointerId = null;
       if (speechRec) {
-        try { speechRec.stop(); } catch (e) {}
+        try {
+          if (typeof speechRec.abort === 'function') speechRec.abort();
+          else speechRec.stop();
+        } catch (e) {}
         speechRec = null;
       }
-      if (recorder && silent) {
-        try { recorder.stop(); } catch (e) {}
+      if (recorder) {
+        var rec = recorder;
         recorder = null;
+        if (silent) {
+          try {
+            var p = rec.stop();
+            if (p && p.catch) p.catch(function () {});
+          } catch (e) {}
+        }
+      }
+      updateVoiceBarState();
+    }
+
+    function startVoiceHold() {
+      if (isGenerating || isRecognizing || isHolding) return;
+      isHolding = true;
+      isCancelArmed = false;
+      recordStartAt = performance.now();
+      var token = ++recordToken;
+
+      if (global.KidSparkVoice && global.KidSparkVoice.stop) {
+        try { global.KidSparkVoice.stop(); } catch (e) {}
+      }
+
+      isRecording = true;
+      updateVoiceBarState();
+
+      if (global.KidSparkVoice && global.KidSparkVoice.createRecorder) {
+        var rec = global.KidSparkVoice.createRecorder();
+        recorder = rec;
+        rec.start().then(function () {
+          if (token !== recordToken || !isHolding) {
+            if (recorder === rec) recorder = null;
+            try {
+              var p = rec.stop();
+              if (p && p.catch) p.catch(function () {});
+            } catch (e) {}
+            return;
+          }
+          if (!isCancelArmed) showToast('正在听你说，松开结束，滑到空白处取消');
+        }).catch(function () {
+          if (recorder === rec) recorder = null;
+          if (token !== recordToken || !isHolding) {
+            isRecording = false;
+            isCancelArmed = false;
+            updateVoiceBarState();
+            return;
+          }
+          tryWebSpeechFallback(token);
+        });
+      } else {
+        tryWebSpeechFallback(token);
       }
     }
 
-    voiceBtn.addEventListener('click', function () {
-      if (isGenerating) return;
-      if (isRecording) {
-        isRecording = false;
-        voiceBtn.classList.remove('is-recording');
-        if (speechRec) {
-          try { speechRec.stop(); } catch (e) {}
+    function endVoiceHold(cancelled) {
+      if (!isHolding) return;
+      if (cancelled || isCancelArmed) {
+        stopRecording(true);
+        showToast('已取消语音输入');
+        return;
+      }
+      isHolding = false;
+      isCancelArmed = false;
+      var heldMs = performance.now() - recordStartAt;
+      var token = recordToken;
+
+      if (heldMs < 280) {
+        stopRecording(true);
+        showToast('按住按钮再说话哦，松开就会发给小知～');
+        return;
+      }
+
+      isRecording = false;
+
+      if (speechRec) {
+        var sr = speechRec;
+        isRecognizing = true;
+        updateVoiceBarState();
+        try {
+          sr.stop();
+        } catch (e) {
+          isRecognizing = false;
           speechRec = null;
-          return;
-        }
-        if (recorder) {
-          var rec = recorder;
-          recorder = null;
-          showToast('正在识别语音…');
-          rec.stop().then(function (text) {
-            if (text && text.trim()) {
-              inputEl.value = (inputEl.value ? inputEl.value + ' ' : '') + text.trim();
-              autoGrowInput();
-              updateSendButton();
-              inputEl.focus();
-            } else {
-              showToast('没有听清呢，再试一次或打字吧');
-            }
-          }).catch(function () {
-            showToast('语音识别没成功，可以直接打字提问哦');
-          });
+          updateVoiceBarState();
         }
         return;
       }
 
-      if (global.KidSparkVoice && global.KidSparkVoice.createRecorder) {
-        recorder = global.KidSparkVoice.createRecorder();
-        recorder.start().then(function () {
-          isRecording = true;
-          voiceBtn.classList.add('is-recording');
-          showToast('正在听你说，点一下结束');
+      if (recorder) {
+        var rec = recorder;
+        recorder = null;
+        isRecognizing = true;
+        updateVoiceBarState();
+        showToast('正在识别语音…');
+        rec.stop().then(function (text) {
+          if (token !== recordToken) return;
+          isRecognizing = false;
+          updateVoiceBarState();
+          var cleaned = String(text || '').trim();
+          if (cleaned) {
+            submitQuery(cleaned);
+          } else {
+            showToast('没有听清呢，按住按钮再说一次吧');
+          }
         }).catch(function () {
-          recorder = null;
-          tryWebSpeechFallback();
+          if (token !== recordToken) return;
+          isRecognizing = false;
+          updateVoiceBarState();
+          showToast('语音识别没成功，按住按钮再试一次吧');
         });
-      } else {
-        tryWebSpeechFallback();
+        return;
       }
-    });
 
-    function tryWebSpeechFallback() {
+      recordToken++;
+      updateVoiceBarState();
+    }
+
+    function tryWebSpeechFallback(token) {
       var SR = global.SpeechRecognition || global.webkitSpeechRecognition;
       if (!SR) {
-        showToast('当前浏览器不支持录音，请直接打字提问～');
-        inputEl.focus();
+        isHolding = false;
+        isRecording = false;
+        isCancelArmed = false;
+        updateVoiceBarState();
+        showToast('当前浏览器不支持录音，可以点左下角 ✦ 快捷提问哦～');
         return;
       }
+      var gotResult = false;
+      var hadError = false;
       try {
         speechRec = new SR();
         speechRec.lang = 'zh-CN';
         speechRec.interimResults = false;
         speechRec.onresult = function (evt) {
+          if (token !== recordToken) return;
           var txt = evt.results && evt.results[0] && evt.results[0][0] ? evt.results[0][0].transcript : '';
-          if (txt) {
-            inputEl.value = (inputEl.value ? inputEl.value + ' ' : '') + txt.trim();
-            autoGrowInput();
-            updateSendButton();
+          var cleaned = String(txt || '').trim();
+          if (cleaned) {
+            gotResult = true;
+            isRecognizing = false;
+            isRecording = false;
+            isCancelArmed = false;
+            isHolding = false;
+            speechRec = null;
+            updateVoiceBarState();
+            submitQuery(cleaned);
           }
         };
         speechRec.onerror = function () {
-          showToast('没能开启麦克风，可以直接打字提问哦');
+          if (token !== recordToken) return;
+          hadError = true;
+          isHolding = false;
+          isRecording = false;
+          isCancelArmed = false;
+          isRecognizing = false;
+          speechRec = null;
+          updateVoiceBarState();
+          showToast('没能开启麦克风，请允许麦克风权限或点 ✦ 快捷提问哦');
         };
         speechRec.onend = function () {
+          if (token !== recordToken) return;
+          var wasActive = isRecording || isRecognizing;
+          isHolding = false;
           isRecording = false;
-          voiceBtn.classList.remove('is-recording');
+          isCancelArmed = false;
+          isRecognizing = false;
           speechRec = null;
+          updateVoiceBarState();
+          if (wasActive && !gotResult && !hadError) {
+            showToast('没有听清呢，按住按钮再说一次吧');
+          }
         };
         speechRec.start();
         isRecording = true;
-        voiceBtn.classList.add('is-recording');
-        showToast('请说话…');
+        updateVoiceBarState();
+        if (!isCancelArmed) showToast('正在听你说，松开结束，滑到空白处取消');
       } catch (e) {
-        showToast('请直接打字向小知提问吧～');
+        isHolding = false;
+        isRecording = false;
+        isCancelArmed = false;
+        isRecognizing = false;
+        speechRec = null;
+        updateVoiceBarState();
+        showToast('没能开启麦克风，请允许麦克风权限或点 ✦ 快捷提问哦');
       }
     }
+
+    function isPointerInCancelZone(clientX, clientY) {
+      var rect = voiceBtn.getBoundingClientRect();
+      return (
+        clientY < rect.top - 14 ||
+        clientY > rect.bottom + 18 ||
+        clientX < rect.left - 18 ||
+        clientX > rect.right + 18
+      );
+    }
+
+    voiceBtn.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      e.preventDefault();
+      activePointerId = e.pointerId;
+      try { voiceBtn.setPointerCapture(e.pointerId); } catch (err) {}
+      startVoiceHold();
+    });
+
+    voiceBtn.addEventListener('pointermove', function (e) {
+      if (!isHolding || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+      var nextCancel = isPointerInCancelZone(e.clientX, e.clientY);
+      if (nextCancel !== isCancelArmed) {
+        isCancelArmed = nextCancel;
+        updateVoiceBarState();
+      }
+    });
+
+    function finishVoicePointer(e, forceCancel) {
+      if (activePointerId !== null && e && e.pointerId !== undefined && e.pointerId !== activePointerId) return;
+      if (e && e.pointerId !== undefined) {
+        try {
+          if (voiceBtn.hasPointerCapture(e.pointerId)) voiceBtn.releasePointerCapture(e.pointerId);
+        } catch (err) {}
+      }
+      activePointerId = null;
+      var cancelOnRelease = !!forceCancel || isCancelArmed ||
+        (e && typeof e.clientX === 'number' && typeof e.clientY === 'number' && isPointerInCancelZone(e.clientX, e.clientY));
+      endVoiceHold(cancelOnRelease);
+    }
+
+    voiceBtn.addEventListener('pointerup', function (e) {
+      finishVoicePointer(e, false);
+    });
+    voiceBtn.addEventListener('pointercancel', function (e) {
+      finishVoicePointer(e, true);
+    });
+    voiceBtn.addEventListener('contextmenu', function (e) {
+      e.preventDefault();
+    });
+    voiceBtn.addEventListener('keydown', function (e) {
+      if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
+        e.preventDefault();
+        startVoiceHold();
+      }
+    });
+    voiceBtn.addEventListener('keyup', function (e) {
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        endVoiceHold(false);
+      }
+    });
 
     // ==== 发送消息 & 流式响应（支持本地上下文兜底流式） ====
     function buildLocalFallbackReply(query) {
@@ -1133,7 +1242,7 @@
         }
       }
       saveState();
-      updateSendButton();
+      updateVoiceBarState();
     }
 
     function streamLocalFallback(botMsg, fullText) {
@@ -1163,7 +1272,7 @@
           botMsg.streaming = false;
           if (botMsg._bubble) botMsg._bubble.classList.remove('is-streaming');
           saveState();
-          updateSendButton();
+          updateVoiceBarState();
         }
       }, 28);
     }
@@ -1173,9 +1282,7 @@
       if (!text || isGenerating) return;
 
       setPromptsOpen(false);
-      inputEl.value = '';
-      autoGrowInput();
-      if (document.activeElement === inputEl) inputEl.blur();
+      stopRecording(true);
 
       var userMsg = { role: 'user', text: text };
       var botMsg = { role: 'bot', text: '', pending: true, streaming: false };
@@ -1185,7 +1292,7 @@
       userScrolledUp = false;
 
       isGenerating = true;
-      updateSendButton();
+      updateVoiceBarState();
       sheetTier = 1;
       setUIState('reading');
       scrollMessagesToBottom(true);
@@ -1236,7 +1343,7 @@
             botMsg.streaming = false;
             if (botMsg._bubble) botMsg._bubble.classList.remove('is-streaming');
             saveState();
-            updateSendButton();
+            updateVoiceBarState();
             scrollMessagesToBottom(false);
           },
           onError: function () {
@@ -1247,7 +1354,7 @@
               botMsg.streaming = false;
               if (botMsg._bubble) botMsg._bubble.classList.remove('is-streaming');
               saveState();
-              updateSendButton();
+              updateVoiceBarState();
             } else {
               streamLocalFallback(botMsg, buildLocalFallbackReply(text));
             }
@@ -1258,13 +1365,11 @@
       }
     }
 
-    sendBtn.addEventListener('click', function () {
-      if (isGenerating) {
-        stopGeneration(true);
-      } else if (inputEl.value.trim()) {
-        submitQuery(inputEl.value);
-      }
+    stopBtn.addEventListener('click', function () {
+      if (isGenerating) stopGeneration(true);
     });
+
+    updateVoiceBarState();
 
     // ==== 视口、窗口变化、SPA 页面切换联动 ====
     if (global.visualViewport) {

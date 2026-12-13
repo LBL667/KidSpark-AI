@@ -783,8 +783,7 @@ body.ks-ai-scroll-lock {
     visibility 0ms linear 0ms;
 }
 
-.ks-ai-root.is-input .ks-ai-composer-wrap,
-.ks-ai-root.is-followup .ks-ai-composer-wrap {
+.ks-ai-root.is-input .ks-ai-composer-wrap {
   bottom: 10px;
 }
 
@@ -827,13 +826,13 @@ body.ks-ai-scroll-lock {
   transform: scale(0.96);
 }
 
-/* 胶囊输入条主体 */
+/* 胶囊语音输入条主体 */
 .ks-ai-composer {
   pointer-events: auto;
   display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  min-height: 50px;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
   padding: 7px 8px;
   border-radius: 26px;
   background: rgba(255, 255, 255, 0.96);
@@ -847,14 +846,14 @@ body.ks-ai-scroll-lock {
 }
 
 .ks-ai-tool-btn {
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   flex: 0 0 auto;
   border: 0;
   border-radius: 50%;
   background: #edf4ff;
   color: #1665d8;
-  font-size: 15px;
+  font-size: 16px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -875,41 +874,146 @@ body.ks-ai-scroll-lock {
   color: #ffffff;
 }
 
-.ks-ai-tool-btn.is-recording {
-  background: linear-gradient(180deg, #ff7c7c, #eb4646);
-  color: #ffffff;
-  animation: ksAiRecPulse 1s infinite;
+/* 长条语音输入按钮 */
+.ks-ai-voice-bar {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 38px;
+  padding: 0 16px;
+  border: 1px solid rgba(114, 174, 255, 0.55);
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: linear-gradient(180deg, #eef6ff 0%, #d5e9ff 100%);
+  color: #0f4aa3;
+  font: 800 14.5px/1 "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 3px 10px rgba(20, 102, 224, 0.14);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 120ms ease;
 }
 
-@keyframes ksAiRecPulse {
+.ks-ai-voice-bar:hover:not(:disabled):not(.is-recording) {
+  background: linear-gradient(180deg, #f3f9ff 0%, #cbe3ff 100%);
+  border-color: rgba(88, 158, 255, 0.72);
+}
+
+.ks-ai-voice-bar:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.ks-ai-voice-bar:focus-visible {
+  outline: 3px solid #ffbf24;
+  outline-offset: 2px;
+}
+
+.ks-ai-voice-bar:disabled {
+  background: #e8f0fb;
+  border-color: rgba(158, 194, 247, 0.45);
+  color: #6b84ad;
+  box-shadow: none;
+  cursor: default;
+}
+
+.ks-ai-voice-bar.is-recording {
+  background: linear-gradient(180deg, #32a1ff, #0d70f5);
+  border-color: rgba(13, 112, 245, 0.9);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(13, 112, 245, 0.36);
+  animation: ksAiRecPulseBlue 1s infinite;
+}
+
+.ks-ai-voice-bar.is-recording.is-cancel-armed {
+  background: linear-gradient(180deg, #ff7c7c, #eb4646);
+  border-color: rgba(235, 70, 70, 0.9);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(235, 70, 70, 0.36);
+  animation: ksAiRecPulseRed 1s infinite;
+}
+
+.ks-ai-voice-bar.is-recording.is-cancel-armed .ks-ai-voice-wave {
+  display: none;
+}
+
+.ks-ai-voice-bar.is-recognizing {
+  background: linear-gradient(180deg, #dcecff, #c6e0ff);
+  color: #1655b8;
+  border-color: rgba(24, 120, 247, 0.4);
+}
+
+.ks-ai-voice-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.ks-ai-voice-bar.is-recording .ks-ai-voice-icon {
+  display: none;
+}
+
+.ks-ai-voice-wave {
+  display: none;
+  align-items: center;
+  gap: 3px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+.ks-ai-voice-bar.is-recording .ks-ai-voice-wave {
+  display: inline-flex;
+}
+
+.ks-ai-voice-wave i {
+  display: block;
+  width: 3px;
+  height: 14px;
+  border-radius: 999px;
+  background: currentColor;
+  transform-origin: center;
+  animation: ksAiVoiceWave 0.7s ease-in-out infinite;
+}
+
+.ks-ai-voice-wave i:nth-child(2) {
+  animation-delay: 0.14s;
+}
+
+.ks-ai-voice-wave i:nth-child(3) {
+  animation-delay: 0.28s;
+}
+
+.ks-ai-voice-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@keyframes ksAiRecPulseBlue {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(13, 112, 245, 0.45); }
+  50% { box-shadow: 0 0 0 6px rgba(13, 112, 245, 0); }
+}
+
+@keyframes ksAiRecPulseRed {
   0%, 100% { box-shadow: 0 0 0 0 rgba(235, 70, 70, 0.45); }
   50% { box-shadow: 0 0 0 6px rgba(235, 70, 70, 0); }
 }
 
-.ks-ai-input {
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 22px;
-  max-height: 88px;
-  margin: 6px 2px;
-  padding: 0;
-  border: 0;
-  outline: none;
-  resize: none;
-  background: transparent;
-  color: #0f2454;
-  font: 500 15px/22px "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.ks-ai-input::placeholder {
-  color: #7d92b5;
+@keyframes ksAiVoiceWave {
+  0%, 100% { transform: scaleY(0.4); opacity: 0.72; }
+  50% { transform: scaleY(1); opacity: 1; }
 }
 
 .ks-ai-send-btn {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   flex: 0 0 auto;
   border: 0;
   border-radius: 50%;
@@ -921,6 +1025,10 @@ body.ks-ai-scroll-lock {
   color: #ffffff;
   box-shadow: 0 4px 12px rgba(11, 111, 243, 0.34);
   transition: transform 120ms ease, opacity 150ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+
+.ks-ai-send-btn[hidden] {
+  display: none !important;
 }
 
 .ks-ai-send-btn:disabled {
@@ -983,6 +1091,8 @@ body.ks-ai-scroll-lock {
   .ks-ai-zz-dot,
   .ks-ai-sheet,
   .ks-ai-composer-wrap,
+  .ks-ai-voice-bar,
+  .ks-ai-voice-wave i,
   .ks-ai-msg,
   .ks-ai-typing i {
     animation: none !important;
