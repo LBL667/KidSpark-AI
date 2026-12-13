@@ -77,7 +77,33 @@
     MAX_PULL:         34,    // 阻尼后的中心位移上限 px
     PULL_SOFTNESS:    18,    // 软化特征长度：↓ 更快拉不动
 
-    TAP_SLOP:         6,     // 位移 < 6px 且未长按 → 单击
+    /* —— 外层 Dock 容器的越界液态畸变 ——
+       越界阻尼量映射到整个 .poetry-nav：拉扯方向位移 + 横向拉长 + 纵向压扁。
+       锚点始终落在拉扯方向的对侧（左拉锚右、右拉锚左；上拉锚下、下拉锚上），
+       整层统一缩放，内部双层图标与高亮裁切随之一体形变，不会错位。 */
+    DOCK_SHIFT_MAX:   8,     // 位移上限 px（左拉为负），取 6~10 的中值
+    DOCK_STRETCH_MAX: 0.05,  // 横向拉长上限 → scaleX 1.05，取 1.04~1.06 的中值
+    DOCK_SQUASH_MAX:  0.025, // 纵向压扁上限 → scaleY 0.975，取 1-0.02~0.03 的中值
+    DOCK_PULL_SAT:    18,    // 阻尼越界量达到该值即形变满值 px
+    DOCK_STIFFNESS:   360,   // 形变弹簧刚度（≈内部胶囊 SNAP 的节奏）
+    DOCK_DAMPING:     18,    // 阻尼低于临界(≈37.9) → 归位带一次约 15% 的微弱余震
+
+    /* —— 收敛：Dock 伸出视口的总量上限 ——
+       Dock 本来就近满宽（手机上左右各只剩几 px），满幅形变会把玻璃拉出屏幕。
+       这里按「到视口的剩余空间 + 该出血量」反推形变幅度，屏幕越窄形变越小，
+       既不糊在屏幕外，也不会在窄屏上完全不动。 */
+    DOCK_BLEED_MAX:   8,     // 允许伸出视口的最大 px
+
+    /* —— 竖直方向拉扯（拖拽时上下拽胶囊）——
+       胶囊只做水平移动，上下拽时由外层 Dock 轻微纵向拉伸、横向收窄，保持体积感。 */
+    DOCK_V_STRETCH_MAX: 0.035, // scaleY 增大幅（上/下拽满值时）
+    DOCK_V_SQUASH_MAX:  0.015, // scaleX 收窄幅（体积守恒）
+    DOCK_V_SHIFT_MAX:   5,     // 竖直位移上限 px
+    DOCK_V_PULL_SAT:    60,    // 竖直方向超出死区多少 px 达到满幅
+    DOCK_V_DEAD:        8,     // 死区 px：横向拖拽时的手抖不会误触
+
+    TAP_SLOP:         6,     // 横向位移 < 6px 且未长按 → 单击
+    TAP_SLOP_V:       10,    // 纵向容差更宽：手指上下抖动仍算单击（纵向超容差才算拖拽）
     LONG_PRESS_MS:    180    // 按住超过 180ms → 浮起拖拽
   };
 
@@ -135,6 +161,10 @@
       wpos: 56, wvel: 0, wtarget: 56,
       press: 1, pressVel: 0, pressTarget: 1,
       stretchX: 1, boundOvershoot: 0,
+      // 外层 Dock 形变：dockScale ∈ [-1, 1]，正=向右拉扯，负=向左拉扯
+      dockScale: 0, dockVel: 0, dockTarget: 0,
+      // 竖直形变：dockV ∈ [-1, 1]，正=向下拽，负=向上拽
+      dockV: 0, dockVVel: 0, dockVTarget: 0,
       dragging: false, drag: null, ready: false
     };
 
@@ -142,6 +172,47 @@
     var trackSize = { w: 0, h: 0 };
     var trackOffset = { x: 0, y: 0 };
     var dom = {};
+
+    /* Dock 在视口中的静止几何（measure 时在"无形变"状态下量取），
+       用于把形变幅度收敛到不出屏。 */
+    var dockGeom = null;
+
+    /* 已写入 nav 的形变缓存：静止时避免每帧重复写 style。
+       h/v 为 null 表示"缓存失效，下一帧必须重写"（量取几何前会清空）。 */
+    var dockWritten = { h: null, v: null };
+
+    /* 把水平/竖直形变合成一次性的 transform 写到外层 Dock。
+       整层缩放天然保证：底层图标、高亮层 clip-path、玻璃胶囊、描边
+       共享同一坐标系，变形过程中像素级对齐不会漂移。 */
+    function writeDockDeform(h, v) {
+      if (!isFinite(h)) h = 0;
+      if (!isFinite(v)) v = 0;
+      if (Math.abs(h) < 0.0005) h = 0;   // 浮点噪声归零 → 恢复静止样式
+      if (Math.abs(v) < 0.0005) v = 0;
+      if (h === dockWritten.h && v === dockWritten.v) return;
+      dockWritten.h = h;
+      dockWritten.v = v;
+
+      if (h === 0 && v === 0) {
+        nav.style.transform = '';
+        nav.style.transformOrigin = '';
+        return;
+      }
+      var mh = Math.abs(h);
+      var mv = Math.abs(v);
+      var tx = h * PHYS.DOCK_SHIFT_MAX;                          // 横向位移：朝拉扯方向
+      var ty = v * PHYS.DOCK_V_SHIFT_MAX;                        // 竖直位移：朝拽动方向
+      // 横向拉伸 × 竖直拉伸合并；竖直方向收窄/拉伸时横向反向补偿，保持体积感
+      var sx = (1 + mh * PHYS.DOCK_STRETCH_MAX) * (1 - mv * PHYS.DOCK_V_SQUASH_MAX);
+      var sy = (1 - mh * PHYS.DOCK_SQUASH_MAX) * (1 + mv * PHYS.DOCK_V_STRETCH_MAX);
+      // 锚点落在拉扯方向的对侧：左拉锚右、右拉锚左；上拉锚下、下拉锚上
+      var ox = h === 0 ? 'center' : (h < 0 ? 'right' : 'left');
+      var oy = v === 0 ? 'center' : (v < 0 ? 'bottom' : 'top');
+      nav.style.transformOrigin = ox + ' ' + oy;
+      nav.style.transform =
+        'translate3d(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px,0) ' +
+        'scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')';
+    }
 
     /* ---------- 构建 DOM ---------- */
     function build() {
@@ -214,12 +285,29 @@
          items[].center  → 相对 .track（.hi-layer 与之同 inset，裁切直接用）
          glider          → 相对 .poetry-nav（left:0），写 transform 时要加 trackOffset.x */
     function measure() {
+      // 外层 Dock 的形变会放大/压缩 getBoundingClientRect，
+      // 量取期间必须临时归位，否则会把被拉伸后的宽度当成真实布局宽度
+      if (dockWritten.h || dockWritten.v) {
+        nav.style.transform = '';
+        nav.style.transformOrigin = '';
+      }
+      dockWritten.h = null;
+      dockWritten.v = null;
+
       var tr = dom.track.getBoundingClientRect();
       var dr = nav.getBoundingClientRect();
       trackSize.w = tr.width;
       trackSize.h = tr.height;
       trackOffset.x = tr.left - dr.left;
       trackOffset.y = tr.top - dr.top;
+
+      /* 记录 Dock 的静止几何与视口尺寸，供形变收敛用（此时一定是无形变状态） */
+      dockGeom = {
+        left: dr.left, right: dr.right, top: dr.top, bottom: dr.bottom,
+        w: dr.width, h: dr.height,
+        vw: window.innerWidth || document.documentElement.clientWidth || 0,
+        vh: window.innerHeight || document.documentElement.clientHeight || 0
+      };
 
       items = dom.tabs.map(function (b) {
         var r = b.getBoundingClientRect();
@@ -299,6 +387,54 @@
       return over < 0 ? -d : d;
     }
 
+    /* 越界阻尼量（带符号）→ 外层 Dock 形变目标，取值 [-1, 1]。
+       ease-out 让刚拽出边界时形变起步柔和，越拉越饱满。 */
+    function dockTargetFromOverscroll(over) {
+      if (!over) return 0;
+      var n = Math.abs(over) / PHYS.DOCK_PULL_SAT;
+      if (n > 1) n = 1;
+      n = 1 - (1 - n) * (1 - n);
+      return over < 0 ? -n : n;
+    }
+
+    /* 竖直拽动量 → 外层 Dock 竖直形变目标，取值 [-1, 1]（正=向下拽）。
+       横向拖拽时 dy 只是手抖，用死区滤掉。 */
+    function dockVTargetFromPull(dy) {
+      var over = Math.abs(dy) - PHYS.DOCK_V_DEAD;
+      if (over <= 0) return 0;
+      var n = over / PHYS.DOCK_V_PULL_SAT;
+      if (n > 1) n = 1;
+      n = 1 - (1 - n) * (1 - n);
+      return dy < 0 ? -n : n;
+    }
+
+    /* 收敛：按 Dock 到视口边缘的剩余空间反推形变幅度上限。
+       span = 幅度为 1 时朝该方向伸出多少 px（缩放外扩 + 位移）。
+       屏幕越窄、Dock 越贴边 → 允许幅度越小；仍允许 DOCK_BLEED_MAX 的轻微出血。 */
+    function dockLimit(raw, roomPx, span) {
+      if (!dockGeom || !(span > 0) || !isFinite(roomPx)) return raw;
+      var maxMag = (roomPx + PHYS.DOCK_BLEED_MAX) / span;
+      if (maxMag >= 1) return raw;
+      if (maxMag < 0) maxMag = 0;
+      return raw < 0 ? -Math.min(-raw, maxMag) : Math.min(raw, maxMag);
+    }
+
+    /* 水平幅度上限：左拉看左边距，右拉看右边距 */
+    function limitDockH(v) {
+      if (!dockGeom || !v) return v;
+      var w = dockGeom.w || trackSize.w;
+      var span = w * PHYS.DOCK_STRETCH_MAX + PHYS.DOCK_SHIFT_MAX;
+      return dockLimit(v, v < 0 ? dockGeom.left : (dockGeom.vw - dockGeom.right), span);
+    }
+
+    /* 竖直幅度上限：上拉看上边距，下拉看下边距 */
+    function limitDockV(v) {
+      if (!dockGeom || !v) return v;
+      var h = dockGeom.h || trackSize.h;
+      var span = h * PHYS.DOCK_V_STRETCH_MAX + PHYS.DOCK_V_SHIFT_MAX;
+      return dockLimit(v, v < 0 ? dockGeom.top : (dockGeom.vh - dockGeom.bottom), span);
+    }
+
     /* 橡皮筋：区间内 1:1；区间外渐近压缩并夹在硬边缘内，
        同时记录"推力"用于驱动边界挤压形变 */
     function rubber(raw) {
@@ -312,6 +448,15 @@
       else out = raw;
 
       var clamped = Math.max(hb.min, Math.min(hb.max, out));
+
+      /* 越界阻尼量（带符号，取「硬边缘钳制前」的阻尼位移）：
+         胶囊一旦被 Dock 边缘顶住就不再前进，但手指继续往外拉时
+         这里的阻尼量仍会渐近增长 → 外层 Dock 会被持续拉紧，
+         这正是"越拉越绷、越绷越薄"的液态手感来源。 */
+      var over = 0;
+      if (raw < sb.min) over = Math.min(0, out - sb.min);
+      else if (raw > sb.max) over = Math.max(0, out - sb.max);
+      state.dockTarget = dockTargetFromOverscroll(over);
 
       var pushOut = 0;
       if (raw < sb.min) pushOut = sb.min - raw;
@@ -424,6 +569,9 @@
         dom.hi.style.clipPath = clip;
         dom.hi.style.webkitClipPath = clip;
       }
+
+      /* 外层 Dock 容器形变：越界水平拉伸 + 竖直拽动微形变，写入前先按视口余量收敛 */
+      writeDockDeform(limitDockH(state.dockScale), limitDockV(state.dockV));
     }
 
     /* ---------- 逐帧物理 ---------- */
@@ -466,6 +614,32 @@
         if (state.target > hb2.max) state.target = hb2.max;
       }
 
+      /* 外层 Dock 形变（水平越界 + 竖直拽动）：只有手指还在拖拽时才保持；
+         回到区间内或松手 → 目标归零，由弹簧带回一次微弱余震。
+         与内部胶囊共用同一套半隐式欧拉积分，归位节奏一致。
+         写样式前统一走 limitDock* 收敛：形变幅度不超出「到视口的余量 + 少量出血」。 */
+      if (!state.dragging) {
+        state.dockTarget = 0;
+        state.dockVTarget = 0;
+      }
+      if (reduced()) {
+        // 无障碍降级：形变瞬时跟随，不做弹性余震
+        state.dockScale = state.dockTarget;
+        state.dockVel = 0;
+        state.dockV = state.dockVTarget;
+        state.dockVVel = 0;
+      } else {
+        var ds = { p: state.dockScale, v: state.dockVel, t: state.dockTarget };
+        spring(ds, PHYS.DOCK_STIFFNESS, PHYS.DOCK_DAMPING, dtSec);
+        state.dockScale = ds.p;
+        state.dockVel = ds.v;
+
+        var vv = { p: state.dockV, v: state.dockVVel, t: state.dockVTarget };
+        spring(vv, PHYS.DOCK_STIFFNESS, PHYS.DOCK_DAMPING, dtSec);
+        state.dockV = vv.p;
+        state.dockVVel = vv.v;
+      }
+
       render();
     }
 
@@ -501,12 +675,17 @@
       applyActive(i);
       var it = items[i];
       state.wtarget = it.width;
+      // 吸附到某个 Tab 时，外层 Dock 一定回到静止形变
+      state.dockTarget = 0;
+      state.dockVTarget = 0;
 
       if (instant || reduced()) {
         state.pos = state.target = it.center;
         state.vel = 0;
         state.wpos = it.width; state.wvel = 0;
         state.stretchX = 1;
+        state.dockScale = 0; state.dockVel = 0;
+        state.dockV = 0; state.dockVVel = 0;
         render();
         return;
       }
@@ -558,6 +737,7 @@
       gesture = {
         id: e.pointerId,
         startX: e.clientX,
+        startY: e.clientY,
         startIndex: indexAtX(e.clientX),
         basePos: state.pos,
         moved: false,
@@ -573,9 +753,12 @@
       var g = gesture;
       if (!g || e.pointerId !== g.id) return;
       var dx = e.clientX - g.startX;
+      var dy = e.clientY - g.startY;
 
       if (!g.dragging) {
-        if (Math.abs(dx) >= PHYS.TAP_SLOP) {
+        // 横向或纵向超出容差都升级为拖拽（纵向拖同样要能驱动 Dock 形变）；
+        // 纵向容差更宽，避免手指正常的上下抖动把单击吃掉
+        if (Math.abs(dx) >= PHYS.TAP_SLOP || Math.abs(dy) >= PHYS.TAP_SLOP_V) {
           g.moved = true;
           clearTimeout(g.longTimer);
           enterDragMode();
@@ -583,7 +766,9 @@
           return;
         }
       }
+      // 胶囊本身只横向移动；竖直方向由外层 Dock 轻微形变来表达
       state.target = rubber(g.basePos + dx);
+      state.dockVTarget = dockVTargetFromPull(dy);
       startLoop();
     }
 
