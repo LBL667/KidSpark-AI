@@ -15,6 +15,21 @@
   var API = '/api/v1';
   var currentAudio = null;
   var playToken = 0;
+  // 同文本合成结果缓存：音频直链短期内稳定，重播不再等合成
+  var ttsCache = {};
+  var ttsCacheTTL = 10 * 60 * 1000;
+
+  function cacheGet(text) {
+    var hit = ttsCache[text];
+    if (hit && (Date.now() - hit.ts) < ttsCacheTTL) return hit.urls;
+    if (hit) delete ttsCache[text];
+    return null;
+  }
+  function cachePut(text, urls) {
+    var keys = Object.keys(ttsCache);
+    if (keys.length >= 30) delete ttsCache[keys[0]];
+    ttsCache[text] = { urls: urls, ts: Date.now() };
+  }
 
   function hasSpeech() { return 'speechSynthesis' in window; }
 
@@ -48,26 +63,47 @@
     var onEnd = once(opts.onend);
     var onErr = once(function () { _fallback(text, { lang: opts.lang, rate: opts.rate, onend: opts.onend, onerror: opts.onerror }); });
 
+    var pending = [];                  // 预加载的后续音频（消除句间等待）
     function playAt(urls, i) {
       if (tk !== playToken) return;                 // 已被新的播放/停止取代
       if (i >= urls.length) { currentAudio = null; onEnd(); return; }
-      var a = new Audio(urls[i]);
+      var a = pending[i] || new Audio(urls[i]);
+      pending[i] = null;
       a.preload = 'auto';
       currentAudio = a;
+      // 边播当前句边预加载下一句
+      if (i + 1 < urls.length && !pending[i + 1]) {
+        pending[i + 1] = new Audio(urls[i + 1]);
+        pending[i + 1].preload = 'auto';
+        try { pending[i + 1].load(); } catch (e) {}
+      }
       a.onended = function () { if (tk !== playToken) return; playAt(urls, i + 1); };
       a.onerror = function () { if (tk !== playToken) return; currentAudio = null; onErr(); };
       var p = a.play();
       if (p && p.catch) p.catch(function () { if (tk !== playToken) return; currentAudio = null; onErr(); });
     }
 
-    fetch(API + '/tts', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: text })
-    }).then(function (r) { return r.json(); }).then(function (j) {
+    function fetchOnce() {
+      return fetch(API + '/tts', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: text })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        var d = (j && j.data) || {};
+        var urls = d.audioUrls || (d.audioUrl ? [d.audioUrl] : []);
+        if (!urls.length) throw new Error('no audioUrl');
+        return urls;
+      });
+    }
+
+    var cached = cacheGet(text);
+    if (cached && tk === playToken) { playAt(cached, 0); return; }
+    fetchOnce().catch(function () {
+      if (tk !== playToken) throw new Error('stopped');
+      // 网络抖动重试一次
+      return new Promise(function (res) { setTimeout(res, 600); }).then(fetchOnce);
+    }).then(function (urls) {
       if (tk !== playToken) return;
-      var d = (j && j.data) || {};
-      var urls = d.audioUrls || (d.audioUrl ? [d.audioUrl] : []);
-      if (!urls.length) throw new Error('no audioUrl');
+      cachePut(text, urls);
       playAt(urls, 0);
     }).catch(function () { if (tk !== playToken) return; onErr(); });
   }

@@ -20,6 +20,11 @@ _TS = re.compile(r"\[\s*\d+:\d+(?:\.\d+)?\s*,\s*\d+:\d+(?:\.\d+)?\s*\]")
 _TIMEOUT = 60
 # TTS 单片最大字符数（实测 100 可用、120 失败，取 90 保守值）
 _TTS_CHUNK = 90
+# 切片并行合成的并发上限（避免触发上游限流）
+_TTS_CONCURRENCY = 4
+# 单片失败重试次数与退避基数
+_TTS_RETRIES = 2
+_TTS_RETRY_DELAY = 0.6
 # 按句末标点切分，保留标点
 _SENT = re.compile(r'(?<=[。！？!?；;\.\n])')
 
@@ -63,36 +68,53 @@ def _split_text(text: str, limit: int = _TTS_CHUNK) -> list:
     return chunks or [text]
 
 
+async def _synth_one(client: httpx.AsyncClient, chunk: str) -> str:
+    """单片合成：失败自动重试（指数退避），杜绝一次抖动毁掉整段朗读。"""
+    body = {
+        "model": settings.tencent_tts_model,
+        "text": chunk,
+        "voice_setting": {"voice_id": settings.tencent_tts_voice_id,
+                          "speed": 1, "volume": 0},
+        "audio_setting": {"sample_rate": 16000},
+        "output_format": "mp3",
+    }
+    last_err = ""
+    delay = _TTS_RETRY_DELAY
+    for attempt in range(_TTS_RETRIES + 1):
+        try:
+            resp = await client.post(
+                settings.tencent_voice_base + "/v1/tenlai/ttsproxy/text_to_voice",
+                json=body, headers=_headers())
+            if resp.status_code == 200:
+                url = (resp.json().get("data") or {}).get("audio_url")
+                if url:
+                    return url
+                last_err = f"缺少 audio_url: {str(resp.json())[:120]}"
+            else:
+                last_err = f"HTTP {resp.status_code}: {resp.text[:120]}"
+        except httpx.HTTPError as exc:
+            last_err = f"网络异常: {exc}"
+        if attempt < _TTS_RETRIES:
+            await asyncio.sleep(delay)
+            delay *= 2
+    raise ApiError(50001, f"语音合成失败（{last_err}）")
+
+
 async def tts(text: str) -> list:
-    """文字转语音，返回 mp3 音频 URL 列表（长文本自动切片）。"""
+    """文字转语音，返回 mp3 音频 URL 列表（长文本自动切片，切片并行合成）。"""
     text = (text or "").strip()
     if not text:
         raise ApiError(40001, "合成文本为空")
     if not settings.tencent_voice_api_key:
         raise ApiError(50001, "语音服务未配置 TENCENT_VOICE_API_KEY")
     chunks = _split_text(text, _TTS_CHUNK)
-    urls = []
+    sem = asyncio.Semaphore(_TTS_CONCURRENCY)
     async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
-        for ch in chunks:
-            body = {
-                "model": settings.tencent_tts_model,
-                "text": ch,
-                "voice_setting": {"voice_id": settings.tencent_tts_voice_id,
-                                  "speed": 1, "volume": 0},
-                "audio_setting": {"sample_rate": 16000},
-                "output_format": "mp3",
-            }
-            resp = await client.post(
-                settings.tencent_voice_base + "/v1/tenlai/ttsproxy/text_to_voice",
-                json=body, headers=_headers())
-            if resp.status_code != 200:
-                raise ApiError(50001, f"语音合成失败 HTTP {resp.status_code}: {resp.text[:160]}")
-            data = resp.json()
-            url = (data.get("data") or {}).get("audio_url")
-            if not url:
-                raise ApiError(50001, f"语音合成返回缺少 audio_url: {str(data)[:160]}")
-            urls.append(url)
-    return urls
+        async def _run(ch: str) -> str:
+            async with sem:
+                return await _synth_one(client, ch)
+        urls = await asyncio.gather(*[_run(ch) for ch in chunks])
+    return list(urls)
 
 
 async def asr(input_url: str, timeout_s: float = 60) -> str:
