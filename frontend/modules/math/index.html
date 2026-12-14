@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#b9dcff">
 <title>小数岛 · 用图片，问数学</title>
 <link rel="stylesheet" href="../../shared/app-shell.css">
-<link rel="stylesheet" href="../../shared/navigation.css?v=20261213b">
+<link rel="stylesheet" href="../../shared/navigation.css?v=20261214b">
 <style>
   html{background:#e4efff}
   body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:#10245e}
@@ -94,10 +94,6 @@
       <label class="icon-btn" for="image" aria-label="拍照或上传图片">📷</label>
       <input id="image" type="file" accept="image/*" capture="environment" hidden>
       <button class="talk-btn" id="talk" type="button" aria-label="按住说话">按住说话</button>
-      <div class="text-fallback" id="text-fallback" hidden>
-        <input id="q-text" type="text" inputmode="text" placeholder="输入你的问题…">
-        <button id="q-send" type="button">发送</button>
-      </div>
     </div>
   </div>
 
@@ -108,7 +104,7 @@
 <script src="../../shared/navigation.js?v=20261213e"></script>
 <script src="../../shared/api.js"></script>
 <script src="../../shared/mobile-media.js?v=20261208a"></script>
-<script src="../../shared/voice-client.js?v=20261209a"></script>
+<script src="../../shared/voice-client.js?v=20261214a"></script>
 <script>
 (()=>{
   const conversation=document.getElementById('conversation');
@@ -118,9 +114,6 @@
   actionsEl.innerHTML='<button type="button" data-action="idea" aria-label="换个思路"><img src="idea.png" alt="换个思路"></button>';
   const file=document.getElementById('image');
   const talkBtn=document.getElementById('talk');
-  const textFallback=document.getElementById('text-fallback');
-  const qText=document.getElementById('q-text');
-  const qSend=document.getElementById('q-send');
   let sessionId=null,timer,holding=false,pendingImageId=null;
 
   const apiLive=()=>window.KidSparkAPI&&window.KidSparkAPI.config&&window.KidSparkAPI.config.USE_MOCK===false;
@@ -178,7 +171,6 @@
     conversation.replaceChildren();
     pendingImageId=null;
     file.value='';
-    if(qText)qText.value='';
     welcome();
     if(apiLive()){
       try{
@@ -228,15 +220,14 @@
   /* 按住说话 → 服务端语音识别 → 带图 + 文字一起分析（安卓/微信通用） */
   let mathRecorder=null;
   function resetTalkBtn(){talkBtn.classList.remove('is-live');talkBtn.textContent='按住说话';}
-  function useTextFallback(){ if(talkBtn)talkBtn.style.display='none'; if(textFallback)textFallback.hidden=false; }
   function startTalk(){
     if(holding)return;
-    if(!window.KidSparkVoice){holding=false;useTextFallback();toast('语音组件未加载，已切换文字提问');return;}
+    if(!window.KidSparkVoice){holding=false;toast('语音组件未加载，请刷新页面重试');return;}
     holding=true;
     if(window.KidSparkVoice)window.KidSparkVoice.stop();
     talkBtn.classList.add('is-live');talkBtn.textContent='松开结束';
     mathRecorder=window.KidSparkVoice.createRecorder();
-    mathRecorder.start().catch(()=>{ holding=false;mathRecorder=null;resetTalkBtn();useTextFallback();toast('无法访问麦克风，已切换为文字提问'); });
+    mathRecorder.start().catch(()=>{ holding=false;mathRecorder=null;resetTalkBtn();toast('无法访问麦克风，请检查权限后重试'); });
   }
   function endTalk(){
     if(!holding)return;holding=false;
@@ -249,7 +240,7 @@
       text=(text||'').trim();
       if(!text){toast('没听到你说话，按住按钮再说一次吧');return;}
       sendMathQuestion(text);
-    }).catch(()=>{ talkBtn.disabled=false; useTextFallback(); toast('识别失败，已切换文字提问'); });
+    }).catch(()=>{ talkBtn.disabled=false; toast('识别失败，请再按住说一次'); });
   }
   talkBtn.addEventListener('pointerdown',e=>{e.preventDefault();try{talkBtn.setPointerCapture(e.pointerId);}catch(_){ }startTalk();});
   talkBtn.addEventListener('pointerup',()=>endTalk());
@@ -268,8 +259,6 @@
     }catch(err){th.fail('网络异常，请稍后再试');}
   }
 
-  if(qSend)qSend.addEventListener('click',()=>{const v=(qText.value||'').trim();if(!v){toast('先输入你的问题吧');return;}qText.value='';sendMathQuestion(v);});
-  if(qText)qText.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(qSend)qSend.click();}});
 })();
 </script>
 </body>

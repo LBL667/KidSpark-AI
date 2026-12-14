@@ -16,12 +16,17 @@
   var ASSET_USER = new URL('../assets/Personal_Center_UI_Assets/01_头像.png', scriptSrc).href;
 
   var STORAGE_KEY = 'kidspark:ai:assistant:v1';
+  var TTS_KEY = 'kidspark:ai:tts'; // 自动朗读开关（默认开）
   var IDLE_SLEEP_MS = 3500;
   var FAB_SIZE = 64;
   var FAB_MARGIN = 12;
   // 悬浮球默认纵向位置：视口高度比例。0.445 让 64px 悬浮球中心落在约 48% 屏高处，
   // 即屏幕右侧边缘、垂直居中的空白带——用户不用往顶部找，也不挡标题和轮播。
   var FAB_DEFAULT_Y_RATIO = 0.445;
+
+  // 自动朗读图标（扁平线性 SVG，与语音条图标同风格）
+  var TTS_SVG_ON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>';
+  var TTS_SVG_OFF = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5z"></path><path d="m16 9.5 5 5M21 9.5l-5 5"></path></svg>';
 
   function initAssistant() {
     if (document.getElementById('ks-ai-root')) return;
@@ -123,6 +128,9 @@
             '<span class="ks-ai-subtitle">知天下伙伴</span>' +
           '</div>' +
           '<div class="ks-ai-header-actions">' +
+            '<button type="button" class="ks-ai-icon-btn ks-ai-icon-btn--tts" data-ai-action="tts" title="自动朗读：开（点击关闭）" aria-label="自动朗读开关" aria-pressed="true">' +
+              TTS_SVG_ON +
+            '</button>' +
             '<button type="button" class="ks-ai-icon-btn" data-ai-action="reset" title="开启新对话" aria-label="新对话">' +
               '<span aria-hidden="true">↻</span><span>新对话</span>' +
             '</button>' +
@@ -174,7 +182,50 @@
     var stopBtn = root.querySelector('[data-ai-action="stop"]');
     var resetBtn = root.querySelector('[data-ai-action="reset"]');
     var collapseBtn = root.querySelector('[data-ai-action="collapse"]');
+    var ttsBtn = root.querySelector('[data-ai-action="tts"]');
     var toastEl = root.querySelector('.ks-ai-toast');
+
+    // ==== 小知回答自动朗读 ====
+    function ttsEnabled() {
+      try { return localStorage.getItem(TTS_KEY) !== '0'; } catch (e) { return true; }
+    }
+    function ttsSet(on) {
+      try { localStorage.setItem(TTS_KEY, on ? '1' : '0'); } catch (e) {}
+    }
+    // 去掉表情/符号/markdown 记号，避免朗读念出奇怪内容
+    function cleanSpeechText(t) {
+      return String(t || '')
+        .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B00}-\u{2BFF}]/gu, ' ')
+        .replace(/[*#`~[\]()<>|]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+    function speakReply(text) {
+      if (!ttsEnabled() || state === 'collapsed') return;
+      if (!global.KidSparkVoice || !global.KidSparkVoice.tts) return;
+      var clean = cleanSpeechText(text);
+      if (!clean) return;
+      try { global.KidSparkVoice.tts(clean, { lang: 'zh-CN', rate: .95 }); } catch (e) {}
+    }
+    function stopSpeak() {
+      if (global.KidSparkVoice) { try { global.KidSparkVoice.stop(); } catch (e) {} }
+    }
+    function refreshTtsBtn() {
+      if (!ttsBtn) return;
+      var on = ttsEnabled();
+      ttsBtn.innerHTML = on ? TTS_SVG_ON : TTS_SVG_OFF;
+      ttsBtn.setAttribute('aria-pressed', String(on));
+      ttsBtn.classList.toggle('is-off', !on);
+      ttsBtn.title = on ? '自动朗读：开（点击关闭）' : '自动朗读：关（点击开启）';
+    }
+    ttsBtn.addEventListener('click', function () {
+      var on = !ttsEnabled();
+      ttsSet(on);
+      refreshTtsBtn();
+      if (!on) stopSpeak();
+      showToast(on ? '小知回答后会自动朗读' : '已关闭自动朗读');
+    });
+    refreshTtsBtn();
 
     // ==== 工具函数 ====
     function showToast(msg) {
@@ -627,6 +678,7 @@
         sheetTier = 1;
         sheet.style.removeProperty('height');
         stopRecording(true);
+        stopSpeak();
         wakeFab(true);
       } else {
         clearTimeout(idleTimer);
@@ -1219,6 +1271,7 @@
     }
 
     function stopGeneration(markCancelled) {
+      stopSpeak();
       if (activeStream) {
         try { activeStream.abort(); } catch (e) {}
         activeStream = null;
@@ -1273,6 +1326,7 @@
           if (botMsg._bubble) botMsg._bubble.classList.remove('is-streaming');
           saveState();
           updateVoiceBarState();
+          speakReply(fullText);
         }
       }, 28);
     }
@@ -1283,6 +1337,7 @@
 
       setPromptsOpen(false);
       stopRecording(true);
+      stopSpeak();
 
       var userMsg = { role: 'user', text: text };
       var botMsg = { role: 'bot', text: '', pending: true, streaming: false };
@@ -1345,6 +1400,7 @@
             saveState();
             updateVoiceBarState();
             scrollMessagesToBottom(false);
+            speakReply(botMsg.text);
           },
           onError: function () {
             activeStream = null;

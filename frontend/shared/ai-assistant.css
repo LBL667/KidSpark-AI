@@ -542,6 +542,22 @@ body.ks-ai-scroll-lock {
   color: #4b6189;
 }
 
+/* 自动朗读开关：图标态，关闭时置灰 */
+.ks-ai-icon-btn--tts {
+  width: 30px;
+  padding: 0;
+  color: #1a4ea8;
+}
+
+.ks-ai-icon-btn--tts svg {
+  display: block;
+}
+
+.ks-ai-icon-btn--tts.is-off {
+  color: #9aa9c4;
+  background: rgba(238, 243, 250, 0.92);
+}
+
 /* 消息滚动区（严格防穿透） */
 .ks-ai-messages {
   flex: 1 1 0;
