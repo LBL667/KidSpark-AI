@@ -49,34 +49,36 @@ services:
       start_period: 15s
     restart: unless-stopped
 
-  frontend:
-    build: ./frontend
-    container_name: kidspark-frontend
-    ports:
-      - "8000:80"
-    depends_on:
-      backend:
-        condition: service_healthy
-    restart: unless-stopped
+  # 前端已改为通过 Trae 一键部署托管，服务器不再运行前端容器；如需恢复请取消注释
+  # frontend:
+  #   build: ./frontend
+  #   container_name: kidspark-frontend
+  #   ports:
+  #     - "8000:80"
+  #   depends_on:
+  #     backend:
+  #       condition: service_healthy
+  #   restart: unless-stopped
 
-  news-cron:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile.cron
-    container_name: kidspark-news-cron
-    env_file:
-      - path: ./backend/.env
-        required: false
-    environment:
-      REDIS_URL: redis://redis:6379/0
-      TZ: Asia/Shanghai
-      NEWS_CRON_SCHEDULE: "0 9 * * *"
-    volumes:
-      - kidspark_backend_static:/app/static
-    depends_on:
-      redis:
-        condition: service_healthy
-    restart: unless-stopped
+  # 定时新闻生成已按需求关闭（每天 9 点生成新闻已停用）；如需恢复请取消注释
+  # news-cron:
+  #   build:
+  #     context: ./backend
+  #     dockerfile: Dockerfile.cron
+  #   container_name: kidspark-news-cron
+  #   env_file:
+  #     - path: ./backend/.env
+  #       required: false
+  #   environment:
+  #     REDIS_URL: redis://redis:6379/0
+  #     TZ: Asia/Shanghai
+  #     NEWS_CRON_SCHEDULE: "0 9 * * *"
+  #   volumes:
+  #     - kidspark_backend_static:/app/static
+  #   depends_on:
+  #     redis:
+  #       condition: service_healthy
+  #   restart: unless-stopped
 
 volumes:
   kidspark_redis_data:
